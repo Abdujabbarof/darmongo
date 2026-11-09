@@ -184,3 +184,11 @@ body {
     outline-offset: 2px;
   }
 }
+
+/* Mobil qotirilgan amal paneli (layout.py `sticky_bar`): bo‘lsa — pastki menyu o‘rnini egallaydi. */
+body:has([data-sticky-bar]) {
+  --bottom-nav-h: 80px;
+}
+body:has([data-sticky-bar]) [data-bottom-nav] {
+  display: none;
+}

@@ -145,6 +145,26 @@ const PATHS: Record<string, React.ReactNode> = {
   ),
   sort: <path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3" />,
   "chev-u": <path d="M7 14l5-5 5 5" />,
+  trash: (
+    <>
+      <rect x="6" y="7.2" width="12" height="14.4" rx="2" />
+      <path d="M3 5.4h18M9.5 5.2V3.6h5v1.6" />
+    </>
+  ),
+  rx: (
+    <text x="12" y="16.3" textAnchor="middle" fontSize="13" fontWeight="700" fill="currentColor" stroke="none" fontFamily="inherit">
+      Rx
+    </text>
+  ),
+  snow: <path d="M2.4 12h19.2M7.2 3.7l9.6 16.6M16.8 3.7l-9.6 16.6" />,
+  wifi: (
+    <>
+      <path d="M1.8 10.8Q12 1.6 22.2 10.8M5.4 11.3Q12 5.3 18.6 11.3" />
+      <circle cx="12" cy="17.4" r="1.4" fill="currentColor" stroke="none" />
+    </>
+  ),
+  star: <path d="M12 1.2l2.9 7 7.4.6-5.6 4.9 1.7 7.3L12 17.1 5.6 21l1.7-7.3-5.6-4.9 7.4-.6z" fill="currentColor" stroke="none" />,
+  edit: <path d="M3.6 20.4l1.2-5.4L16.2 3.6l4.8 4.8L9.6 19.4z" />,
 };
 
 export type IconName = keyof typeof PATHS | "mark";

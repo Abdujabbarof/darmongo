@@ -60,3 +60,9 @@ export function shortBranchName(name: string): string {
 export function formatKm(v: number, locale: string): string {
   return `${v.toFixed(1).replace(".", ",")}\u00a0${locale === "ru" ? "км" : "km"}`;
 }
+
+/** «14:12» — Toshkent vaqti bilan. */
+export function formatTime(iso: string | Date): string {
+  const t = tashkentParts(typeof iso === "string" ? new Date(iso) : iso);
+  return `${t.hh}:${t.mm}`;
+}

@@ -112,7 +112,7 @@ export function ContactForm() {
       </h2>
       <p className="mt-2 text-sm text-ink2">{t("formSub")}</p>
       <form noValidate onSubmit={submit} className="mt-6 space-y-5">
-        <div className="grid gap-5 tab:grid-cols-2 tab:gap-3.5">
+        <div className="grid grid-cols-1 gap-5 tab:grid-cols-2 tab:gap-3.5">
           <div>
             <label htmlFor={`${id}-name`} className="mb-2 block text-[13px] font-semibold text-ink2">
               {t("name")}

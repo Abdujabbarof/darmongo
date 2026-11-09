@@ -1,3 +1,4 @@
+import { prepare } from "./helpers";
 import { test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,11 +14,13 @@ test.describe.configure({ mode: "parallel" });
 
 for (const r of ROUTES) {
   for (const s of DESIGN_SIZES) {
-    test(`skrinshot ${r.name} @${s.w}`, async ({ page, browser }) => {
+    test(`skrinshot ${r.name} @${s.w}`, async ({ page, browser, baseURL }) => {
       fs.mkdirSync(SCREENS, { recursive: true });
       await page.setViewportSize({ width: s.w, height: 900 });
-      await page.goto(r.path, { waitUntil: "load" });
+      const target = await prepare(page, r.setup, baseURL ?? "http://localhost:3000", r.path);
+      await page.goto(target, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
       await page.waitForTimeout(500);
       const shot = path.join(SCREENS, `${r.name}__${s.w}.png`);
       await page.screenshot({ path: shot, fullPage: true });

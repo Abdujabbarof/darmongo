@@ -1,13 +1,15 @@
+import { prepare } from "./helpers";
 import { expect, test } from "@playwright/test";
 import { ROUTES, WIDTHS } from "./routes";
 
 // D-58: 360–1920 px oralig‘ida gorizontal aylantirish yo‘q, header elementlari ustma-ust tushmaydi.
 for (const r of ROUTES) {
-  test.describe(`moslashuvchanlik: ${r.path}`, () => {
+  test.describe(`moslashuvchanlik: ${r.name} ${r.path}`, () => {
     for (const w of WIDTHS) {
-      test(`${w}px`, async ({ page }) => {
+      test(`${w}px`, async ({ page, baseURL }) => {
         await page.setViewportSize({ width: w, height: 900 });
-        await page.goto(r.path, { waitUntil: "load" });
+        const target = await prepare(page, r.setup, baseURL ?? "http://localhost:3000", r.path);
+        await page.goto(target, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);
         const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
         expect(sw, "gorizontal aylantirish").toBeLessThanOrEqual(iw);

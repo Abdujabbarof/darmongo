@@ -32,6 +32,7 @@ export type PublicSettings = {
   pickup_hold_hours: number;
   prep_minutes: number;
   rx_delivery_enabled: boolean;
+  reservation_ttl_minutes?: number;
   support_phone: string;
 };
 
@@ -70,14 +71,32 @@ export type SearchSuggest = {
   counts: { products: number; substances: number; brands: number; articles: number };
 };
 
-export type QuoteLine = { product_id: number; name: string; mode: "pack" | "unit"; qty: number; line_total: number };
+export type QuoteLine = {
+  product_id: number;
+  name: string;
+  mode: "pack" | "unit";
+  qty: number;
+  units: number;
+  unit_price: number;
+  line_total: number;
+  is_rx: boolean;
+};
+/** POST /checkout/quote javobi (checkoutPlan). */
 export type Quote = {
+  fulfillment: "pickup" | "delivery";
+  branch: Branch;
+  lines: QuoteLine[];
   subtotal: number;
   delivery_fee: number;
   free_delivery_threshold: number;
   total: number;
-  lines: QuoteLine[];
+  distance_km: number;
+  eta_minutes: number;
+  requires_erx: boolean;
+  payment_methods: PaymentMethod[];
+  pickup_hold_hours: number;
 };
+export type PaymentMethod = "payme" | "click" | "card" | "cash";
 
 // ---------------------------------------------------------------- katalog (2-bosqich)
 export type Product = {
@@ -156,4 +175,109 @@ export type HomeData = {
   brands: DirectoryEntry[];
   conditions: { active_branches: number; delivery_fee: number; free_delivery_threshold: number; prep_minutes: number };
   hidden_blocks: string[];
+};
+
+// ---------------------------------------------------------------- mahsulot sahifasi va xarid (3-bosqich)
+export type Instruction = {
+  description: string;
+  composition: string;
+  indications: string;
+  contraindications: string;
+  dosage: string;
+  side_effects: string;
+  storage: string;
+};
+
+export type ProductPage = {
+  product: Product;
+  instruction: Instruction;
+  category: { slug: string; name_uz: string; name_ru: string; parent_slug?: string; parent_name_uz?: string } | null;
+  tags: { slug: string; name_uz: string; name_ru: string }[];
+  nearest_expiry: string | null;
+  branches_with_stock: number;
+  analogs: Product[];
+  also_bought: Product[];
+};
+
+export type BranchStock = Branch & { available_units: number };
+export type Availability = { product_id: number; items: BranchStock[] };
+
+/** insufficient_stock xatosi tafsilotlari. */
+export type Shortage = {
+  product_id: number;
+  name: string;
+  required_units: number;
+  best_branch_id?: number;
+  best_branch_units: number;
+  analogs: Product[];
+};
+
+export type OrderStatus = "awaiting_payment" | "confirmed" | "picking" | "ready" | "in_transit" | "delivered" | "cancelled" | "failed" | "returned";
+
+export type OrderItem = QuoteLine & { form: string; unit_name_uz: string; unit_name_ru: string; units_per_pack: number };
+
+export type Order = {
+  id: number;
+  number: string;
+  status: OrderStatus;
+  fulfillment: "pickup" | "delivery";
+  payment_method: PaymentMethod;
+  payment_status: string;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  address: string;
+  dest_lat: number | null;
+  dest_lng: number | null;
+  distance_km: number;
+  eta_minutes: number;
+  created_at: string;
+  ready_at: string | null;
+  in_transit_at: string | null;
+  delivered_at: string | null;
+  cancelled_at: string | null;
+  pickup_deadline: string | null;
+  branch: Branch;
+  items: OrderItem[];
+  events: { status: OrderStatus; note: string; created_at: string }[];
+  courier?: { name: string; lat: number; lng: number; progress: number; simulated: boolean; remaining_minutes_estimate: number } | null;
+  pickup_code?: string;
+  handover_code?: string;
+  erx_id?: string;
+  erx_verified_at: string | null;
+  apartment: string;
+  entrance: string;
+  floor: string;
+  intercom: string;
+  courier_comment: string;
+  recipient_name: string;
+  recipient_phone: string;
+  source: "checkout" | "quick";
+  has_rx: boolean;
+  can_cancel: boolean;
+};
+
+export type Address = {
+  id: number;
+  label: string;
+  address: string;
+  lat: number;
+  lng: number;
+  apartment: string;
+  entrance: string;
+  floor: string;
+  intercom: string;
+  comment: string;
+  is_default: boolean;
+  in_zone: boolean;
+};
+
+export type Me = {
+  id: number;
+  phone: string;
+  name: string;
+  lang: string;
+  profile_complete: boolean;
+  settings: { marketing_opt_in: boolean; notify_push: boolean; notify_sms: boolean };
+  counts: { active_orders: number; active_prescriptions: number; favorites: number; unread_notifications: number };
 };

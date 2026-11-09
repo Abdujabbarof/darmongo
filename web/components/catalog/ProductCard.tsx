@@ -26,12 +26,12 @@ function Badge({ p }: { p: Product }) {
   return null;
 }
 
-export function FavoriteButton({ p, className }: { p: Product; className?: string }) {
-  const t = useTranslations("product");
+/** Sevimlilar: mehmon → /kirish?next=, kirgan mijoz → PUT/DELETE /me/favorites/{id} (optimistik). */
+export function useFavorite(productId: number, initial: boolean) {
   const { loggedIn } = useSite();
   const router = useRouter();
   const pathname = usePathname();
-  const [fav, setFav] = useState(!!p.is_favorite);
+  const [fav, setFav] = useState(initial);
   const [busy, setBusy] = useState(false);
 
   async function toggle() {
@@ -43,7 +43,7 @@ export function FavoriteButton({ p, className }: { p: Product; className?: strin
     setFav(next);
     setBusy(true);
     try {
-      await apiFetch(`/me/favorites/${p.id}`, { method: next ? "PUT" : "DELETE" });
+      await apiFetch(`/me/favorites/${productId}`, { method: next ? "PUT" : "DELETE" });
     } catch (e) {
       setFav(!next);
       if (e instanceof ClientApiError && e.status === 401) router.push(`/kirish?next=${encodeURIComponent(pathname)}`);
@@ -51,6 +51,12 @@ export function FavoriteButton({ p, className }: { p: Product; className?: strin
       setBusy(false);
     }
   }
+  return { fav, busy, toggle };
+}
+
+export function FavoriteButton({ p, className }: { p: Product; className?: string }) {
+  const t = useTranslations("product");
+  const { fav, busy, toggle } = useFavorite(p.id, !!p.is_favorite);
 
   return (
     <button

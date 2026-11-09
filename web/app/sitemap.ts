@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { apiOr } from "@/lib/api/server";
-import type { Category, DirectoryList, PagesList } from "@/lib/api/types";
+import type { Category, DirectoryList, PagesList, ProductList } from "@/lib/api/types";
 import { seg } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/seo";
 
 // sitemap.xml (uz + ru): bosh sahifa, katalog, toifalar, ma’lumotnomalar (brend, ishlab chiqaruvchi, shakl, modda), ma’lumot sahifalari.
-// Mahsulot sahifalari — 3-bosqichda (S13) qo‘shiladi.
+// Mahsulot sahifalari (S13) — GET /products sahifalab (200 tadan).
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,6 +18,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     apiOr<DirectoryList>("/forms", empty, { revalidate: 3600 }),
     apiOr<DirectoryList>("/substances", empty, { revalidate: 3600 }),
   ]);
+  const productIds: number[] = [];
+  for (let offset = 0; offset < 10_000; offset += 200) {
+    const r = await apiOr<ProductList | null>(`/products?limit=200&offset=${offset}&sort=name`, null, { revalidate: 3600 });
+    if (!r) break;
+    productIds.push(...r.items.map((p) => p.id));
+    if (r.items.length < 200 || productIds.length >= r.total) break;
+  }
   const flat = (c: Category[]): Category[] => c.flatMap((x) => [x, ...flat(x.children)]);
   const paths = [
     "/",
@@ -34,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...makers.items.map((x) => `/ishlab-chiqaruvchilar/${seg(x.name)}`),
     ...forms.items.filter((x) => x.products > 0).map((x) => `/dori-shakllari/${seg(x.name)}`),
     ...inns.items.map((x) => `/moddalar/${seg(x.name)}`),
+    ...productIds.map((id) => `/mahsulot/${id}`),
     ...Object.values(pages.groups)
       .flat()
       .map((p) => `/sahifa/${p!.slug}`),

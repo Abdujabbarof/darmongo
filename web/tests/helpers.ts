@@ -1,0 +1,62 @@
+import type { BrowserContext, Page } from "@playwright/test";
+
+export const API = process.env.API_URL ?? "http://localhost:8080/api/v1";
+
+/** Savatga namunaviy qatorlar (localStorage `dg_cart`): bo‘lib sotiladigan, oddiy va retseptsiz. */
+export const SAMPLE_CART = [
+  { product_id: 10, mode: "unit", qty: 2, selected: true },
+  { product_id: 1, mode: "pack", qty: 1, selected: true },
+  { product_id: 6, mode: "pack", qty: 1, selected: true },
+];
+
+export async function seedCart(page: Page, items: unknown[] = SAMPLE_CART) {
+  await page.addInitScript((v) => {
+    if (!sessionStorage.getItem("dg_seeded")) {
+      localStorage.setItem("dg_cart", v);
+      sessionStorage.setItem("dg_seeded", "1");
+    }
+  }, JSON.stringify(items));
+}
+
+/** Demo mijoz: SMS kod 1111 — token to‘g‘ridan-to‘g‘ri API’dan olinib, httpOnly cookie sifatida qo‘yiladi. */
+export async function login(context: BrowserContext, baseURL: string, phone = "+998901110033") {
+  const req = context.request;
+  await req.post(`${API}/auth/otp/request`, { data: { phone } });
+  const r = await req.post(`${API}/auth/otp/verify`, { data: { phone, code: "1111", name: "Test Mijoz", lang: "uz", accept_terms: true } });
+  const { access_token } = (await r.json()) as { access_token: string };
+  await context.addCookies([{ name: "dg_customer", value: access_token, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
+  return access_token;
+}
+
+export type Setup = "cart" | "login" | "login+cart" | "pickup" | "delivery" | "order-pickup" | "order-delivery";
+
+/** Sahifa holatini tayyorlash; yo‘ldagi `{order}` — yangi yaratilgan buyurtma raqami bilan almashtiriladi. */
+export async function prepare(page: Page, setup: Setup | undefined, baseURL: string, path = ""): Promise<string> {
+  if (!setup) return path;
+  const token = setup === "cart" ? null : await login(page.context(), baseURL);
+  if (setup !== "login") await seedCart(page);
+  if (setup === "pickup" || setup === "delivery") {
+    const draft = setup === "pickup" ? { fulfillment: "pickup", branch_id: 1 } : { fulfillment: "delivery", lat: 41.3111, lng: 69.2797, address: "Amir Temur ko‘chasi, 108", apartment: "45" };
+    await page.addInitScript((v) => {
+      if (!sessionStorage.getItem("dg_checkout")) sessionStorage.setItem("dg_checkout", v);
+    }, JSON.stringify(draft));
+  }
+  if (setup.startsWith("order-") && token) {
+    const delivery = setup === "order-delivery";
+    const r = await page.request.post(`${API}/orders`, {
+      headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": `${Date.now()}-${Math.random()}` },
+      data: {
+        items: [
+          { product_id: 10, mode: "unit", qty: 2 },
+          { product_id: 1, mode: "pack", qty: 1 },
+        ],
+        fulfillment: delivery ? "delivery" : "pickup",
+        payment_method: delivery ? "payme" : "cash",
+        ...(delivery ? { lat: 41.3111, lng: 69.2797, address: "Amir Temur ko‘chasi, 108", apartment: "45" } : { branch_id: 1 }),
+      },
+    });
+    const { id } = (await r.json()) as { id: number };
+    return path.replace("{order}", String(id));
+  }
+  return path;
+}

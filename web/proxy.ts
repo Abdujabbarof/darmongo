@@ -5,7 +5,7 @@ import { COOKIE_CUSTOMER, COOKIE_STAFF } from "./lib/constants";
 
 // Next.js 16 da middleware.ts → proxy.ts deb nomlangan (vazifasi o‘sha).
 // 1) /admin/* — xodim cookie’si bo‘lmasa /admin/kirish ga;
-// 2) /profil/* (va /ru/profil/*) — mijoz cookie’si bo‘lmasa /kirish?next=… ga;
+// 2) /profil, /rasmiylashtirish, /buyurtma (va /ru/…) — mijoz cookie’si bo‘lmasa /kirish?next=… ga;
 // 3) qolganlari — next-intl (uz prefikssiz, ru — /ru).
 const intl = createIntlMiddleware(routing);
 
@@ -20,7 +20,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const m = pathname.match(/^(\/ru)?\/profil(\/|$)/);
+  const m = pathname.match(/^(\/ru)?\/(profil|rasmiylashtirish|buyurtma)(\/|$)/);
   if (m && !req.cookies.has(COOKIE_CUSTOMER)) {
     const url = new URL(`${m[1] ?? ""}/kirish`, req.url);
     url.searchParams.set("next", pathname + search);

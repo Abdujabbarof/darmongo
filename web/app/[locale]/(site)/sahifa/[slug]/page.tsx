@@ -102,7 +102,7 @@ export default async function InfoPage({ params }: Props) {
               <h2 id="mundarija" className="text-[15px] font-semibold">
                 {t("toc")}
               </h2>
-              <ol className="mt-3 grid gap-x-5 gap-y-1 tab:grid-flow-col tab:grid-cols-2" style={{ gridTemplateRows: `repeat(${Math.ceil(sections.length / 2)}, auto)` }}>
+              <ol className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1 tab:grid-flow-col tab:grid-cols-2" style={{ gridTemplateRows: `repeat(${Math.ceil(sections.length / 2)}, auto)` }}>
                 {sections.map((s) => (
                   <li key={s.id}>
                     <a href={`#${s.id}`} className="flex min-h-7 items-center text-sm text-primary-d hover:underline">

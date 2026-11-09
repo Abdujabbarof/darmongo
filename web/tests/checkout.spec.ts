@@ -1,0 +1,245 @@
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import { API, login, seedCart } from "./helpers";
+
+// 3-bosqich: xarid yo‘li — WEB_TZ §13 E2E 1–4, M4, S21 (noto‘g‘ri kod), S40b holatlari.
+test.describe.configure({ mode: "serial" });
+
+const randomPhone = () => `+99893${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`;
+
+async function staffToken(req: APIRequestContext) {
+  const r = await req.post(`${API}/admin/auth/login`, { data: { username: "admin", password: "DarmonGo2026!" } });
+  return ((await r.json()) as { access_token: string }).access_token;
+}
+
+async function orderStatus(req: APIRequestContext, token: string, id: number) {
+  const r = await req.get(`${API}/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+  return (await r.json()) as { status: string; pickup_code?: string; courier?: { lat: number; lng: number; progress: number } | null };
+}
+
+async function setBranch(context: BrowserContext, page: Page, v: Record<string, unknown>) {
+  await context.addCookies([{ name: "dg_branch", value: encodeURIComponent(JSON.stringify(v)), url: new URL(page.url()).origin }]);
+}
+
+const orderIdFrom = (url: string) => Number(url.match(/\/buyurtma\/(\d+)/)?.[1]);
+
+test("E2E 1: mehmon → savat → kirish → olib ketish, naqd → olish kodi", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/mahsulot/10");
+  await page.getByTestId("pdp-add").click();
+  await expect(page.getByTestId("cart-badge").first()).toHaveText("1");
+
+  await page.goto("/savat");
+  await page.getByTestId("cart-fulfillment").getByText("Olib ketish").click();
+  await expect(page.getByTestId("cart-branch")).toContainText("filiali yig‘adi");
+  await page.getByTestId("summary-submit").click();
+
+  // S21 → S21b → S21c
+  await expect(page).toHaveURL(/\/kirish\?next=%2Frasmiylashtirish/);
+  await page.locator("#phone").fill(randomPhone().slice(4));
+  await page.getByTestId("login-request").click();
+  await page.getByLabel("1-raqam").fill("1111");
+  await expect(page.getByTestId("login-profile")).toBeVisible();
+  await page.getByLabel("Ism").fill("Umar");
+  await page.getByTestId("login-profile-save").click();
+
+  // S16
+  await expect(page).toHaveURL(/\/rasmiylashtirish$/);
+  await expect(page.getByTestId("chosen-branch")).toBeVisible();
+  await expect(page.getByTestId("summary-total")).not.toHaveText("…");
+  await page.getByTestId("summary-submit").click();
+
+  // S18 — naqd
+  await expect(page).toHaveURL(/\/rasmiylashtirish\/tolov$/);
+  await page.getByTestId("pay-methods").getByText("Naqd pul").click();
+  await expect(page.getByTestId("pay-summary")).toContainText("Naqd pul");
+  await page.getByTestId("pay-summary-submit").click();
+
+  // S19 — olish kodi
+  await expect(page).toHaveURL(/\/buyurtma\/\d+\/qabul-qilindi$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Buyurtma qabul qilindi");
+  await expect(page.getByTestId("order-code")).toHaveAttribute("aria-label", /^\d \d \d \d$/);
+  // Savatdan buyurtmaga kirgan qatorlar olib tashlangan
+  await expect(page.getByTestId("cart-badge")).toHaveCount(0);
+});
+
+test("E2E 2: yetkazish, onlayn to‘lov → kuzatish, kuryer harakati", async ({ page, context, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const token = await login(context, baseURL!);
+  await seedCart(page, [{ product_id: 1, mode: "pack", qty: 2, selected: true }]);
+  await page.goto("/");
+  await setBranch(context, page, { id: 10, name: "DarmonGo — Mustaqillik maydoni", is247: true, mode: "delivery", lat: 41.3111, lng: 69.2797 });
+
+  await page.goto("/savat");
+  await expect(page.getByTestId("cart-fulfillment").getByRole("radio", { name: "Yetkazib berish" })).toBeChecked();
+  await page.getByTestId("summary-submit").click();
+
+  // S17
+  await expect(page).toHaveURL(/\/rasmiylashtirish$/);
+  await page.getByTestId("address-input").fill("Amir Temur ko‘chasi, 108");
+  await expect(page.getByTestId("delivery-info")).toContainText("Taxminiy vaqt");
+  await page.getByTestId("summary-submit").click();
+
+  // S18 — naqd yetkazishda taqiqlangan (D-54), Payme standart
+  await expect(page.getByTestId("pay-methods").getByRole("radio", { name: /Naqd pul/ })).toBeDisabled();
+  await expect(page.getByTestId("pay-methods").getByRole("radio", { name: /Payme/ })).toBeChecked();
+  await page.getByTestId("pay-summary-submit").click();
+
+  await expect(page).toHaveURL(/\/qabul-qilindi$/);
+  const id = orderIdFrom(page.url());
+  await page.getByTestId("track-order").click();
+
+  // S20 — holatlar shkalasi; yo‘lda bo‘lganda kuryer kartasi va daqiqalar
+  await expect(page).toHaveURL(new RegExp(`/buyurtma/${id}$`));
+  await expect(page.getByTestId("timeline")).toBeVisible();
+  await expect(page.getByTestId("courier")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("order-head")).toHaveText(/daqiqada yetib keladi/);
+  await expect(page.getByTestId("track-code")).toHaveText(/^\d{4}$/);
+
+  // Kuryer harakatlanadi (simulyatsiya): koordinata vaqt o‘tib o‘zgaradi
+  const a = await orderStatus(page.request, token, id);
+  await expect
+    .poll(async () => (await orderStatus(page.request, token, id)).courier?.progress ?? 0, { timeout: 20_000 })
+    .toBeGreaterThan(a.courier?.progress ?? 0);
+});
+
+test("E2E 3: Rx → yetkazish taqiqlanadi → olib ketish → admin: e-retsept va kod → topshirildi", async ({ page, context, baseURL }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const token = await login(context, baseURL!);
+  await seedCart(page, [{ product_id: 9, mode: "pack", qty: 1, selected: true }]);
+  await page.goto("/savat");
+
+  await page.getByTestId("cart-fulfillment").getByText("Yetkazib berish").click();
+  await expect(page.getByTestId("delivery-blocked")).toContainText("Retseptli dori kuryer orqali yetkazilmaydi");
+  await expect(page.getByTestId("summary-submit")).toBeDisabled();
+  await page.getByTestId("delivery-blocked").getByRole("button", { name: "Olib ketishni tanlash" }).click();
+  await page.getByTestId("summary-submit").click();
+
+  await expect(page.getByTestId("rx-note")).toBeVisible();
+  await expect(page.getByTestId("chosen-branch")).toBeVisible();
+  await page.getByTestId("summary-submit").click();
+
+  // S18 — e-retsept majburiy
+  await expect(page.getByTestId("erx-block")).toBeVisible();
+  await page.getByTestId("pay-summary-submit").click();
+  await expect(page.getByTestId("erx-block")).toContainText("Elektron retsept raqamini kiriting");
+  await page.getByTestId("erx-input").fill("2611-0045-7781");
+  await page.getByTestId("pay-methods").getByText("Naqd pul").click();
+  await page.getByTestId("pay-summary-submit").click();
+
+  await expect(page).toHaveURL(/\/qabul-qilindi$/);
+  await expect(page.getByTestId("rx-reminder")).toBeVisible();
+  const id = orderIdFrom(page.url());
+
+  // Admin (filial): tayyor bo‘lishini kutish → e-retsept tekshiruvi → kod bilan topshirish
+  const staff = await staffToken(page.request);
+  const auth = { Authorization: `Bearer ${staff}` };
+  await expect.poll(async () => (await orderStatus(page.request, token, id)).status, { timeout: 30_000 }).toBe("ready");
+  const code = (await orderStatus(page.request, token, id)).pickup_code!;
+  const early = await page.request.patch(`${API}/admin/orders/${id}/status`, { headers: auth, data: { status: "delivered", code } });
+  expect(early.status()).toBe(409); // erx_not_verified
+  expect((await page.request.post(`${API}/admin/orders/${id}/verify-erx`, { headers: auth })).ok()).toBe(true);
+  const done = await page.request.patch(`${API}/admin/orders/${id}/status`, { headers: auth, data: { status: "delivered", code } });
+  expect(done.ok()).toBe(true);
+
+  await page.goto(`/buyurtma/${id}`);
+  await expect(page.getByTestId("order-status")).toHaveText("Yetkazildi");
+  await expect(page.getByTestId("order-head")).toHaveText("Buyurtma berildi");
+});
+
+test("E2E 4: bekor qilish — qabul qilingan buyurtma; yig‘ish boshlangach — taqiqlanadi", async ({ page, context, baseURL }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const token = await login(context, baseURL!);
+  const create = async () => {
+    const r = await page.request.post(`${API}/orders`, {
+      headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": crypto.randomUUID() },
+      data: { items: [{ product_id: 1, mode: "pack", qty: 1 }], fulfillment: "pickup", payment_method: "cash", auto_demo: false },
+    });
+    expect(r.status()).toBe(201);
+    return ((await r.json()) as { id: number }).id;
+  };
+
+  const id = await create();
+  await page.goto(`/buyurtma/${id}`);
+  await page.getByTestId("cancel-open").click();
+  await expect(page.getByRole("dialog")).toContainText("Buyurtma bekor qilinsinmi?");
+  await page.getByTestId("cancel-confirm").click();
+  await expect(page.getByTestId("order-head")).toHaveText("Buyurtma bekor qilindi");
+  await expect(page.getByTestId("cancel-open")).toHaveCount(0);
+  expect((await orderStatus(page.request, token, id)).status).toBe("cancelled");
+
+  // Filial yig‘ishni boshlagan (sahifa ochiq turganda) — S40b «endi bekor qilib bo‘lmaydi»
+  const id2 = await create();
+  await page.goto(`/buyurtma/${id2}`);
+  const staff = await staffToken(page.request);
+  await page.request.patch(`${API}/admin/orders/${id2}/status`, { headers: { Authorization: `Bearer ${staff}` }, data: { status: "picking" } });
+  await page.getByTestId("cancel-open").click();
+  await page.getByTestId("cancel-confirm").click();
+  await expect(page.getByTestId("cancel-error")).toContainText("Buyurtmani endi bekor qilib bo‘lmaydi");
+});
+
+test("M4: 1 bosishda sotib olish — filialdan olib ketish, to‘lov filialda", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(context, baseURL!);
+  // Test buyurtmalari olib ketishda zaxirani 24 soat band qiladi — zaxirasi eng ko‘p filialni tanlaymiz
+  const av = (await (await page.request.get(`${API}/products/10/availability`)).json()) as { items: { id: number; name: string; available_units: number }[] };
+  const best = av.items.reduce((x, y) => (y.available_units > x.available_units ? y : x));
+  await context.addCookies([{ name: "dg_branch", value: encodeURIComponent(JSON.stringify({ id: best.id, name: best.name, mode: "pickup" })), url: baseURL! }]);
+  await page.goto("/mahsulot/10?buy=1");
+  const dlg = page.getByTestId("quick-buy");
+  await expect(dlg).toContainText("Filialda to‘lash");
+  await expect(page.getByTestId("quick-buy-submit")).toBeEnabled();
+  await page.getByTestId("quick-buy-submit").click();
+  await expect(page).toHaveURL(/\/qabul-qilindi$/);
+  await expect(page.getByTestId("order-code")).toBeVisible();
+});
+
+test("M4: mehmon — avval kirish sahifasi", async ({ page }) => {
+  await page.goto("/mahsulot/10");
+  await page.getByTestId("quick-buy-open").click();
+  await expect(page).toHaveURL(/\/kirish\?next=%2Fmahsulot%2F10%3Fbuy%3D1/);
+});
+
+test("S21: noto‘g‘ri SMS kod — xato matni; himoyalangan sahifa → kirish", async ({ page }) => {
+  await page.goto("/rasmiylashtirish");
+  await expect(page).toHaveURL(/\/kirish\?next=%2Frasmiylashtirish/);
+  await page.locator("#phone").fill("901234567");
+  await page.getByTestId("login-request").click();
+  await page.getByLabel("1-raqam").fill("9999");
+  await expect(page.getByTestId("login-error")).toContainText("Kod noto‘g‘ri");
+});
+
+test("S15/S40b: hududdan tashqari manzil — olib ketishga o‘tish", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await login(context, baseURL!);
+  await seedCart(page, [{ product_id: 1, mode: "pack", qty: 1, selected: true }]);
+  await page.goto("/");
+  await setBranch(context, page, { id: 1, name: "DarmonGo — Yunusobod (DG-01)", is247: true, mode: "delivery", lat: 40.5, lng: 68.0 });
+  await page.goto("/savat");
+  await expect(page.getByTestId("out-of-zone")).toContainText("Bu manzilga hozircha yetkaza olmaymiz");
+  await expect(page.getByTestId("summary-submit")).toBeDisabled();
+  await page.getByTestId("out-of-zone").getByRole("button", { name: "Olib ketishga o‘tish" }).click();
+  await expect(page.getByTestId("cart-fulfillment").getByRole("radio", { name: "Olib ketish" })).toBeChecked();
+  await page.getByTestId("summary-submit").click();
+  await expect(page.getByTestId("checkout-fulfillment").getByRole("radio", { name: "Olib ketish" })).toBeChecked();
+});
+
+test("S15: savat — miqdor, tanlash, o‘chirish, bo‘sh holat", async ({ page }) => {
+  await seedCart(page);
+  await page.goto("/savat");
+  const rows = page.getByTestId("cart-row");
+  await expect(rows).toHaveCount(3);
+  const total = page.getByTestId("summary-total");
+  await expect(total).not.toHaveText("…");
+  const before = await total.innerText();
+  await rows.first().getByRole("button", { name: "Ko‘paytirish" }).click();
+  await expect(total).not.toHaveText(before);
+  await page.getByTestId("select-all").uncheck();
+  await expect(page.getByTestId("summary-submit")).toBeDisabled();
+  await page.getByTestId("select-all").check();
+  await page.getByRole("button", { name: "Tanlanganlarni o‘chirish" }).click();
+  await expect(page.getByTestId("empty-state")).toContainText("Savat bo‘sh");
+});

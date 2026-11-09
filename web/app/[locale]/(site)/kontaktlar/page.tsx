@@ -30,10 +30,10 @@ export default async function ContactsPage({ params }: { params: Promise<{ local
   return (
     <div className="container-dg pb-16 desk:pb-20">
       <PageTop crumbs={[{ href: "/", label: tc("home") }, { label: t("title") }]} title={t("title")} />
-      <div className="grid gap-8 desk:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 desk:grid-cols-2">
         <div className="min-w-0">
           {settings?.support_phone && (
-            <div className="grid gap-3.5 tab:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 tab:grid-cols-2">
               <a href={telHref(settings.support_phone)} className="block rounded-[20px] bg-neutral px-[22px] pb-5 pt-5 hover:bg-[#e8f0f2]">
                 <span className="flex items-center gap-2.5 text-[13px] text-ink2">
                   <Icon name="phone" size={18} className="text-primary-d" />

@@ -73,4 +73,40 @@ export const cart = {
   clear() {
     write([]);
   },
+  /** Miqdorni o‘rnatish (1…99). */
+  setQty(product_id: number, mode: "pack" | "unit", qty: number) {
+    const q = Math.max(1, Math.min(99, Math.round(qty)));
+    write(read().map((x) => (x.product_id === product_id && x.mode === mode ? { ...x, qty: q } : x)));
+  },
+  /** Qadoq ↔ blister: shu rejimdagi qator bo‘lsa — miqdorlar qo‘shiladi. */
+  setMode(product_id: number, from: "pack" | "unit", to: "pack" | "unit") {
+    if (from === to) return;
+    const items = read();
+    const src = items.find((x) => x.product_id === product_id && x.mode === from);
+    if (!src) return;
+    const dst = items.find((x) => x.product_id === product_id && x.mode === to);
+    write(
+      dst
+        ? items.filter((x) => x !== src).map((x) => (x === dst ? { ...x, qty: Math.min(99, x.qty + src.qty) } : x))
+        : items.map((x) => (x === src ? { ...x, mode: to } : x)),
+    );
+  },
+  setSelected(product_id: number, mode: "pack" | "unit", selected: boolean) {
+    write(read().map((x) => (x.product_id === product_id && x.mode === mode ? { ...x, selected } : x)));
+  },
+  selectAll(selected: boolean) {
+    write(read().map((x) => ({ ...x, selected })));
+  },
+  removeSelected() {
+    write(read().filter((x) => x.selected === false));
+  },
+  /** Buyurtma berilgach: buyurtmaga kirgan qatorlarni olib tashlash. */
+  removeLines(lines: { product_id: number; mode: "pack" | "unit" }[]) {
+    write(read().filter((x) => !lines.some((l) => l.product_id === x.product_id && l.mode === x.mode)));
+  },
 };
+
+/** Buyurtmaga ketadigan qatorlar — belgilanganlari. */
+export function selectedItems(items: CartItem[]) {
+  return items.filter((x) => x.selected !== false).map(({ product_id, mode, qty }) => ({ product_id, mode, qty }));
+}

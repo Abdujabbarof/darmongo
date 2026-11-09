@@ -153,3 +153,29 @@ Backend o‘zgarishlari (09.11 — foydalanuvchi ruxsati bilan):
 | BE-32 | Yangi | `GET /products?ids=1,5,9` — aniq mahsulotlar, ko‘pi bilan 200 ta | Savat (S15) mahsulot nomi, rasmi, Rx va blister ma’lumotini bitta so‘rovda oladi | Bajarildi |
 
 S37: «PDF yuklab olish» — brauzerning chop etish oynasi («PDF sifatida saqlash»), fayl nomi — hujjat nomi; «Chop etish» — planshet va desktopda (W-06 yangilandi, 09.11 foydalanuvchi tasdiqladi). Mahsulot kartasidagi yurak: mehmon → `/kirish?next=` (W-10, tasdiqlandi).
+
+## 9. Veb-sayt — 3-bosqich (xarid yo‘li), 10.11.2026
+
+Doira: S13 (mahsulot), S14 (filiallardagi qoldiq), S15 (savat), S16/S17 (olib ketish / yetkazish), S18 (to‘lov), S19 (qabul qilindi), S20 (kuzatish), M4 (1 bosishda), M7 (bekor qilish), S40b (xato holatlari), S21/S21b/S21c (kirish — E2E uchun shu bosqichda).
+
+Texnik qarorlar:
+- Savat — brauzer xotirasida (`lib/cart.ts`), mahsulot ma’lumotlari `GET /products?ids=` (BE-32) dan. Rasmiylashtirish qoralamasi — `sessionStorage` (`dg_checkout`); tab yopilsa yo‘qoladi.
+- Hisob-kitob faqat `POST /checkout/quote` dan (narx, yetkazish, filial, to‘lov usullari, Rx/sovuq zanjir). Savatda: yetkazish manzili hali yo‘q bo‘lsa — tanlangan filialdan olib ketish bo‘yicha taxminiy hisob; tanlangan filialda hammasi bo‘lmasa (`insufficient_stock`) — filialsiz so‘rov, backend «hammasi bor» eng yaqin filialni beradi (D-38).
+- `POST /orders` — `Idempotency-Key` bilan; tarmoq uzilsa «Qayta urinish» o‘sha kalit bilan yuboriladi (ikki marta buyurtma bo‘lmaydi). Muvaffaqiyatda savatdan faqat buyurtma qilingan qatorlar o‘chadi.
+- Qabul qiluvchi: standart — mijozning o‘zi (`GET /me`); «Boshqa odam oladi» belgilansa ism va telefon tahrirlanadi.
+- S20 har 10 soniyada yangilanadi, yakuniy holatda (topshirildi, bekor qilindi) to‘xtaydi.
+- Kirish: `window.location.assign` bilan to‘liq yuklash — server qobig‘i (header, filial) yangi httpOnly cookie bilan chiziladi. `?next=` faqat sayt ichidagi yo‘l (`lib/next-path.ts`).
+- Rus tilida blister miqdori «× блистер» shaklida (ko‘plik shakllari o‘rniga), API birligi bilan mos.
+- Mobil: pastki sticky panel (S13, S15–S18) bo‘lgan sahifada pastki menyu yashiriladi.
+
+Dizayn aniqligi:
+| № | Joy | O‘zgarish | Sabab |
+|---|---|---|---|
+| W-18 | S20 | «Buyurtmani bekor qilish» tugmasi → M7 (dizaynda S20 da tugma chizilmagan, M7 matnlari ishlatildi). Filial yig‘ishni boshlagan bo‘lsa (`invalid_status_transition`) — S40b «endi bekor qilib bo‘lmaydi» + Yordam | M7 qayerdan ochilishi dizaynda ko‘rsatilmagan |
+| W-19 | S14 | Chiplar — faqat «24/7»; «Hozir ochiq» va «Yetkazish mumkin» yashirin. Filial telefoni ko‘rsatilmaydi | API’da ish vaqti jadvali va filial telefoni yo‘q |
+| W-20 | S13 | Sharhlar va reyting yashirin; «Dozasi», «Farmakologik ta’siri» bo‘limlari — API’da bo‘lsagina. Bo‘sh yo‘riqnoma bo‘limlari yashiriladi. Foto — joy egallovchi | D-56; API’da bu maydonlar yo‘q |
+| W-21 | M4 | Retseptli dori uchun e-retsept raqami maydoni (S18 dagidek) | Backend Rx buyurtmada `erx_required` qaytaradi |
+| W-22 | S19 | Ilova bloki — havolasiz, «tez orada» | Ilova havolalari hali yo‘q (W-03 kabi) |
+| W-23 | S16 | Koordinatasi yo‘q filiallar masofasiz, ro‘yxat oxirida | Ba’zi filiallarda `lat/lng` yo‘q |
+
+Backend o‘zgartirilmadi.
