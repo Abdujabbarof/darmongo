@@ -1,0 +1,2094 @@
+openapi: 3.0.3
+info:
+  title: DarmonGo API (DEMO)
+  version: 0.2.0
+  description: "DarmonGo investor demo backend’i. **Hammasi DEMO rejimda:** SMS yuborilmaydi (kod — 1111), to‘lov imitatsiya,\nfilial joylari taxminiy, narxlar namunaviy, 30 kunlik grafik tarixi statik.\n\
+    \n**Tez sinov tartibi:**\n1. `POST /api/v1/auth/otp/request` → `POST /api/v1/auth/otp/verify` (kod `1111`) → javobdagi `access_token`ni\n   yuqoridagi **Authorize** tugmasiga qo‘ying.\n2. `GET /api/v1/products?q=paratsetamol`\
+    \ → `POST /api/v1/checkout/quote` → `POST /api/v1/orders`\n   (`Idempotency-Key` sarlavhasi bilan).\n3. `GET /api/v1/orders/{id}` ni bir necha marta chaqiring — holatlar o‘zi o‘zgaradi (avto-demo),\
+    \ yetkazishda kuryer\n   koordinatasi harakatlanadi.\n4. Admin: `POST /api/v1/admin/auth/login` (`admin` / `DarmonGo2026!` yoki `filial01` / `Filial2026!`).\n\nXatolar formati: `{\"error\": \"kod\"\
+    , \"message\": \"matn\", \"details\": {...}}` (03-TZ, 10-bo‘lim).\n\n**v0.2 — Figma dizayni (v3.2) bilan 1:1 moslashtirilgan API.** Har bir endpoint izohida ekran kodi bor (S — sayt, M — oyna, A — admin).\
+    \ Yangi qoidalar: D-54 (kuryer buyurtmasi faqat onlayn to‘lanadi), D-57 (retseptli dori bor buyurtma — faqat olib ketish), BE-26 (topshirishda kod), BE-20 (e-retsept tekshiruvi).\n"
+servers:
+- url: /
+tags:
+- name: Kirish
+- name: Kabinet
+- name: Bosh sahifa
+- name: Katalog
+- name: Ma’lumotnomalar
+- name: Filiallar
+- name: Sahifalar va murojaat
+- name: Buyurtma
+- name: Admin — umumiy
+- name: Admin — katalog
+- name: Admin — filiallar
+- name: Admin — ombor
+- name: Admin — buyurtmalar
+- name: Admin — sozlamalar
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    Lat:
+      name: lat
+      in: query
+      schema:
+        type: number
+        example: 41.3111
+      description: Mijoz GPS kengligi (masofa bo‘yicha saralash uchun)
+    Lng:
+      name: lng
+      in: query
+      schema:
+        type: number
+        example: 69.2797
+    BranchFilter:
+      name: branch_id
+      in: query
+      schema:
+        type: integer
+        format: int64
+      description: Super Admin uchun filtr; filial xodimida avtomatik o‘z filiali
+  responses:
+    Error:
+      description: Xato
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: insufficient_stock
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+          example: Paratsetamol 500 mg №20
+        name_ru:
+          type: string
+          example: Парацетамол 500 мг №20
+        inn:
+          type: string
+          example: paracetamol
+        form:
+          type: string
+          example: tabletka
+        manufacturer:
+          type: string
+        category_id:
+          type: integer
+          format: int64
+        category_slug:
+          type: string
+          example: pain
+        is_rx:
+          type: boolean
+        pack_price:
+          type: integer
+          format: int64
+          description: Qadoq narxi
+          so‘m: null
+        units_per_pack:
+          type: integer
+          description: Qadoqdagi blister/paketchalar soni
+        unit_price:
+          type: integer
+          format: int64
+          description: Bo‘lib sotishdagi birlik narxi (100 so‘mgacha yuqoriga yaxlitlangan)
+        unit_name_uz:
+          type: string
+        unit_name_ru:
+          type: string
+        partial_sale_allowed:
+          type: boolean
+        cold_chain:
+          type: boolean
+        active:
+          type: boolean
+        available_units:
+          type: integer
+          format: int64
+          description: Barcha faol filiallardagi mavjud birliklar
+        in_stock:
+          type: boolean
+        brand:
+          type: string
+          example: Panadol
+        country:
+          type: string
+          example: Buyuk Britaniya
+        is_hit:
+          type: boolean
+        is_new:
+          type: boolean
+        old_price:
+          type: integer
+          format: int64
+          nullable: true
+        discount_percent:
+          type: integer
+          format: int64
+          example: 15
+        image_url:
+          type: string
+        delivery_allowed:
+          type: boolean
+        available_in_branch:
+          type: integer
+          format: int64
+        is_favorite:
+          type: boolean
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: DG-10
+        name:
+          type: string
+        district:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        status:
+          type: string
+          enum:
+          - planned
+          - active
+          - closed_temp
+          - archived
+        is_24_7:
+          type: boolean
+        distance_km:
+          type: number
+          nullable: true
+        available_units:
+          type: integer
+          format: int64
+          nullable: true
+    CartItem:
+      type: object
+      required:
+      - product_id
+      - qty
+      properties:
+        product_id:
+          type: integer
+          format: int64
+          example: 1
+        mode:
+          type: string
+          enum:
+          - pack
+          - unit
+          default: pack
+          description: unit — bo‘lib (blister) sotish, faqat ruxsat etilgan dorilarda
+        qty:
+          type: integer
+          example: 1
+    CheckoutRequest:
+      type: object
+      required:
+      - items
+      - fulfillment
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        fulfillment:
+          type: string
+          enum:
+          - pickup
+          - delivery
+        branch_id:
+          type: integer
+          format: int64
+          description: Ixtiyoriy — mijoz filialni o‘zi tanlasa
+        lat:
+          type: number
+          example: 41.3111
+          description: Yetkazishda majburiy; olib ketishda GPS (eng yaqin filial uchun)
+        lng:
+          type: number
+          example: 69.2797
+        address:
+          type: string
+          example: Amir Temur ko‘chasi, 1-uy
+        payment_method:
+          type: string
+          enum:
+          - click
+          - payme
+          - uzum
+          - card
+          - cash
+          example: click
+        erx_id:
+          type: string
+          description: Retseptli dori bo‘lsa majburiy (DEMO — istalgan 4+ belgili ID)
+        auto_demo:
+          type: boolean
+          default: true
+          description: true — holatlar o‘zi o‘zgaradi; false — admin paneldan qo‘lda
+        address_id:
+          type: integer
+          format: int64
+        apartment:
+          type: string
+          example: '45'
+        entrance:
+          type: string
+          example: '2'
+        floor:
+          type: string
+          example: '7'
+        intercom:
+          type: string
+          example: 45K
+        courier_comment:
+          type: string
+        recipient_name:
+          type: string
+          example: Umar
+        recipient_phone:
+          type: string
+          example: '+998901234567'
+        source:
+          type: string
+          enum:
+          - checkout
+          - quick
+    PlanLine:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        mode:
+          type: string
+        qty:
+          type: integer
+        units:
+          type: integer
+        unit_price:
+          type: integer
+          format: int64
+        line_total:
+          type: integer
+          format: int64
+        is_rx:
+          type: boolean
+    CheckoutPlan:
+      type: object
+      properties:
+        fulfillment:
+          type: string
+        branch:
+          $ref: '#/components/schemas/Branch'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanLine'
+        subtotal:
+          type: integer
+          format: int64
+        delivery_fee:
+          type: integer
+          format: int64
+          description: 15 000 so‘m; tovarlar 150 000 so‘mdan ko‘p bo‘lsa 0 (sozlanadi)
+        free_delivery_threshold:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+        distance_km:
+          type: number
+        eta_minutes:
+          type: integer
+          description: 'Real taxmin: tayyorlash + masofa ÷ tezlik (sozlanadi)'
+        requires_erx:
+          type: boolean
+        payment_methods:
+          type: array
+          items:
+            type: string
+          example:
+          - payme
+          - click
+          - card
+        pickup_hold_hours:
+          type: integer
+          format: int64
+          example: 24
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: string
+          example: DG-001001
+        customer_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - awaiting_payment
+          - confirmed
+          - picking
+          - ready
+          - in_transit
+          - delivered
+          - cancelled
+          - failed
+          - returned
+        fulfillment:
+          type: string
+          enum:
+          - pickup
+          - delivery
+        payment_method:
+          type: string
+        payment_status:
+          type: string
+          enum:
+          - paid
+          - cash_on_delivery
+          - refunded
+          - not_charged
+        subtotal:
+          type: integer
+          format: int64
+        delivery_fee:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+        address:
+          type: string
+        dest_lat:
+          type: number
+          nullable: true
+        dest_lng:
+          type: number
+          nullable: true
+        distance_km:
+          type: number
+        eta_minutes:
+          type: integer
+        erx_id:
+          type: string
+        pickup_code:
+          type: string
+          description: Olib ketishda topshirish kodi
+        auto_demo:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        ready_at:
+          type: string
+          format: date-time
+          nullable: true
+        in_transit_at:
+          type: string
+          format: date-time
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancel_reason:
+          type: string
+        branch:
+          $ref: '#/components/schemas/Branch'
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id:
+                type: integer
+                format: int64
+              name:
+                type: string
+              mode:
+                type: string
+              qty:
+                type: integer
+              units:
+                type: integer
+              unit_price:
+                type: integer
+                format: int64
+              line_total:
+                type: integer
+                format: int64
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              note:
+                type: string
+              created_at:
+                type: string
+                format: date-time
+        courier:
+          type: object
+          nullable: true
+          description: 'Kuryer SIMULYATSIYASI: harakat tezlashtirilgan, remaining_minutes_estimate — real taxmin'
+          properties:
+            name:
+              type: string
+            lat:
+              type: number
+            lng:
+              type: number
+            progress:
+              type: number
+              description: 0..1
+            simulated:
+              type: boolean
+            remaining_minutes_estimate:
+              type: integer
+        handover_code:
+          type: string
+          example: '4821'
+        erx_verified_at:
+          type: string
+          nullable: true
+        has_rx:
+          type: boolean
+        can_cancel:
+          type: boolean
+        pickup_deadline:
+          type: string
+          nullable: true
+        recipient_name:
+          type: string
+        recipient_phone:
+          type: string
+        source:
+          type: string
+          enum:
+          - checkout
+          - quick
+    ProductInput:
+      type: object
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        name_ru:
+          type: string
+        inn:
+          type: string
+        form:
+          type: string
+        manufacturer:
+          type: string
+        category_id:
+          type: integer
+          format: int64
+        is_rx:
+          type: boolean
+        pack_price:
+          type: integer
+          format: int64
+        units_per_pack:
+          type: integer
+        partial_sale_allowed:
+          type: boolean
+        cold_chain:
+          type: boolean
+        active:
+          type: boolean
+        price_change_reason:
+          type: string
+        confirm_large_change:
+          type: boolean
+          description: Narx 30% dan ko‘p o‘zgarsa true yuboriladi (BUS-27)
+        brand:
+          type: string
+        country:
+          type: string
+        is_hit:
+          type: boolean
+        image_url:
+          type: string
+        description:
+          type: string
+        composition:
+          type: string
+        indications:
+          type: string
+        contraindications:
+          type: string
+        dosage:
+          type: string
+        side_effects:
+          type: string
+        storage:
+          type: string
+    BranchInput:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Bo‘sh bo‘lsa avtomatik (DG-25
+          DG-26…): null
+        name:
+          type: string
+          example: DarmonGo — Yangi filial
+        district:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+          example: 41.33
+        lng:
+          type: number
+          example: 69.25
+        is_24_7:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - active
+          - planned
+          description: Faqat yaratishda
+security: []
+paths:
+  /api/v1/auth/otp/request:
+    post:
+      tags:
+      - Kirish
+      summary: Kod so‘rash (DEMO — SMS yuborilmaydi, kod javobda)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  example: '+998901234567'
+      responses:
+        '200':
+          description: Kod "yuborildi"
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/auth/otp/verify:
+    post:
+      tags:
+      - Kirish
+      summary: Kodni tekshirish va token olish (S21b, S21c)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  example: '+998901234567'
+                code:
+                  type: string
+                  example: '1111'
+                name:
+                  type: string
+                  example: Umar
+                lang:
+                  type: string
+                  enum:
+                  - uz
+                  - ru
+                  example: uz
+                accept_terms:
+                  type: boolean
+                  example: true
+                marketing_opt_in:
+                  type: boolean
+                  example: false
+      responses:
+        '200':
+          description: access_token va mijoz ma’lumoti
+        '401':
+          $ref: '#/components/responses/Error'
+        '422': &id001
+          $ref: '#/components/responses/Error'
+      description: 'Yangi raqam uchun `accept_terms: true` majburiy (aks holda 422 terms_required). Javobda `is_new` va `profile_complete` — S21c sahifasini ko‘rsatish uchun.'
+  /api/v1/branches:
+    get:
+      tags:
+      - Filiallar
+      summary: Dorixonalar (S28, M2)
+      parameters:
+      - $ref: '#/components/parameters/Lat'
+      - $ref: '#/components/parameters/Lng'
+      responses:
+        '200':
+          description: Filiallar
+  /api/v1/branches/{id}:
+    get:
+      tags:
+      - Filiallar
+      summary: Dorixona sahifasi (S29)
+      parameters:
+      - &id003
+        $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Lat'
+      - $ref: '#/components/parameters/Lng'
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /api/v1/brands:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Brendlar (S06)
+      parameters:
+      - name: letter
+        in: query
+        schema:
+          type: string
+          example: P
+      - name: q
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/brands/{name}:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Brend sahifasi sarlavhasi (S07)
+      description: 'Mahsulotlar ro‘yxati: `/api/v1/products?brand=` / `manufacturer=` / `inn=` (S12 uchun `sort=price_asc`).'
+      parameters:
+      - name: name
+        in: path
+        schema:
+          type: string
+          example: omeprazole
+        required: true
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /api/v1/categories:
+    get:
+      tags:
+      - Katalog
+      summary: Toifalar daraxti (S02, M1)
+      description: Yuqori daraja + `children`; `products` — o‘zi va ichki toifalar yig‘indisi.
+      responses:
+        '200':
+          description: OK
+  /api/v1/checkout/quote:
+    post:
+      tags:
+      - Buyurtma
+      summary: Hisob-kitob — filial, narx, yetkazish narxi, taxminiy vaqt (buyurtma yaratmaydi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            example:
+              items:
+              - product_id: 1
+                mode: pack
+                qty: 2
+              - product_id: 49
+                mode: unit
+                qty: 3
+              fulfillment: delivery
+              lat: 41.3111
+              lng: 69.2797
+              payment_method: click
+      responses:
+        '200':
+          description: Reja
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutPlan'
+        '409':
+          description: insufficient_stock — qaysi dori yetishmaydi va analoglar (details.items)
+        '422':
+          $ref: '#/components/responses/Error'
+      description: 'Xato kodlari: delivery_out_of_zone, insufficient_stock (analoglar bilan), cold_chain_pickup_only, rx_delivery_not_allowed (D-57), partial_sale_not_allowed. Javobda `payment_methods`
+        — shu buyurtma uchun ruxsat etilgan to‘lov usullari (D-54).'
+  /api/v1/devices:
+    post:
+      tags:
+      - Buyurtma
+      summary: Push token ro‘yxatdan o‘tkazish (yuborish Firebase sozlangach)
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                platform:
+                  type: string
+                  enum:
+                  - ios
+                  - android
+                  - web
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Saqlandi
+  /api/v1/feedback:
+    post:
+      tags:
+      - Sahifalar va murojaat
+      summary: Murojaat formasi (S38)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Umar
+                phone:
+                  type: string
+                  example: '+998901234567'
+                topic:
+                  type: string
+                  example: delivery
+                  enum:
+                  - order
+                  - quality
+                  - delivery
+                  - partnership
+                  - other
+                order_number:
+                  type: string
+                  example: DG-001018
+                message:
+                  type: string
+                  example: Kuryer kechikdi
+                consent:
+                  type: boolean
+                  example: true
+      responses:
+        '201':
+          description: Qabul qilindi
+        '422': *id001
+  /api/v1/forms:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Dori shakllari (S10)
+      parameters:
+      - name: letter
+        in: query
+        schema:
+          type: string
+          example: P
+      - name: q
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/geo/check:
+    get:
+      tags:
+      - Filiallar
+      summary: Manzil yetkazish hududidami va eng yaqin filial (M2, S17, S22c)
+      parameters:
+      - name: lat
+        in: query
+        schema:
+          type: number
+          example: 41.3611
+        required: true
+      - name: lng
+        in: query
+        schema:
+          type: number
+          example: 69.2851
+        required: true
+      responses:
+        '200':
+          description: OK
+        '422': *id001
+  /api/v1/home:
+    get:
+      tags:
+      - Bosh sahifa
+      summary: 'Bosh sahifa (S01): bannerlar, tablar, brendlar, shartlar'
+      description: 'Tablar: `hits` (Xitlar), `price_drops` (Narxi tushdi), `new` (Yangi), `product_of_day` (Kun mahsuloti). D-56: `hidden_blocks` — MVP’da yashiriladigan bloklar.'
+      parameters:
+      - &id005
+        name: branch_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 1
+        description: Tanlangan filial — kartadagi «… filialida bor» (available_in_branch)
+      - &id007
+        name: lang
+        in: query
+        schema:
+          type: string
+          example: uz
+          enum:
+          - uz
+          - ru
+      responses:
+        '200':
+          description: OK
+  /api/v1/manufacturers:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Ishlab chiqaruvchilar (S08)
+      parameters:
+      - name: letter
+        in: query
+        schema:
+          type: string
+          example: P
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: country
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/manufacturers/{name}:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Ishlab chiqaruvchi sahifasi (S09)
+      description: 'Mahsulotlar ro‘yxati: `/api/v1/products?brand=` / `manufacturer=` / `inn=` (S12 uchun `sort=price_asc`).'
+      parameters:
+      - name: name
+        in: path
+        schema:
+          type: string
+          example: omeprazole
+        required: true
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /api/v1/me:
+    get:
+      tags:
+      - Kabinet
+      summary: Profil, sozlamalar va kabinet menyusidagi sonlar (S22)
+      security: &id002
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+    patch:
+      tags:
+      - Kabinet
+      summary: Ism va tilni saqlash (S21c, S22)
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Umar
+                lang:
+                  type: string
+                  example: uz
+                  enum:
+                  - uz
+                  - ru
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '422': *id001
+  /api/v1/me/addresses:
+    get:
+      tags:
+      - Kabinet
+      summary: Saqlangan manzillar (S22b, S17)
+      description: Har bir manzilda `in_zone` — yetkazish hududidami.
+      security: *id002
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+    post:
+      tags:
+      - Kabinet
+      summary: Yangi manzil (S22c)
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id004
+                label:
+                  type: string
+                  example: home
+                  enum:
+                  - home
+                  - work
+                  - other
+                address:
+                  type: string
+                  example: Yunusobod tumani, Amir Temur ko‘chasi, 108
+                lat:
+                  type: number
+                  example: 41.3611
+                lng:
+                  type: number
+                  example: 69.2851
+                apartment:
+                  type: string
+                  example: '45'
+                entrance:
+                  type: string
+                  example: '2'
+                floor:
+                  type: string
+                  example: '7'
+                intercom:
+                  type: string
+                  example: 45K
+                comment:
+                  type: string
+                  example: Qo‘ng‘iroq qilmang
+                is_default:
+                  type: boolean
+                  example: true
+      responses:
+        '201':
+          description: Yaratildi
+        '401': *id001
+        '409': *id001
+        '422': *id001
+  /api/v1/me/addresses/{id}:
+    patch:
+      tags:
+      - Kabinet
+      summary: Manzilni tahrirlash yoki asosiy qilish
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id004
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+        '422': *id001
+    delete:
+      tags:
+      - Kabinet
+      summary: Manzilni o‘chirish
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+  /api/v1/me/favorites:
+    get:
+      tags:
+      - Kabinet
+      summary: Sevimlilar (S25)
+      security: *id002
+      parameters:
+      - *id005
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/me/favorites/{product_id}:
+    put:
+      tags:
+      - Kabinet
+      summary: Sevimlilarga qo‘shish (mahsulot kartasidagi yurak)
+      security: *id002
+      parameters:
+      - &id006
+        name: product_id
+        in: path
+        schema:
+          type: integer
+          format: int64
+          example: 1
+        required: true
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+    delete:
+      tags:
+      - Kabinet
+      summary: Sevimlilardan olib tashlash
+      security: *id002
+      parameters:
+      - *id006
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/me/prescriptions:
+    get:
+      tags:
+      - Kabinet
+      summary: Elektron retseptlar (S26)
+      description: 'DMED integratsiyasigacha namunaviy retseptlar (`source: demo`). Har bir retsept qatorida shu moddali sotuvdagi dorilar (arzonidan).'
+      security: *id002
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/me/receipts:
+    get:
+      tags:
+      - Kabinet
+      summary: Elektron cheklar (S27)
+      description: 'Topshirilgan buyurtmalar; `fiscal_url` kassa dasturi ulangach to‘ldiriladi (`status: pending_integration`).'
+      security: *id002
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/me/settings:
+    patch:
+      tags:
+      - Kabinet
+      summary: Bildirishnoma va reklama roziligi (S27c)
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notify_sms:
+                  type: boolean
+                  example: true
+                notify_push:
+                  type: boolean
+                  example: true
+                marketing_opt_in:
+                  type: boolean
+                  example: false
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/notifications:
+    get:
+      tags:
+      - Buyurtma
+      summary: Bildirishnomalar va o‘qilmaganlar soni (S27b)
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Ro‘yxat
+  /api/v1/notifications/read-all:
+    post:
+      tags:
+      - Kabinet
+      summary: Hammasini o‘qilgan deb belgilash (S27b)
+      security: *id002
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/notifications/{id}/read:
+    post:
+      tags:
+      - Kabinet
+      summary: Bildirishnomani o‘qilgan deb belgilash
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+  /api/v1/orders:
+    get:
+      tags:
+      - Buyurtma
+      summary: 'Buyurtmalarim: tablar va sonlar (S22, S23)'
+      security: *id002
+      parameters:
+      - name: group
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - completed
+          - cancelled
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 20
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+    post:
+      tags:
+      - Buyurtma
+      summary: Buyurtma berish (FEFO bo‘yicha band qilinadi, to‘lov — DEMO imitatsiya)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          example: 6f1c2a9e-1b7d-4c1e-9a55-2f0f6c1d8e21
+        description: Har bir yangi buyurtma uchun yangi qiymat; takrorlansa o‘sha buyurtma qaytadi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Buyurtma yaratildi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '200':
+          description: Shu kalit bilan avval yaratilgan buyurtma
+        '409':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+      description: '`Idempotency-Key` majburiy. Qo‘shimcha xatolar: payment_method_not_allowed (D-54, details.allowed), erx_required. «1 bosishda sotib olish» (M4, D-55): `source: quick`, `fulfillment:
+        pickup`, `branch_id`, `payment_method: cash`. Javobda `pickup_code` (olib ketish) yoki `handover_code` (kuryerga) — mijozga ko‘rsatiladi.'
+  /api/v1/orders/{id}:
+    get:
+      tags:
+      - Buyurtma
+      summary: Buyurtma holati, voqealar va kuryer (simulyatsiya)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Buyurtma
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/Error'
+  /api/v1/orders/{id}/cancel:
+    post:
+      tags:
+      - Buyurtma
+      summary: Bekor qilish (yig‘ish boshlanguncha) — band qaytariladi
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Bekor qilindi
+        '409':
+          $ref: '#/components/responses/Error'
+  /api/v1/pages:
+    get:
+      tags:
+      - Sahifalar va murojaat
+      summary: Ma’lumot va huquqiy sahifalar ro‘yxati (S37 chap menyusi, footer)
+      responses:
+        '200':
+          description: OK
+  /api/v1/pages/{slug}:
+    get:
+      tags:
+      - Sahifalar va murojaat
+      summary: 'Sahifa: bo‘limlar va sotuvchi rekvizitlari (S37)'
+      parameters:
+      - name: slug
+        in: path
+        schema:
+          type: string
+          example: offer
+        required: true
+      - *id007
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /api/v1/products:
+    get:
+      tags:
+      - Katalog
+      summary: 'Mahsulotlar: filtrlar, saralash, facet’lar (S03, S04, S05, S07, S09, S12)'
+      description: 'Javob: `items`, `total`, `facets` (shakl, brend, mamlakat, simptom, Rx/OTC, bo‘lib sotish, narx oralig‘i). Token berilsa `is_favorite` qo‘shiladi.'
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          example: paratsetamol
+        description: Nomi (uz/ru), xalqaro nomi yoki SKU; xatoga chidamli
+      - name: category
+        in: query
+        schema:
+          type: string
+          example: medicines
+        description: Toifa slug; yuqori daraja berilsa ichki toifalar ham kiradi
+      - name: brand
+        in: query
+        schema:
+          type: string
+      - name: manufacturer
+        in: query
+        schema:
+          type: string
+      - name: form
+        in: query
+        schema:
+          type: string
+          example: tabletka,kapsula
+        description: Vergul bilan bir nechta
+      - name: inn
+        in: query
+        schema:
+          type: string
+          example: omeprazole
+      - name: country
+        in: query
+        schema:
+          type: string
+      - name: letter
+        in: query
+        schema:
+          type: string
+          example: P
+      - name: tag
+        in: query
+        schema:
+          type: string
+          example: fever,cough
+        description: Simptom slug, vergul bilan
+      - name: rx
+        in: query
+        schema:
+          type: string
+          enum:
+          - rx
+          - otc
+      - name: partial
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+      - name: delivery
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+        description: Faqat kuryer yetkazadiganlar
+      - name: price_min
+        in: query
+        schema:
+          type: number
+      - name: price_max
+        in: query
+        schema:
+          type: number
+      - *id005
+      - name: in_branch
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+        description: Faqat tanlangan filialda borlari (branch_id bilan)
+      - name: collection
+        in: query
+        schema:
+          type: string
+          enum:
+          - hits
+          - new
+          - price_drops
+          - partial
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - popular
+          - price_asc
+          - price_desc
+          - new
+          - name
+      - name: facets
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+        description: 'Filtr paneli uchun sonlar (standart: true)'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 24
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+  /api/v1/products/{id}:
+    get:
+      tags:
+      - Katalog
+      summary: Mahsulot sahifasi (S13)
+      description: '`product`, `instruction`, `category` (yo‘l ko‘rsatkich), `tags`, `nearest_expiry`, `branches_with_stock`, `analogs`, `also_bought`. Sharhlar MVP’dan keyin (`reviews.enabled: false`).'
+      parameters:
+      - *id003
+      - *id005
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /api/v1/products/{id}/availability:
+    get:
+      tags:
+      - Katalog
+      summary: Filiallar bo‘yicha mavjudlik (lat/lng berilsa — eng yaqini birinchi)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Lat'
+      - $ref: '#/components/parameters/Lng'
+      responses:
+        '200':
+          description: Filiallar va mavjud birliklar
+  /api/v1/search/suggest:
+    get:
+      tags:
+      - Katalog
+      summary: Qidiruv tavsiyalari va tab sonlari (S04)
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          example: parats
+        required: true
+      responses:
+        '200':
+          description: OK
+  /api/v1/settings/public:
+    get:
+      tags:
+      - Bosh sahifa
+      summary: 'Ochiq sozlamalar: yetkazish shartlari va to‘lov usullari (S01, S15–S18)'
+      responses:
+        '200':
+          description: OK
+  /api/v1/substances:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Ta’sir qiluvchi moddalar (S11)
+      parameters:
+      - name: letter
+        in: query
+        schema:
+          type: string
+          example: P
+      - name: q
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+  /api/v1/substances/{name}:
+    get:
+      tags:
+      - Ma’lumotnomalar
+      summary: Modda sahifasi (S12)
+      description: 'Mahsulotlar ro‘yxati: `/api/v1/products?brand=` / `manufacturer=` / `inn=` (S12 uchun `sort=price_asc`).'
+      parameters:
+      - name: name
+        in: path
+        schema:
+          type: string
+          example: omeprazole
+        required: true
+      responses:
+        '200':
+          description: OK
+        '404': *id001
+  /healthz:
+    get:
+      tags:
+      - Admin — umumiy
+      summary: Server holati
+      responses:
+        '200':
+          description: OK
+  /api/v1/admin/audit:
+    get:
+      tags:
+      - Admin — sozlamalar
+      summary: Audit jurnali filtrlari bilan (A12)
+      security: *id002
+      parameters:
+      - name: kind
+        in: query
+        schema:
+          type: string
+          enum:
+          - prices
+          - branches
+          - orders
+          - settings
+          - logins
+      - name: entity
+        in: query
+        schema:
+          type: string
+      - name: actor
+        in: query
+        schema:
+          type: string
+      - name: from
+        in: query
+        schema:
+          type: string
+          example: '2026-11-01'
+      - name: to
+        in: query
+        schema:
+          type: string
+          example: '2026-11-09'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 50
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/admin/auth/login:
+    post:
+      tags:
+      - Admin — umumiy
+      summary: Xodim kirishi (admin / DarmonGo2026!, filial01 / Filial2026!)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: admin
+                password:
+                  type: string
+                  example: DarmonGo2026!
+      responses:
+        '200':
+          description: access_token va xodim ma’lumoti
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/v1/admin/branches:
+    get:
+      tags:
+      - Admin — filiallar
+      summary: Filiallar (qoldiq va ochiq buyurtmalar bilan)
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Ro‘yxat
+    post:
+      tags:
+      - Admin — filiallar
+      summary: Filial qo‘shish — kodsiz va deploysiz (25-filial)
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BranchInput'
+      responses:
+        '201':
+          description: Yaratildi
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/admin/branches/{id}:
+    patch:
+      tags:
+      - Admin — filiallar
+      summary: Filial ma’lumotlarini tahrirlash
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BranchInput'
+      responses:
+        '200':
+          description: Yangilandi
+    get:
+      tags:
+      - Admin — filiallar
+      summary: 'Filial kartasi: holat tarixi, arxivlash shartlari (A06)'
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /api/v1/admin/branches/{id}/status:
+    patch:
+      tags:
+      - Admin — filiallar
+      summary: Holat — vaqtincha yopish, qayta ochish, arxivlash, qayta faollashtirish (tarix saqlanadi)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - closed_temp
+                  - archived
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: O‘zgardi
+        '409':
+          description: branch_has_open_orders / branch_has_stock / invalid_status_transition
+  /api/v1/admin/dashboard:
+    get:
+      tags:
+      - Admin — umumiy
+      summary: Dashboard (30 kunlik grafik — DEMO tarix + test buyurtmalari)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/BranchFilter'
+      responses:
+        '200':
+          description: Ko‘rsatkichlar
+  /api/v1/admin/goods-receipts:
+    post:
+      tags:
+      - Admin — ombor
+      summary: Tovar qabul qilish hujjati (A08)
+      description: Avval barcha qatorlar tekshiriladi; xato bo‘lsa hech narsa yozilmaydi — `receipt_lines_invalid`, `details.lines[]` (qator raqami bilan). Eski bitta qatorli format ham qabul qilinadi.
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                branch_id:
+                  type: integer
+                  format: int64
+                  example: 1
+                supplier:
+                  type: string
+                  example: Distribyutor nomi
+                doc_number:
+                  type: string
+                  example: YuX-0458
+                doc_date:
+                  type: string
+                  example: '2026-11-09'
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id:
+                        type: integer
+                        format: int64
+                        example: 1
+                      series:
+                        type: string
+                        example: OM2511B
+                      expiry_date:
+                        type: string
+                        example: '2028-05-31'
+                      packs:
+                        type: integer
+                        format: int64
+                        example: 40
+                      purchase_price:
+                        type: integer
+                        format: int64
+                        example: 15200
+      responses:
+        '201':
+          description: Kirim qilindi
+        '401': *id001
+        '409': *id001
+        '422': *id001
+  /api/v1/admin/me:
+    get:
+      tags:
+      - Admin — umumiy
+      summary: Joriy xodim
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Xodim
+  /api/v1/admin/orders:
+    get:
+      tags:
+      - Admin — buyurtmalar
+      summary: 'Buyurtmalar: filtrlar, holatlar soni, kutish vaqti (A09)'
+      security: *id002
+      parameters:
+      - $ref: '#/components/parameters/BranchFilter'
+      - name: status
+        in: query
+        schema:
+          type: string
+        description: Vergul bilan
+      - name: group
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - completed
+          - cancelled
+      - name: fulfillment
+        in: query
+        schema:
+          type: string
+          enum:
+          - pickup
+          - delivery
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: Raqam yoki telefon oxiri
+      - name: today
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 50
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+  /api/v1/admin/orders/{id}:
+    get:
+      tags:
+      - Admin — buyurtmalar
+      summary: Buyurtma tafsiloti
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Buyurtma
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /api/v1/admin/orders/{id}/status:
+    patch:
+      tags:
+      - Admin — buyurtmalar
+      summary: Holatni o‘zgartirish (holatlar mashinasi tekshiriladi)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - picking
+                  - ready
+                  - in_transit
+                  - delivered
+                  - cancelled
+                  - failed
+                  - returned
+                note:
+                  type: string
+                code:
+                  type: string
+                  example: '4821'
+      responses:
+        '200':
+          description: O‘zgardi
+        '409':
+          $ref: '#/components/responses/Error'
+      description: '`delivered` uchun: olib ketishda mijoz aytgan `pickup_code`, yetkazishda `handover_code` — `code` maydonida (BE-26, xato: handover_code_invalid). Retseptli buyurtma avval `verify-erx`
+        bilan tekshiriladi (xato: erx_not_verified). Kodlar xodimga ko‘rsatilmaydi.'
+  /api/v1/admin/orders/{id}/verify-erx:
+    post:
+      tags:
+      - Admin — buyurtmalar
+      summary: Farmatsevt e-retseptni tekshirdi (A10, BE-20)
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+        '409': *id001
+  /api/v1/admin/products:
+    get:
+      tags:
+      - Admin — katalog
+      summary: Mahsulotlar ro‘yxati (A03)
+      security: *id002
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: category
+        in: query
+        schema:
+          type: string
+      - name: rx
+        in: query
+        schema:
+          type: string
+          enum:
+          - rx
+          - otc
+      - name: partial
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+      - name: active
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 50
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int64
+          example: 0
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+    post:
+      tags:
+      - Admin — katalog
+      summary: Mahsulot qo‘shish (Super Admin)
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+            example:
+              name: Yangi dori 100 mg №10
+              name_ru: Новое лекарство 100 мг №10
+              category_id: 1
+              pack_price: 12000
+              units_per_pack: 1
+      responses:
+        '201':
+          description: Yaratildi
+        '409':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /api/v1/admin/products/{id}:
+    patch:
+      tags:
+      - Admin — katalog
+      summary: Tahrirlash (narx ±30% dan ko‘p o‘zgarsa tasdiq kerak, narx tarixi saqlanadi)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+            example:
+              pack_price: 4000
+              price_change_reason: Distribyutor narxi o‘zgardi
+      responses:
+        '200':
+          description: Yangilandi
+        '409':
+          description: 'approval_required — confirm_large_change: true bilan qayta yuboring'
+    get:
+      tags:
+      - Admin — katalog
+      summary: 'Mahsulot kartasi: tarkib, narx tarixi (A04)'
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: OK
+        '401': *id001
+        '404': *id001
+  /api/v1/admin/settings:
+    get:
+      tags:
+      - Admin — sozlamalar
+      summary: Sozlamalar (yetkazish narxi, bepul chegara, band muddatlari, tezlik va boshqalar)
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Kalit-qiymat
+    put:
+      tags:
+      - Admin — sozlamalar
+      summary: Sozlamalarni o‘zgartirish (Super Admin)
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+            example:
+              delivery_fee: 15000
+              free_delivery_threshold: 150000
+              courier_speed_kmh: 20
+      responses:
+        '200':
+          description: Yangilangan sozlamalar
+        '422':
+          $ref: '#/components/responses/Error'
+      description: 'Yangi kalitlar: cash_on_delivery_enabled (D-54), rx_delivery_enabled (D-57), handover_code_required (BE-26), rx_verification_required (BE-20), demo_prescriptions_enabled.'
+  /api/v1/admin/stock:
+    get:
+      tags:
+      - Admin — ombor
+      summary: Filial qoldig‘i partiyalar bo‘yicha (expiring=true — muddati yaqinlar)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/BranchFilter'
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: expiring
+        in: query
+        schema:
+          type: boolean
+      - name: low
+        in: query
+        schema:
+          type: string
+          enum:
+          - 'true'
+        description: Kam qoldiq (low_stock_units dan kam)
+      responses:
+        '200':
+          description: Qoldiqlar

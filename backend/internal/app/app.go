@@ -1,0 +1,126 @@
+package app
+
+import (
+	"context"
+	"embed"
+	"fmt"
+	"io/fs"
+	"log"
+	"sort"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+//go:embed migrations/*.sql
+var migrationsFS embed.FS
+
+// App — DarmonGo demo backend (Modular Monolith'ning soddalashtirilgan ko'rinishi).
+type App struct {
+	cfg  Config
+	db   *pgxpool.Pool
+	zone []point
+}
+
+// New bazaga ulanadi, migratsiyalarni qo'llaydi va kerak bo'lsa demo ma'lumotlarini yuklaydi.
+func New(ctx context.Context, cfg Config) (*App, error) {
+	var pool *pgxpool.Pool
+	var err error
+	for i := 1; i <= 30; i++ {
+		pool, err = pgxpool.New(ctx, cfg.DatabaseURL)
+		if err == nil {
+			err = pool.Ping(ctx)
+			if err == nil {
+				break
+			}
+			pool.Close()
+		}
+		log.Printf("bazaga ulanish kutilmoqda (%d/30): %v", i, err)
+		time.Sleep(2 * time.Second)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("bazaga ulanib bo'lmadi: %w", err)
+	}
+	a := &App{cfg: cfg, db: pool}
+	if a.zone, err = loadZone(); err != nil {
+		return nil, err
+	}
+	if err = a.migrate(ctx); err != nil {
+		return nil, err
+	}
+	if cfg.Seed {
+		if err = a.seedIfEmpty(ctx); err != nil {
+			return nil, fmt.Errorf("seed: %w", err)
+		}
+	}
+	if err = a.ensureSettings(ctx); err != nil {
+		return nil, fmt.Errorf("sozlamalar: %w", err)
+	}
+	if err = a.applyFigmaData(ctx); err != nil {
+		return nil, fmt.Errorf("figma ma'lumotlari: %w", err)
+	}
+	return a, nil
+}
+
+// Close baza ulanishlarini yopadi.
+func (a *App) Close() { a.db.Close() }
+
+func (a *App) migrate(ctx context.Context) error {
+	if _, err := a.db.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
+		return err
+	}
+	entries, err := fs.ReadDir(migrationsFS, "migrations")
+	if err != nil {
+		return err
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		var exists bool
+		if err := a.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name = $1)`, name).Scan(&exists); err != nil {
+			return err
+		}
+		if exists {
+			continue
+		}
+		sqlBytes, err := migrationsFS.ReadFile("migrations/" + name)
+		if err != nil {
+			return err
+		}
+		tx, err := a.db.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, string(sqlBytes)); err != nil {
+			_ = tx.Rollback(ctx)
+			return fmt.Errorf("migratsiya %s: %w", name, err)
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations(name) VALUES ($1)`, name); err != nil {
+			_ = tx.Rollback(ctx)
+			return err
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return err
+		}
+		log.Printf("migratsiya qo'llandi: %s", name)
+	}
+	return nil
+}
+
+// audit — muhim amallarni o'zgarmas jurnalga yozadi.
+func (a *App) audit(ctx context.Context, actor, action, entity string, entityID any, details string) {
+	if _, err := a.db.Exec(ctx, `INSERT INTO audit_log(actor, action, entity, entity_id, details) VALUES ($1, $2, $3, $4, $5)`,
+		actor, action, entity, fmt.Sprint(entityID), details); err != nil {
+		log.Printf("audit: %v", err)
+	}
+}
+
+func actorOf(c *Claims) string {
+	if c == nil {
+		return "system"
+	}
+	return fmt.Sprintf("%s:%d", c.Role, c.Sub)
+}

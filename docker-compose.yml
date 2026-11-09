@@ -1,0 +1,48 @@
+# DarmonGo — butun tizim: PostgreSQL, API (Go, backend/) va veb-sayt + admin panel (Next.js, web/).
+# Ishga tushirish (Mac terminalida, shu papkada): docker compose up --build
+# web/ papkasi Claude Code tomonidan 1-bosqichda yaratiladi; ungacha: docker compose up --build db api
+services:
+  db:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "timezone=Asia/Tashkent"]
+    environment:
+      POSTGRES_USER: darmongo
+      POSTGRES_PASSWORD: darmongo
+      POSTGRES_DB: darmongo
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U darmongo -d darmongo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://darmongo:darmongo@db:5432/darmongo?sslmode=disable
+      JWT_SECRET: demo-secret-change-before-server
+      APP_ENV: demo
+      PORT: "8080"
+      SEED: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      COOKIE_SECURE: "false"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  dbdata:

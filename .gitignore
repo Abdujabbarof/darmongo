@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Node / Next.js (web/)
+node_modules/
+.next/
+out/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# Muhit fayllari
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Go
+backend/bin/

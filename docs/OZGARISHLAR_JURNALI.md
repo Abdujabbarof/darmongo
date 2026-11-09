@@ -1,0 +1,94 @@
+# DarmonGo — o‘zgarishlar jurnali (dizayn → backend)
+
+Yangilangan: 09.11.2026 · Dizayn: v3.2 · Backend: v0.2.1
+Maqsad: dizayn tugagach backend’ni yangilashda hech narsa unutilmasligi. Har bir o‘zgarish shu yerga yoziladi.
+
+## 1. Qarorlar (dizayn bosqichi)
+| ID | Sana | Qaror | Holat |
+|---|---|---|---|
+| D-49 | 08.11 | Apple Developer hisobi yo‘q: iPhone’ga bepul Apple ID bilan, imzo 7 kun; iOS’da haqiqiy push yo‘q | Tasdiqlangan |
+| D-50 | 08.11 | Veb-sayt tuzilmasi rigla.ru asosida 1:1, ko‘rinish DarmonGo’niki | Tasdiqlangan |
+| D-51 | 08.11 | 4 o‘lcham (1440, 1280, 768, 390), matnlar o‘zbekcha, SVG → Figma (bepul) | Tasdiqlangan |
+| D-52 | 08.11 | rigla.ru’dagi barcha bo‘limlar skeletga kiradi, bosqich belgisi bilan | Tasdiqlangan |
+| D-53 | 08.11 | Brend: logotip va Outfit «DarmonGo2.pdf»dan, asosiy rang #4DD0E1, minimal uslub | Tasdiqlangan |
+| D-54 | 09.11 | Kuryer buyurtmasi — faqat onlayn to‘lov; naqd — faqat filialdan olib ketishda (keyin qayta ko‘rilishi mumkin) | Tasdiqlangan |
+| D-56 | 09.11 | Qamrov: hozir — admin panel (A01–A12) va zarur kichik sahifalar (M1, M5, M6, S37, S38, S39, S40); aksiyalar, maqolalar, sharhlar (S30–S36) va 4-to‘plam (S41–S63) keyinga qoldi, xaritada saqlanadi. D-52 shu tarzda o‘zgardi | Tasdiqlangan |
+| D-57 | 09.11 | Hozircha: savatda retseptli dori bo‘lsa, buyurtma faqat olib ketish (demo’da bu qoida shart emas). Maqsad: mijoz JSHSHIR orqali shaxsini tasdiqlasa, retseptli dorini ham yetkazish — qonun ruxsat bergach (yuridik tekshiruv kerak) | Tasdiqlangan |
+| D-58 | 09.11 | Moslashuvchan o‘lchamlar: 1440, 1280, 768, 390 — dizayn namunalari; sayt 360–1440 px oralig‘idagi istalgan kenglikda buzilmaydi. Kontent kengligi ko‘pi bilan 1440 px. Tuzilma chegaralari: < 600 mobil, 600–1023 planshet, ≥ 1024 desktop. Tekshiruv: 360, 390, 480, 590, 620, 768, 900, 1024, 1280, 1366, 1440, 1920 px — gorizontal aylantirish va ustma-ust tushish yo‘q | Tasdiqlangan |
+| D-59 | 09.11 | Veb-sayt: Next.js, TypeScript va Tailwind CSS. Mijoz va admin tokenlari himoyalangan (httpOnly) cookie’da, API so‘rovlari Next.js serveri orqali | Tasdiqlangan |
+| P-02 | — | Och fondagi logotip rangi: A (#4DD0E1) amalda, B (#0097A7) tavsiya qilingan | Javob kutilmoqda |
+| D-55 | 09.11 | «1 bosishda sotib olish» — faqat tanlangan filialdan olib ketish, to‘lov filialda, telefon profildan, buyurtma darhol yaratiladi; yetkazish bu oqimga kirmaydi | Tasdiqlangan |
+
+## 2. Backend vazifalari
+| ID | Turi | Nima qilish kerak | Sabab | Ustuvorlik |
+|---|---|---|---|---|
+| BE-01 | Yangi endpoint | PATCH /me — ism va tilni saqlash | S22 | Yuqori |
+| BE-02 | Yangi endpoint | /me/addresses — ro‘yxat, qo‘shish, tahrirlash, o‘chirish, asosiy manzil | S22b, S22c, S17 | Yuqori |
+| BE-03 | Yangi endpoint | /me/favorites — qo‘shish, olib tashlash, ro‘yxat | S25, mahsulot kartasi | O‘rta |
+| BE-04 | Yangi endpoint | /me/prescriptions — DMED’dan elektron retseptlar | S26 | Past (yurist va DMED integratsiyasi) |
+| BE-05 | Yangi endpoint | /me/receipts — fiskal chek havolalari | S27 | O‘rta (kassa integratsiyasidan keyin, D-47) |
+| BE-06 | Yangi endpoint | /me/settings — SMS, push va reklama roziligi, til | S27c, S21c | O‘rta |
+| BE-07 | O‘zgartirish | /auth/otp/verify — oferta va shaxsiy ma’lumotlar roziligi (majburiy) va reklama roziligi (ixtiyoriy) saqlanadi | S21, S21c | Yuqori (huquqiy) |
+| BE-08 | Yangi maydon | Buyurtmada olish kodi (pickup_code) va kuryerga topshirish kodi (handover_code); topshirishda tekshiriladi | S19, S20, S24 | Yuqori |
+| BE-09 | Qoida | Yetkazishda faqat onlayn to‘lov, naqd — faqat olib ketishda; /checkout/quote va POST /orders tekshiradi, xato kodi payment_method_not_allowed | D-54, S18 | Yuqori |
+| BE-10 | Qoida | Savatda retseptli dori bo‘lsa yetkazish taqiqlanadi, xato kodi rx_delivery_not_allowed | D-57, S16 | Demo’dan keyin |
+| BE-11 | Yangi endpoint | Bildirishnomani o‘qilgan deb belgilash: bittasini va hammasini | S27b | O‘rta |
+| BE-12 | O‘zgartirish | GET /orders — holat filtri (faol, yakunlangan, bekor qilingan) va sahifalash | S23 | O‘rta |
+| BE-13 | Yangi endpoint | GET /branches/{id} — bitta filial ma’lumoti | S29 | Past |
+| BE-14 | Yangi endpoint | Ma’lumotnomalar: /brands, /manufacturers, /forms, /substances (mahsulot soni bilan); /products filtrlari: brand, manufacturer, form, inn, letter, sort=price | S05–S12 | O‘rta |
+| BE-15 | Ma’lumot modeli | Mahsulotga brand va ishlab chiqaruvchi mamlakati maydonlari | S06–S09 | O‘rta |
+| BE-16 | Mavjudidan foydalanish | «1 bosishda sotib olish» uchun yangi endpoint shart emas: POST /orders — olib ketish, tanlangan filial, filialda to‘lash. Filialda qoldiq yetmasa — insufficient_stock (S40b). Mijoz tizimga kirmagan bo‘lsa, avval S21 ochiladi | D-55, S13, M4 | O‘rta |
+| BE-17 | Yangi endpoint | Sharhlar, aksiyalar, maqolalar, ma’lumot sahifalari (CMS) | 3-to‘plam | Past |
+| BE-18 | O‘zgartirish | POST /devices — brauzer push obunasi (web push) | M9 | Past |
+| BE-19 | Yangi endpoint | POST /feedback — murojaat formasi (ism, telefon, mavzu, buyurtma raqami, xabar, rozilik) | S38 | O‘rta |
+| BE-20 | Yangi maydon | Buyurtmada e-retsept tekshirilganligi: kim va qachon tekshirgan | A10 | Yuqori (Rx bilan ishlash uchun) |
+| BE-21 | O‘zgartirish | GET /admin/dashboard — o‘rtacha chek, onlayn ulushi, kechikayotgan buyurtmalar, filiallar reytingi, ogohlantirishlar (muddati yaqin, kam qoldiq, narx tasdig‘i) | A02 | O‘rta |
+| BE-22 | O‘zgartirish | GET /admin/products — qidiruv, filtrlar (toifa, Rx, bo‘lib sotish, nofaol) va sahifalash | A03 | O‘rta |
+| BE-23 | O‘zgartirish | POST /admin/goods-receipts — yetkazib beruvchi, hujjat raqami va sanasi, xarid narxi | A08 | O‘rta (D-40 xarid moduli bilan) |
+| BE-24 | O‘zgartirish | GET /admin/audit — filtrlar: turi, xodim, sana | A12 | Past |
+| BE-25 | Yangi sozlama | Yetkazishda naqd to‘lov (standart: o‘chiq); BE-09 qoidasi shu sozlamaga tayanadi | A11, D-54 | Yuqori |
+| BE-26 | O‘zgartirish | Buyurtmani topshirishda olish yoki topshirish kodi tekshiriladi (BE-08 davomi) | A10 | Yuqori |
+| BE-27 | Tavsiya (chizilmagan) | Xodimlar va rollar boshqaruvi: hozir faqat 2 ta demo hisob bor, 24 ta filial uchun xodim qo‘shish kerak bo‘ladi — mantiqni tasdiqlash kerak | — | O‘rta |
+| BE-28 | Keyin | Shtrix-kod va markirovka skaneri («Asl Belgisi» integratsiyasi) | A08 | Past |
+| BE-29 | Kelajak | JSHSHIR orqali shaxsni tasdiqlash va tasdiqlangan mijozga retseptli dorini yetkazish (BE-10 qoidasini shu holatda yumshatish); qaysi identifikatsiya xizmati — keyin tanlanadi | D-57 | Qonun ruxsat bergach |
+
+O‘zgarish talab qilmaydiganlar (backend allaqachon shunday ishlaydi): o‘zbek va rus tillari (til almashtirgich uchun); narx barcha filiallarda bir xil va buyurtmada qotiriladi; bekor qilish yig‘ish boshlanguncha; insufficient_stock xatosi analoglar bilan qaytadi; olib ketish 24 soat saqlanadi.
+
+## 3. Dizayn o‘zgarishlari tarixi
+| Versiya | Sana | O‘zgarish |
+|---|---|---|
+| v1 | 08.11 | Kulrang pilot — S01 (SVG → Figma) |
+| v2 | 08.11 | rigla.ru tuzilmasi, 4 o‘lcham, 1-to‘plam (12 ta ekran) |
+| v3 | 08.11 | Brend: logotip, Outfit, #4DD0E1, minimal uslub |
+| v3 + 2A | 09.11 | Kirish, kabinet, filiallar, oynalar, xato holatlari (20 ta ekran). Footer matni tuzatildi: narx bir xil. Bekor qilish, bildirishnomalar va push ruxsati qo‘shildi |
+| Backend v0.2.1 | 09.11 | Kompilyatsiya xatosi tuzatildi: filialni tahrirlash funksiyasiga mahsulot maydonlari tekshiruvi adashib qo‘shilgan edi |
+| Backend v0.2 | 09.11 | Figma bilan 1:1: 64 ta endpoint, 002_figma.sql migratsiyasi, demo ma’lumotlar, OpenAPI 0.2, docs/API_FIGMA.md |
+| v3.2 | 09.11 | Admin panel A01–A12 (desktop, laptop, planshet; planshetda — filial xodimi ekrani). Zarur kichik sahifalar: M1, M5, M6, S37, S38, S39, S40. Har bir sahifaga til almashtirgich (O‘z / Ру) qo‘shildi — backend uz/ru’ni qo‘llaydi, saytda esa almashtirgich yo‘q edi |
+| v3.1 (jurnal 2-tahrir) | 09.11 | D-55 tasdiqlandi: M4 oynasi o‘zgarishsiz qoladi |
+| v3.1 | 09.11 | D-54 qo‘llandi (S17, S18). 2B to‘plam — ma’lumotnomalar (S05–S12). Namunaviy ma’lumotlardan savdo belgilari olib tashlandi. Moddalar sahifasi narx bo‘yicha saralanadi |
+
+## 4. MVP’da yashiriladigan havolalar (D-56)
+- Bosh sahifadagi «Maqolalar» va «Mijozlar sharhlari» bloklari.
+- Footer va yuqori menyudagi keyinga qolgan sahifalarga havolalar: aksiyalar ro‘yxati, bonus dasturi, hamkorlik, vakansiyalar.
+- «Chegirmalar» — toifa sahifasi shablonida ishlaydi, yashirilmaydi; aksiya bannerlari toifa yoki qidiruv sahifasiga olib boradi.
+
+## 5. Backend v0.2 — bajarilish holati
+| Holat | Vazifalar |
+|---|---|
+| ✅ Bajarildi | BE-01, BE-02, BE-03, BE-06, BE-07, BE-08, BE-09, BE-10 (sozlama bilan, standart — o‘chiq), BE-11, BE-12, BE-13, BE-14, BE-15, BE-16 (yangi endpoint kerak bo‘lmadi), BE-19, BE-20, BE-21, BE-22, BE-23, BE-24, BE-25, BE-26 |
+| ✅ Demo ko‘rinishida | BE-04 — DMED’gacha namunaviy retseptlar; BE-05 — cheklar ro‘yxati bor, fiskal havola kassa dasturi ulangach |
+| ⏳ Keyin | BE-17 (sharhlar, aksiyalar, maqolalar — D-56), BE-18 (brauzer push), BE-27 (xodimlar boshqaruvi — mantiq kelishilmagan), BE-28 (skaner), BE-29 (JSHSHIR) |
+
+Backend’da qo‘shimcha tuzatilgan joylar:
+- Olish va topshirish kodlari endi xodimga ko‘rsatilmaydi — xodim kodni mijozdan so‘raydi (avval admin javobida ko‘rinib turardi).
+- Admin ro‘yxatida mijoz telefoni niqoblanadi.
+- Sozlamalar sahifasi yangi kalitlarni qabul qiladi, ichki belgilarni ko‘rsatmaydi.
+
+Dizaynga kiritilgan aniqliklar (UI’da hisobga olinadi):
+- A02: «Narx tasdig‘ini kutmoqda» o‘rniga «So‘nggi 7 kunda katta narx o‘zgarishlari» — narx tasdig‘i navbat emas, saqlashda darhol so‘raladi.
+- S13: mahsulot sharhlari bloki MVP’da yashiriladi (D-56 bilan bir xil yondashuv).
+
+## 6. Yangilanishi kerak bo‘lgan loyiha hujjatlari
+- 08 — Risk and Decision Register: D-49…D-57 va P-02.
+- 03 — Texnik topshiriq va 06 — Backlog: BE-01…BE-29.
+- 10 — Talablar kuzatuv matritsasi: yangi ekranlar.
