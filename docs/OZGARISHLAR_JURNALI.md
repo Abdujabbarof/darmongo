@@ -118,3 +118,30 @@ Backend kuzatuvi (o‘zgartirilmadi): `GET /pages/{slug}?lang=ru` — `body_ru` 
 | ID | Turi | Nima qilish kerak | Sabab | Ustuvorlik |
 |---|---|---|---|---|
 | BE-30 | Ma’lumot | `pages` jadvalidagi `body_ru` ustunini rus matnlari bilan to‘ldirish (yurist matni tayyor bo‘lgach). Kod o‘zgarishi shart emas: matn qo‘shilishi bilan `/ru/sahifa/...` avtomatik ruscha ko‘rsatadi | 09.11 — foydalanuvchi tasdiqladi: keyinroq qo‘shiladi | Past (CMS — BE-17 bilan) |
+
+## 8. Veb-sayt — 2-bosqich (katalog), 09.11.2026
+
+Doira: S01–S12, S32 (`/chegirmalar`), M6, S40 (bo‘sh, xato va yuklanish holatlari).
+
+Texnik qarorlar:
+- Filtrlar URL’da, API parametrlari bilan bir xil nomda: `in_branch`, `delivery`, `rx`, `partial`, `tag`, `form`, `brand`, `country`, `price_min`, `price_max`, `sort`, `page`. Filtrlangan sahifa indekslanmaydi (`noindex`), kanonik — filtrsiz manzil.
+- **Disjunktiv facet:** backend facet’larni barcha filtrlar bilan hisoblaydi, shuning uchun bitta brend tanlansa, boshqa brendlar ro‘yxatdan yo‘qoladi. Sayt har bir faol ko‘p tanlovli guruh (simptom, shakl, brend, mamlakat, retsept) uchun shu guruhsiz qo‘shimcha `limit=1` so‘rov yuboradi. Variantlar ro‘yxati va narx oralig‘i — filtrsiz kontekstdan. Backend o‘zgartirilmadi.
+- Filtr paneli «qoralama» bilan ishlaydi (dizayndagi «Ko‘rsatish — N ta» tugmasi): har o‘zgarishda natija soni oldindan so‘raladi (300 ms). Faol filtr chiplari (×), tezkor chiplar va saralash — darhol qo‘llanadi.
+- «Yana 24 ta ko‘rsatish» mahsulotlarni shu sahifaga qo‘shadi (URL o‘zgarmaydi). Sahifa raqamlari esa `?page=N` havolalari (planshet va desktop).
+- Kontekst sahifalarida (brend, ishlab chiqaruvchi, modda, shakl) shu guruh filtri yashiriladi; modda sahifasida standart saralash — `price_asc` (S12 «Avval arzonlari»).
+- Ko‘rinish (plitka / ro‘yxat) — brauzer xotirasida (`dg_view`), har bir mijozga alohida.
+- API ma’lumotnomalari dori shakli va mamlakatni faqat o‘zbekcha beradi. Rus tili uchun `web/lib/labels.ts` dagi lug‘at ishlatiladi; lug‘atda yo‘q qiymat asl nomi bilan ko‘rsatiladi.
+
+Dizayn aniqligi:
+| № | Joy | O‘zgarish | Sabab |
+|---|---|---|---|
+| W-08 | S03, S07, S09, S12 | «{nom} haqida» matn bloki yashirin | API’da toifa, brend va modda tavsifi yo‘q (soxta matn qo‘yilmaydi) |
+| W-09 | S03 | Tezkor chiplar: ota toifada — ichki bo‘limlar, ichki toifada — simptom teglari (filtr). S07/S09 — brend yoki ishlab chiqaruvchining toifalari, S12 — dori shakllari | Dizayndagi chiplar namunaviy; API’da shu ma’lumotlar bor |
+| W-10 | Mahsulot kartasi | Mavjudlik: «{tuman}da bor» (`available_in_branch > 0`), «Boshqa filiallarda bor», «Mavjud emas» (tugma o‘chiq). Yurak: mehmon — `/kirish?next=…`, kirgan mijoz — `PUT/DELETE /me/favorites/{id}` | Dizaynda faqat «bor» holati chizilgan |
+| W-11 | Mahsulot kartasi | «1 bosishda sotib olish» → `/mahsulot/{id}?buy=1`; M4 3-bosqichda shu yerda ochiladi | M4 — 3-bosqich doirasi |
+| W-12 | S04 | So‘rov bo‘yicha tavsiya chiplari («Paratsetamol sirop» kabi) yashirin; o‘rnida simptom teglari. Modda kartasi — `GET /substances?q` dagi eng mos modda. «Maqolalar» tabi yashirin | API’da qidiruv tavsiyalari yo‘q; D-56 |
+| W-13 | S01 | Aksiya bannerlari — `promo_banners` (sarlavha va izoh bilan). Brend plitkalarida logotip o‘rniga nom. «Brend liniyalari» chipi, Maqolalar va Sharhlar yashirin. SEO matni API’dagi shartlar asosida | API’da logotip va brend liniyalari yo‘q; D-56 |
+| W-14 | S06, S11 | Alifboda «Barchasi» katagi bor va standart holatda barcha nomlar ko‘rsatiladi; bo‘sh harflar o‘chiq | Brendlar va moddalar soni kam — harf tanlamasdan ham ko‘rinadi |
+| W-15 | S05 | «Yana N ta nom» o‘rniga «Keyingi N ta nom» (`?page=`). Sahifada 120 ta nom | Ro‘yxat server tomonda sahifalanadi |
+| W-16 | S02 mobil | Ichki bo‘limlar shu yerning o‘zida ochiladi (akkordeon), «Bo‘limdagi barcha mahsulotlar» havolasi bilan | Dizayn izohi: «bosilganda ichki bo‘limlar ochiladi» |
+| W-17 | Katalog | `/katalog?collection=hits|new|partial` — bosh sahifa bannerlari va «Barchasi» havolasi uchun to‘plam listingi (S03 shablonida) | Bannerning `link_type: collection` turi uchun sahifa kerak |

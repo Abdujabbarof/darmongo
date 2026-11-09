@@ -78,3 +78,82 @@ export type Quote = {
   total: number;
   lines: QuoteLine[];
 };
+
+// ---------------------------------------------------------------- katalog (2-bosqich)
+export type Product = {
+  id: number;
+  sku: string;
+  name: string;
+  name_ru: string;
+  inn: string;
+  form: string;
+  manufacturer: string;
+  category_id: number;
+  category_slug: string;
+  is_rx: boolean;
+  pack_price: number;
+  units_per_pack: number;
+  unit_price: number;
+  unit_name_uz: string;
+  unit_name_ru: string;
+  partial_sale_allowed: boolean;
+  cold_chain: boolean;
+  available_units: number;
+  in_stock: boolean;
+  brand: string;
+  country: string;
+  is_hit: boolean;
+  is_new: boolean;
+  old_price: number | null;
+  discount_percent: number;
+  image_url: string;
+  delivery_allowed: boolean;
+  available_in_branch?: number;
+  is_favorite?: boolean;
+};
+
+export type FacetValue = { value: string; count: number };
+export type FacetTag = { slug: string; name_uz: string; name_ru: string; count: number };
+export type Facets = {
+  brands: FacetValue[];
+  countries: FacetValue[];
+  forms: FacetValue[];
+  tags: FacetTag[];
+  rx: { otc: number; rx: number };
+  partial_sale: number;
+  delivery_allowed: number;
+  price: { min: number; max: number };
+};
+
+export type ProductList = { items: Product[]; count: number; total: number; limit: number; offset: number; facets?: Facets };
+
+export type Banner = {
+  id: number;
+  title: string;
+  subtitle: string;
+  image_url: string;
+  link_type: "category" | "page" | "collection";
+  link_value: string;
+};
+
+export type DirectoryEntry = { name: string; country?: string; products: number; min_price: number };
+export type DirectoryList = { items: DirectoryEntry[]; count: number; popular?: DirectoryEntry[]; countries?: DirectoryEntry[] };
+export type DirectoryItem = {
+  name: string;
+  kind: "brand" | "manufacturer" | "inn";
+  country: string;
+  categories: string[];
+  forms: string[];
+  min_price: number;
+  max_price: number;
+  products: number;
+};
+
+export type HomeData = {
+  tabs: { hits: Product[]; new: Product[]; price_drops: Product[]; product_of_day: Product[] };
+  hero_banners: Banner[];
+  promo_banners: Banner[];
+  brands: DirectoryEntry[];
+  conditions: { active_branches: number; delivery_fee: number; free_delivery_threshold: number; prep_minutes: number };
+  hidden_blocks: string[];
+};

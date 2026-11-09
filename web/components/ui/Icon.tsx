@@ -135,6 +135,16 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z" />
     </>
   ),
+  list: <path d="M5 7h14M5 12h14M5 17h14" />,
+  filter: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  ),
+  sort: <path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3" />,
+  "chev-u": <path d="M7 14l5-5 5 5" />,
 };
 
 export type IconName = keyof typeof PATHS | "mark";
