@@ -124,8 +124,19 @@ func productFilter(r *http.Request, onlyActive bool) (*sqlWhere, string, []any) 
 	if v := trimmed(qv.Get("category")); v != "" {
 		b.add("(c.slug = ? OR c.parent_id = (SELECT id FROM categories WHERE slug = ?))", v, v)
 	}
-	if v := trimmed(qv.Get("brand")); v != "" {
-		b.add("p.brand = ?", v)
+	// BE-31: brend — vergul bilan ro'yxat (form, country kabi)
+	if v := splitList(qv.Get("brand")); len(v) > 0 {
+		b.add("p.brand = ANY(?)", v)
+	}
+	// BE-32: aniq mahsulotlar (savat, S15) — ids=1,5,9 (ko'pi bilan 200 ta)
+	if raw := splitList(qv.Get("ids")); len(raw) > 0 {
+		ids := make([]int64, 0, len(raw))
+		for _, s := range raw {
+			if n, err := strconv.ParseInt(s, 10, 64); err == nil && n > 0 && len(ids) < 200 {
+				ids = append(ids, n)
+			}
+		}
+		b.add("p.id = ANY(?)", ids)
 	}
 	if v := trimmed(qv.Get("manufacturer")); v != "" {
 		b.add("p.manufacturer = ?", v)

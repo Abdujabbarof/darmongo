@@ -1358,8 +1358,16 @@ paths:
         description: Toifa slug; yuqori daraja berilsa ichki toifalar ham kiradi
       - name: brand
         in: query
+        description: Vergul bilan ro‘yxat (BE-31)
         schema:
           type: string
+          example: Nurofen,Panadol
+      - name: ids
+        in: query
+        description: Aniq mahsulotlar, vergul bilan, ko‘pi bilan 200 ta — savat uchun (BE-32)
+        schema:
+          type: string
+          example: 1,5,9
       - name: manufacturer
         in: query
         schema:

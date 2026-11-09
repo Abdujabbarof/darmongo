@@ -192,7 +192,8 @@
     "print": "Chop etish",
     "docPicker": "Hujjat: {title}",
     "navLabel": "Ma’lumot sahifalari",
-    "empty": "—"
+    "empty": "—",
+    "pdf": "PDF yuklab olish"
   },
   "contacts": {
     "title": "Kontaktlar",

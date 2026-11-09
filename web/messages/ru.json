@@ -192,7 +192,8 @@
     "print": "Распечатать",
     "docPicker": "Документ: {title}",
     "navLabel": "Справочные страницы",
-    "empty": "—"
+    "empty": "—",
+    "pdf": "Скачать PDF"
   },
   "contacts": {
     "title": "Контакты",

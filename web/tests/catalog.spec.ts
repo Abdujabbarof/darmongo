@@ -42,6 +42,15 @@ test("S03: disjunktiv facet — bitta brend tanlansa, boshqa brendlar ro‘yxatd
   await expect(panel.getByRole("checkbox", { name: /Aspirin/ })).toBeAttached();
 });
 
+test("S03: ikki brend tanlansa — ikkalasining mahsulotlari (BE-31)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/katalog/pain?brand=Nurofen,Panadol");
+  await expect(page.getByTestId("product-card")).not.toHaveCount(0);
+  const names = await page.getByTestId("product-card").locator("h3").allInnerTexts();
+  expect(names.some((n) => /Nurofen/i.test(n))).toBe(true);
+  expect(names.some((n) => /Panadol/i.test(n))).toBe(true);
+});
+
 test("S03: saralash — arzonidan qimmatiga", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/katalog/medicines");

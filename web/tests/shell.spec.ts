@@ -172,3 +172,16 @@ test("SEO: canonical, hreflang va robots.txt", async ({ page, request }) => {
   expect(robots).toContain("Disallow: /admin");
   expect(robots).toContain("Disallow: /ru/profil");
 });
+
+test("S37: «PDF yuklab olish» — brauzerning chop etish oynasi, fayl nomi hujjat nomidan", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/sahifa/offer");
+  await page.evaluate(() => {
+    (window as unknown as { __printed: string[] }).__printed = [];
+    window.print = () => (window as unknown as { __printed: string[] }).__printed.push(document.title);
+  });
+  await page.getByRole("button", { name: "PDF yuklab olish" }).click();
+  const titles = await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed);
+  expect(titles).toEqual(["DarmonGo — Ommaviy oferta"]);
+  await expect(page.getByRole("button", { name: "Chop etish" })).toBeVisible();
+});

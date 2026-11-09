@@ -145,3 +145,11 @@ Dizayn aniqligi:
 | W-15 | S05 | «Yana N ta nom» o‘rniga «Keyingi N ta nom» (`?page=`). Sahifada 120 ta nom | Ro‘yxat server tomonda sahifalanadi |
 | W-16 | S02 mobil | Ichki bo‘limlar shu yerning o‘zida ochiladi (akkordeon), «Bo‘limdagi barcha mahsulotlar» havolasi bilan | Dizayn izohi: «bosilganda ichki bo‘limlar ochiladi» |
 | W-17 | Katalog | `/katalog?collection=hits|new|partial` — bosh sahifa bannerlari va «Barchasi» havolasi uchun to‘plam listingi (S03 shablonida) | Bannerning `link_type: collection` turi uchun sahifa kerak |
+
+Backend o‘zgarishlari (09.11 — foydalanuvchi ruxsati bilan):
+| ID | Turi | O‘zgarish | Sabab | Holat |
+|---|---|---|---|---|
+| BE-31 | Xato | `GET /products?brand=` vergul bilan ro‘yxatni qabul qiladi (`p.brand = ANY`), `form` va `country` kabi | Avval faqat bitta qiymat ishlardi: filtrda ikki brend tanlansa 0 natija chiqardi | Bajarildi (`catalog2.go`, `openapi.yaml`) |
+| BE-32 | Yangi | `GET /products?ids=1,5,9` — aniq mahsulotlar, ko‘pi bilan 200 ta | Savat (S15) mahsulot nomi, rasmi, Rx va blister ma’lumotini bitta so‘rovda oladi | Bajarildi |
+
+S37: «PDF yuklab olish» — brauzerning chop etish oynasi («PDF sifatida saqlash»), fayl nomi — hujjat nomi; «Chop etish» — planshet va desktopda (W-06 yangilandi, 09.11 foydalanuvchi tasdiqladi). Mahsulot kartasidagi yurak: mehmon → `/kirish?next=` (W-10, tasdiqlandi).

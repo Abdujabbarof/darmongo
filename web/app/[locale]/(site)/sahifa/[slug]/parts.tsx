@@ -6,9 +6,24 @@ import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
-export function PrintButton({ label, children }: { label: string; children?: ReactNode }) {
+/**
+ * «PDF yuklab olish» va «Chop etish» — ikkalasi ham brauzerning o‘z chop etish oynasini ochadi
+ * (u yerda «PDF sifatida saqlash» tanlanadi). PDF uchun fayl nomi — hujjat nomi: chop etish vaqtida `document.title` almashtiriladi.
+ */
+export function PrintButton({ label, fileName, kind = "outline", className, children }: { label: string; fileName?: string; kind?: "outline" | "ghost"; className?: string; children?: ReactNode }) {
+  function print() {
+    const prev = document.title;
+    if (fileName) document.title = fileName;
+    const restore = () => {
+      document.title = prev;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    window.print();
+    setTimeout(restore, 1000);
+  }
   return (
-    <button type="button" onClick={() => window.print()} className={buttonClass("outline", "md", "h-11")}>
+    <button type="button" onClick={print} className={buttonClass(kind, "md", cn("h-11", className))}>
       {children}
       {label}
     </button>

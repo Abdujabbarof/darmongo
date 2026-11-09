@@ -153,9 +153,14 @@ export default async function InfoPage({ params }: Props) {
           )}
 
           <div className="no-print mt-6 flex gap-3">
-            <PrintButton label={t("print")}>
-              <Icon name="print" size={18} />
+            <PrintButton label={t("pdf")} fileName={`DarmonGo — ${title}`} className="w-full tab:w-auto tab:min-w-[200px]">
+              <Icon name="doc" size={18} />
             </PrintButton>
+            <span className="hidden tab:block">
+              <PrintButton label={t("print")} kind="ghost">
+                <Icon name="print" size={18} />
+              </PrintButton>
+            </span>
           </div>
         </article>
       </div>
