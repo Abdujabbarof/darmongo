@@ -114,3 +114,7 @@ Dizayn aniqligi:
 | W-07 | S38 | Telegram, e-pochta, bosh ofis kartalari yashirin; xaritada barcha faol filiallar | Ma’lumot hali yo‘q (dizaynda `[bot nomi]` kabi joy egallovchilar) |
 
 Backend kuzatuvi (o‘zgartirilmadi): `GET /pages/{slug}?lang=ru` — `body_ru` bo‘sh bo‘lsa sarlavha ham o‘zbekcha qaytadi; sayt `GET /pages` dagi `title_ru` ni ishlatadi. Sahifalarning rus matni bazada yo‘q.
+
+| ID | Turi | Nima qilish kerak | Sabab | Ustuvorlik |
+|---|---|---|---|---|
+| BE-30 | Ma’lumot | `pages` jadvalidagi `body_ru` ustunini rus matnlari bilan to‘ldirish (yurist matni tayyor bo‘lgach). Kod o‘zgarishi shart emas: matn qo‘shilishi bilan `/ru/sahifa/...` avtomatik ruscha ko‘rsatadi | 09.11 — foydalanuvchi tasdiqladi: keyinroq qo‘shiladi | Past (CMS — BE-17 bilan) |
