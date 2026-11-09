@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* DarmonGo dizayn tokenlari — manba: design/source/core.py (K), docs/BREND_TOKENLARI.md */
+@theme {
+  /* Tuzilma chegaralari (D-58): < 600 mobil, 600–1023 planshet, ≥ 1024 desktop, ≥ 1280 keng */
+  --breakpoint-*: initial;
+  --breakpoint-tab: 37.5rem;
+  --breakpoint-desk: 64rem;
+  --breakpoint-wide: 80rem;
+
+  --color-*: initial;
+  --color-primary: #4dd0e1;
+  --color-primary-d: #00838f;
+  --color-secondary: #80deea;
+  --color-tint: #b2ebf2;
+  --color-soft: #e0f7fa;
+  --color-neutral: #f1f6f7;
+  --color-ink: #0f2a33;
+  --color-ink2: #52666d;
+  --color-ink3: #8fa1a7;
+  --color-line: #e3ecee;
+  --color-line2: #cfdde0;
+  --color-white: #ffffff;
+  --color-danger: #d64545;
+  --color-danger-t: #fdeeee;
+  --color-img: #eaf1f3;
+  --color-img-line: #d5e2e6;
+  --color-map: #e9f2f4;
+  --color-foot-dim: #9fb4ba;
+  --color-foot-line: #21414b;
+  --color-foot-chip: #173843;
+  --color-foot-chip-line: #2a4a55;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--font-outfit), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-title: -0.024em;
+  --tracking-section: -0.014em;
+  --tracking-caption: 0.02em;
+}
+
+:root {
+  /* Kontent kengligi 1240 px; chet: 1440 → 100, 1280 → 40, 768 → 24, 390 → 16 */
+  --pad: clamp(16px, 3.125vw, 40px);
+  --bottom-nav-h: 66px;
+
+  /* Tipografika (390 → 1440, fl() formulasi bilan bir xil) */
+  --fs-page: clamp(24px, calc(20.29px + 0.952vw), 34px);
+  --fs-section: clamp(20px, calc(17.77px + 0.571vw), 26px);
+  --fs-h3: clamp(18px, calc(17.26px + 0.19vw), 20px);
+  --fs-body: 14px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-d);
+  outline-offset: 2px;
+}
+
+@utility container-dg {
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+@utility title-page {
+  font-size: var(--fs-page);
+  font-weight: 800;
+  letter-spacing: var(--tracking-title);
+  line-height: 1.15;
+}
+
+@utility title-section {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  letter-spacing: var(--tracking-section);
+  line-height: 1.2;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Rasm o‘rni: rangli blok va ikki diagonal chiziq (dizayndagidek) */
+@utility img-placeholder {
+  background-color: var(--color-img);
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--color-img-line) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--color-img-line) 50%, transparent calc(50% + 0.5px));
+}
+
+@utility bg-banner {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 55%, var(--color-tint) 100%);
+}
+
+@keyframes dg-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility skeleton {
+  background: var(--color-neutral);
+  animation: dg-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  nav[data-bottom-nav],
+  .no-print {
+    display: none !important;
+  }
+}

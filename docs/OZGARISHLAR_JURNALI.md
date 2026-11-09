@@ -17,6 +17,7 @@ Maqsad: dizayn tugagach backend’ni yangilashda hech narsa unutilmasligi. Har b
 | D-58 | 09.11 | Moslashuvchan o‘lchamlar: 1440, 1280, 768, 390 — dizayn namunalari; sayt 360–1440 px oralig‘idagi istalgan kenglikda buzilmaydi. Kontent kengligi ko‘pi bilan 1440 px. Tuzilma chegaralari: < 600 mobil, 600–1023 planshet, ≥ 1024 desktop. Tekshiruv: 360, 390, 480, 590, 620, 768, 900, 1024, 1280, 1366, 1440, 1920 px — gorizontal aylantirish va ustma-ust tushish yo‘q | Tasdiqlangan |
 | D-59 | 09.11 | Veb-sayt: Next.js, TypeScript va Tailwind CSS. Mijoz va admin tokenlari himoyalangan (httpOnly) cookie’da, API so‘rovlari Next.js serveri orqali | Tasdiqlangan |
 | P-02 | — | Och fondagi logotip rangi: A (#4DD0E1) amalda, B (#0097A7) tavsiya qilingan | Javob kutilmoqda |
+| D-60 | 09.11 | Birinchi tashrifdagi filial: joylashuv avtomatik so‘ralmaydi; sahifa DG-01 bilan ochiladi, panelda «Filialni tanlang». M2’da «Joylashuvimni aniqlash» bosilsa — eng yaqin faol filial belgilanadi. Foydalanuvchi tanlamaguncha `dg_branch` yozilmaydi (WEB_TZ §8.1) | Tasdiqlangan |
 | D-55 | 09.11 | «1 bosishda sotib olish» — faqat tanlangan filialdan olib ketish, to‘lov filialda, telefon profildan, buyurtma darhol yaratiladi; yetkazish bu oqimga kirmaydi | Tasdiqlangan |
 
 ## 2. Backend vazifalari
@@ -92,3 +93,24 @@ Dizaynga kiritilgan aniqliklar (UI’da hisobga olinadi):
 - 08 — Risk and Decision Register: D-49…D-57 va P-02.
 - 03 — Texnik topshiriq va 06 — Backlog: BE-01…BE-29.
 - 10 — Talablar kuzatuv matritsasi: yangi ekranlar.
+
+## 7. Veb-sayt — 1-bosqich (poydevor), 09.11.2026
+
+Texnik qarorlar:
+- Next.js 16.4: `middleware.ts` endi `proxy.ts` deb ataladi (vazifasi o‘sha) — `web/proxy.ts`.
+- `cacheComponents` o‘chiq: sahifalar `dg_branch` cookie’siga bog‘liq; ochiq ma’lumotnomalar (`/categories`, `/settings/public`, `/pages`, `/branches`) 5 daqiqa keshlanadi.
+- Tailwind v4 PostCSS plagini orqali; `magic-string` 0.30 ga qotirildi (`overrides`) — Node 22.11 da ES modulni `require` qilib bo‘lmaydi.
+- Himoyalangan yo‘llar (`/profil`, `/kirish`, `/rasmiylashtirish`, `/buyurtma`) fonda oldindan yuklanmaydi (prefetch).
+
+Dizayn aniqligi:
+| № | Joy | O‘zgarish | Sabab |
+|---|---|---|---|
+| W-01 | Shrift | Rus matni uchun Outfit’ga zaxira — Onest (kirill) | Outfit’da kirill harflari yo‘q |
+| W-02 | Header, tezkor havolalar | «Aksiyalar» yashirin; «Chegirmalar», «Bepul yetkazish», keyin dori bo‘limlari — `GET /categories` dan | D-56; dizayndagi ro‘yxat namunaviy, API’da «DarmonGo tavsiya qiladi», «Teri parvarishi» yo‘q |
+| W-03 | Footer | «Hamkorlik va ish» ustuni, Maqolalar, Sharhlar, Tarix va jamoa, «Elektron cheklar» havolasi yashirin; havolalar `GET /pages` va `GET /categories` dan. App Store / Google Play — havolasiz belgi («tez orada») | D-56; ilova havolalari yo‘q |
+| W-04 | M1 | Desktop bannerida «Narxi tushgan dorilar» → `/chegirmalar` (≥ 1280 px) | Aksiya bannerlari toifa sahifasiga olib boradi (§4) |
+| W-05 | M2 | «Yetkazib berish» tabida — xarita (Leaflet) va `GET /geo/check`: hududda bo‘lsa eng yaqin filial tanlanadi, aks holda «Olib ketishga o‘tish» | Dizaynda faqat olib ketish tabi chizilgan |
+| W-06 | S37 | «Kuchga kirgan sana» o‘rniga «Yangilangan sana» (`updated_at`); «PDF yuklab olish» hozircha yo‘q, «Chop etish» bor | API’da kuchga kirish sanasi va PDF yo‘q |
+| W-07 | S38 | Telegram, e-pochta, bosh ofis kartalari yashirin; xaritada barcha faol filiallar | Ma’lumot hali yo‘q (dizaynda `[bot nomi]` kabi joy egallovchilar) |
+
+Backend kuzatuvi (o‘zgartirilmadi): `GET /pages/{slug}?lang=ru` — `body_ru` bo‘sh bo‘lsa sarlavha ham o‘zbekcha qaytadi; sayt `GET /pages` dagi `title_ru` ni ishlatadi. Sahifalarning rus matni bazada yo‘q.
