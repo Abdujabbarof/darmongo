@@ -8,6 +8,23 @@ import { Icon } from "@/components/ui/Icon";
 
 export const FINAL: OrderStatus[] = ["delivered", "cancelled", "failed", "returned"];
 
+/** Holat sarlavhasi (S20, S24): «Buyurtma qabul qilindi», «~12 daqiqada yetib keladi» … */
+export function useOrderHead(order: Order): string {
+  const t = useTranslations("order");
+  const delivery = order.fulfillment === "delivery";
+  const eta = new Date(new Date(order.created_at).getTime() + order.eta_minutes * 60_000);
+  let head: string;
+  if (order.status === "cancelled" || order.status === "failed" || order.status === "returned") head = t("headCancelled");
+  else if (order.status === "delivered") head = delivery ? t("headDelivered") : t("headHanded");
+  else if (order.status === "awaiting_payment") head = t("headAwaiting");
+  else if (delivery && order.status === "in_transit")
+    head = t("headMinutes", { minutes: Math.max(1, Math.round(order.courier?.remaining_minutes_estimate ?? order.eta_minutes)) });
+  else if (order.status === "ready") head = delivery ? t("headReadyCourier") : t("headReadyPickup");
+  else head = delivery ? t("headArrive", { time: formatTime(eta) }) : t("headReadyAt", { time: formatTime(eta) });
+  return head;
+}
+
+
 /** Kod kataklari: olish kodi (filialda) yoki topshirish kodi (kuryerga). */
 export function CodeBoxes({ code, size = "lg", testId }: { code: string; size?: "lg" | "md"; testId?: string }) {
   return (
@@ -28,12 +45,13 @@ export function CodeBoxes({ code, size = "lg", testId }: { code: string; size?: 
   );
 }
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+export function StatusBadge({ status, fulfillment }: { status: OrderStatus; fulfillment?: Order["fulfillment"] }) {
   const t = useTranslations("order");
+  const key = fulfillment === "pickup" && (status === "ready" || status === "delivered") ? `status_${status}_pickup` : `status_${status}`;
   const tone = status === "cancelled" || status === "failed" || status === "returned" ? "bg-danger-t text-danger" : status === "delivered" ? "bg-neutral text-ink" : "bg-soft text-primary-d";
   return (
     <span className={cn("inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-bold", tone)} data-testid="order-status">
-      {t(`status_${status}`)}
+      {t(key)}
     </span>
   );
 }

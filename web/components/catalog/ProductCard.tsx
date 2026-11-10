@@ -44,6 +44,8 @@ export function useFavorite(productId: number, initial: boolean) {
     setBusy(true);
     try {
       await apiFetch(`/me/favorites/${productId}`, { method: next ? "PUT" : "DELETE" });
+      // Kabinetdagi «Sevimlilar» (S25) ro‘yxati va menyu soni yangilansin
+      if (pathname.startsWith("/profil")) router.refresh();
     } catch (e) {
       setFav(!next);
       if (e instanceof ClientApiError && e.status === 401) router.push(`/kirish?next=${encodeURIComponent(pathname)}`);

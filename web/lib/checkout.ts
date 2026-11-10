@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { PaymentMethod } from "./api/types";
+export { formatPhone } from "./format";
 
 // Rasmiylashtirish qoralamasi (S16–S18) — sessionStorage’da: sahifa yangilansa yoki orqaga qaytilsa yo‘qolmaydi,
 // brauzer yopilganda o‘chadi. Narx va jami — har safar POST /checkout/quote dan (WEB_TZ §3).
@@ -102,13 +103,6 @@ export function newIdempotencyKey(): string {
 }
 
 /** Telefon: «+998 90 123-45-67» ko‘rinishi; kirishda faqat 9 ta raqam. */
-export function formatPhone(v: string): string {
-  const d = v.replace(/\D/g, "").replace(/^998/, "").slice(0, 9);
-  if (!d) return "";
-  const parts = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
-  return `+998 ${parts[0]}${parts[1] ? ` ${parts[1]}` : ""}${parts[2] ? `-${parts[2]}` : ""}${parts[3] ? `-${parts[3]}` : ""}`;
-}
-
 export function phoneDigits(v: string): string {
   return v.replace(/\D/g, "").replace(/^998/, "").slice(0, 9);
 }

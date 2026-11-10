@@ -13,7 +13,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 
 /** M7 — buyurtmani bekor qilish (faqat can_cancel: qabul qilingan yoki to‘lov kutilayotgan). POST /orders/{id}/cancel. */
-export function CancelOrder({ order }: { order: Order }) {
+export function CancelOrder({ order, kind = "ghost" }: { order: Order; kind?: "ghost" | "danger" }) {
   const t = useTranslations("cancel");
   const { settings } = useSite();
   const qc = useQueryClient();
@@ -40,7 +40,7 @@ export function CancelOrder({ order }: { order: Order }) {
   return (
     <>
       {order.can_cancel && (
-        <Button kind="ghost" className="w-full text-danger hover:bg-danger-t" onClick={() => setOpen(true)} data-testid="cancel-open">
+        <Button kind={kind} className={kind === "ghost" ? "w-full text-danger hover:bg-danger-t" : "w-full"} onClick={() => setOpen(true)} data-testid="cancel-open">
           {t("button")}
         </Button>
       )}

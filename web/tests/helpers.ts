@@ -28,7 +28,7 @@ export async function login(context: BrowserContext, baseURL: string, phone = "+
   return access_token;
 }
 
-export type Setup = "cart" | "login" | "login+cart" | "pickup" | "delivery" | "order-pickup" | "order-delivery";
+export type Setup = "cart" | "login" | "login+cart" | "pickup" | "delivery" | "order-pickup" | "order-delivery" | "account";
 
 /** Sahifa holatini tayyorlash; yo‘ldagi `{order}` — yangi yaratilgan buyurtma raqami bilan almashtiriladi. */
 export async function prepare(page: Page, setup: Setup | undefined, baseURL: string, path = ""): Promise<string> {
@@ -41,8 +41,25 @@ export async function prepare(page: Page, setup: Setup | undefined, baseURL: str
       if (!sessionStorage.getItem("dg_checkout")) sessionStorage.setItem("dg_checkout", v);
     }, JSON.stringify(draft));
   }
+  // Kabinet: kamida bitta manzil va ikkita sevimli mahsulot bo‘lsin (takroriy ishga tushirishda ko‘paymaydi).
+  if (setup === "account" && token) {
+    const auth = { Authorization: `Bearer ${token}` };
+    const list = (await (await page.request.get(`${API}/me/addresses`, { headers: auth })).json()) as { items: unknown[] };
+    if (list.items.length === 0)
+      await page.request.post(`${API}/me/addresses`, {
+        headers: auth,
+        data: { label: "home", address: "Yunusobod tumani, Amir Temur ko‘chasi, 108", lat: 41.3611, lng: 69.2851, apartment: "45", entrance: "2", floor: "7", is_default: true },
+      });
+    for (const id of [10, 1, 6]) await page.request.put(`${API}/me/favorites/${id}`, { headers: auth });
+  }
   if (setup.startsWith("order-") && token) {
     const delivery = setup === "order-delivery";
+    // Zaxira tugab qolmasligi uchun: shu turdagi faol buyurtma bo‘lsa — o‘sha (har o‘lchamda yangi buyurtma band qilmaymiz)
+    const active = (await (await page.request.get(`${API}/orders?group=active&limit=50`, { headers: { Authorization: `Bearer ${token}` } })).json()) as {
+      items?: { id: number; fulfillment: string; status: string }[];
+    };
+    const reuse = active.items?.find((o) => o.fulfillment === (delivery ? "delivery" : "pickup") && o.status !== "awaiting_payment");
+    if (reuse) return path.replace("{order}", String(reuse.id));
     const r = await page.request.post(`${API}/orders`, {
       headers: { Authorization: `Bearer ${token}`, "Idempotency-Key": `${Date.now()}-${Math.random()}` },
       data: {

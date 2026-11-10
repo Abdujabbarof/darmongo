@@ -78,6 +78,7 @@ export function Recipient({
 /** S16 (olib ketish) / S17 (yetkazib berish) — «Buyurtmani qanday olasiz?». */
 export function CheckoutMethod() {
   const t = useTranslations("checkout");
+  const tacc = useTranslations("account");
   const tcart = useTranslations("cartPage");
   const te = useTranslations("orderErrors");
   const locale = useLocale();
@@ -381,7 +382,7 @@ export function CheckoutMethod() {
                     )}
                   >
                     <Icon name="pin" size={14} />
-                    {a.label || a.address}
+                    {["home", "work", "other"].includes(a.label) ? tacc(`label_${a.label}`) : a.label || a.address}
                   </button>
                 ))}
               </div>

@@ -179,3 +179,36 @@ Dizayn aniqligi:
 | W-23 | S16 | Koordinatasi yo‘q filiallar masofasiz, ro‘yxat oxirida | Ba’zi filiallarda `lat/lng` yo‘q |
 
 Backend o‘zgartirilmadi.
+
+## 10. Veb-sayt — 4-bosqich (kirish va kabinet), 10.11.2026
+
+Doira: S22 (profil), S22b/S22c (manzillar), S23 (buyurtmalarim), S24 (tafsilot) + M7, S25 (sevimlilar), S26 (retseptlar), S27 (cheklar), S27b (bildirishnomalar), S27c (sozlamalar), S28 (dorixonalar), S29 (dorixona sahifasi). S21 — 3-bosqichda.
+
+Texnik qarorlar:
+- Kabinet sahifalari server komponentlari: `GET /me` bir so‘rovda bir marta (`lib/account-server.ts`), token eskirgan bo‘lsa — `/kirish?next=…`. Menyudagi sonlar — `me.counts` (0 bo‘lsa ko‘rsatilmaydi, 99 dan ko‘pi «99+»).
+- Ramka (`AccountFrame`): desktopda chap menyu, planshetda chiplar qatori, mobilda «‹ orqaga» havolasi; S22 mobilda — profil kartasi va menyu ro‘yxati.
+- Til almashtirish (S22, S27c, S21c): `PATCH /me {lang}` + `NEXT_LOCALE` cookie + to‘liq yuklash. Cookie yangilanmasa next-intl `/profil` ni yana `/ru/profil` ga qaytarardi (S21c da ham shu xato bor edi — tuzatildi).
+- Qayta buyurtma: `GET /orders/{id}` qatorlari savatga qo‘shiladi, narx savatda qayta hisoblanadi (§8.9).
+- S26 «Dorini savatga qo‘shish»: har bir retsept qatoridan sotuvdagi eng arzon dori (`products[]` — arzonidan), `packs` qadoq; e-retsept raqami rasmiylashtirish qoralamasiga yoziladi (S18 da tayyor turadi).
+- S24 10 soniyada yangilanadi (yakuniy holatgacha), S20 bilan bir xil kesh kaliti — M7 natijasi darhol ko‘rinadi.
+- Sevimlidan olib tashlanganda kabinetda ro‘yxat va son yangilanadi (`router.refresh`).
+- S28/S29 ochiq sahifalar: sitemap’ga filiallar qo‘shildi, S29 da `Pharmacy` JSON-LD.
+
+Dizayn aniqligi:
+| № | Joy | O‘zgarish | Sabab |
+|---|---|---|---|
+| W-19 (yangilandi) | S14 / S29 | Filial telefoni S29 da bor (`GET /branches/{id}`), S14 da — yo‘q | `/products/{id}/availability` telefonni bermaydi |
+| W-24 | S22 | Mobilda qalam bosilganda shakl ochiladi; mobilda «Faol buyurtmalar» bloki yo‘q (dizayndagidek). Faol buyurtma bo‘lmasa — «Katalogga o‘tish» | Dizaynda tahrirlash joyi ko‘rsatilmagan |
+| W-25 | S23 | Yakunlangan kartada «Chek» → `/profil/cheklar`; buyurtma raqami — tafsilotga havola. Sahifalash: 20 tadan, «Oldingi / Keyingi» | Alohida chek sahifasi yo‘q |
+| W-26 | S24 | To‘lov kartasida «Kuzatish» (yo‘ldagi yetkazish) va «Qayta buyurtma» (yakunlangan) tugmalari; «Yordam» → `/kontaktlar` | §8.9; dizaynda faqat «qabul qilindi» holati chizilgan |
+| W-27 | S22b / S22c | O‘chirishdan oldin tasdiq oynasi; hududdan tashqaridagi manzilda «Hududdan tashqarida» belgisi; bunday manzilni saqlash mumkin (izoh bilan) | API `in_zone` qaytaradi; tasodifiy o‘chirishdan himoya |
+| W-28 | S26 | «Ishlatilgan» sanasiz; muddati o‘tgan retsept — «Muddati o‘tgan — sana» | API’da `used_at` yo‘q; `expired` holati bor |
+| W-29 | S27b | Ikonka: buyurtma — quti, boshqasi — hujjat; sarlavha va matn API’dan (buyurtma raqamisiz) | API bildirishnoma turini va raqamini bermaydi |
+| W-30 | S28 | «Yetkazish hududi» chipi yashirin; «Eng yaqini» — joylashuv so‘raladi va masofa bo‘yicha saralanadi; «Tuman» — ro‘yxatdan tanlash | Barcha filiallar yetkazadi, hudud ma’lumoti yo‘q |
+| W-31 | S29 | «Yo‘nalish olish» — Google Maps yo‘nalishi (yangi oynada); «Mo‘ljal» yo‘q | API’da mo‘ljal maydoni yo‘q |
+
+Backend’da topilgan xatolar (tuzatish foydalanuvchi ruxsatini kutmoqda):
+| ID | Turi | Muammo | Holat |
+|---|---|---|---|
+| BE-33 | Xato | `GET /me/prescriptions` — yangi mijozning birinchi parallel so‘rovlarida demo retseptlar ikki marta yaratiladi → `prescriptions_customer_id_number_key` → 500 | Kutilmoqda |
+| BE-34 | Xato | `POST /me/addresses` (`is_default: true`) parallel so‘rovlarda → `customer_addresses_default_idx` → 500 (409 yoki to‘g‘ri navbat kerak) | Kutilmoqda |

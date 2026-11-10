@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     productIds.push(...r.items.map((p) => p.id));
     if (r.items.length < 200 || productIds.length >= r.total) break;
   }
+  const branches = await apiOr<{ items: { id: number; status: string }[] }>("/branches", { items: [] }, { revalidate: 3600 });
   const flat = (c: Category[]): Category[] => c.flatMap((x) => [x, ...flat(x.children)]);
   const paths = [
     "/",
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...forms.items.filter((x) => x.products > 0).map((x) => `/dori-shakllari/${seg(x.name)}`),
     ...inns.items.map((x) => `/moddalar/${seg(x.name)}`),
     ...productIds.map((id) => `/mahsulot/${id}`),
+    ...branches.items.filter((b) => b.status === "active").map((b) => `/dorixonalar/${b.id}`),
     ...Object.values(pages.groups)
       .flat()
       .map((p) => `/sahifa/${p!.slug}`),

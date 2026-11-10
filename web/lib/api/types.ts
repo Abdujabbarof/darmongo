@@ -281,3 +281,71 @@ export type Me = {
   settings: { marketing_opt_in: boolean; notify_push: boolean; notify_sms: boolean };
   counts: { active_orders: number; active_prescriptions: number; favorites: number; unread_notifications: number };
 };
+
+// ---- Kabinet (4-bosqich) ----
+export type OrderGroup = "active" | "completed" | "cancelled";
+
+/** GET /orders?group= — ro‘yxat qatori (S22, S23). */
+export type OrderSummary = {
+  id: number;
+  number: string;
+  status: OrderStatus;
+  fulfillment: "pickup" | "delivery";
+  total: number;
+  created_at: string;
+  address: string;
+  eta_minutes: number;
+  payment_method: PaymentMethod;
+  payment_status: string;
+  pickup_code?: string;
+  branch_id: number;
+  branch_name: string;
+  items_count: number;
+  preview_product_ids: number[];
+  can_cancel: boolean;
+  can_track: boolean;
+  can_reorder: boolean;
+};
+
+export type OrderList = { counts: Record<OrderGroup, number>; items: OrderSummary[]; limit: number; offset: number };
+
+/** GET /me/prescriptions (S26). */
+export type Prescription = {
+  id: number;
+  number: string;
+  issued_at: string;
+  valid_until: string;
+  doctor: string;
+  clinic: string;
+  status: "active" | "used" | "expired";
+  source: string;
+  items: { inn: string; title: string; packs: number; products: Product[] }[];
+};
+
+/** GET /me/receipts (S27). */
+export type Receipt = {
+  order_id: number;
+  order_number: string;
+  date: string;
+  branch_name: string;
+  total: number;
+  payment_method: PaymentMethod;
+  fiscal_url: string | null;
+  status: string;
+};
+
+/** GET /notifications (S27b). */
+export type AppNotification = {
+  id: number;
+  order_id: number | null;
+  title: string;
+  body: string;
+  title_ru: string;
+  body_ru: string;
+  created_at: string;
+  read_at: string | null;
+};
+
+/** GET /branches/{id} (S29). */
+export type BranchDetail = { branch: Branch; hours: string; nearby: Branch[]; phone: string; positions_in_stock: number; services: ("pickup" | "delivery")[] };
+

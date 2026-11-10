@@ -10,7 +10,7 @@ import { useSite } from "@/components/site/SiteProvider";
 import { buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { CancelOrder } from "./CancelOrder";
-import { FINAL, OrderDetails, Timeline } from "./OrderParts";
+import { FINAL, OrderDetails, Timeline, useOrderHead } from "./OrderParts";
 
 /** S20 — kuzatish: GET /orders/{id} har 10 soniyada; yakuniy holatda (yetkazildi, bekor…) to‘xtaydi. */
 export function OrderTracker({ initial, names }: { initial: Order; names?: Record<number, string> }) {
@@ -24,16 +24,8 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
     refetchOnWindowFocus: true,
   });
   const delivery = order.fulfillment === "delivery";
-  const eta = new Date(new Date(order.created_at).getTime() + order.eta_minutes * 60_000);
 
-  let head: string;
-  if (order.status === "cancelled" || order.status === "failed" || order.status === "returned") head = t("headCancelled");
-  else if (order.status === "delivered") head = delivery ? t("headDelivered") : t("headHanded");
-  else if (order.status === "awaiting_payment") head = t("headAwaiting");
-  else if (delivery && order.status === "in_transit")
-    head = t("headMinutes", { minutes: Math.max(1, Math.round(order.courier?.remaining_minutes_estimate ?? order.eta_minutes)) });
-  else if (order.status === "ready") head = delivery ? t("headReadyCourier") : t("headReadyPickup");
-  else head = delivery ? t("headArrive", { time: formatTime(eta) }) : t("headReadyAt", { time: formatTime(eta) });
+  const head = useOrderHead(order);
 
   const pins = [
     { id: "branch", lat: order.branch.lat, lng: order.branch.lng, label: t("pinBranch") },

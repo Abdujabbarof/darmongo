@@ -66,3 +66,26 @@ export function formatTime(iso: string | Date): string {
   const t = tashkentParts(typeof iso === "string" ? new Date(iso) : iso);
   return `${t.hh}:${t.mm}`;
 }
+
+/** Telefon: «+998 90 123-45-67» (server va brauzer uchun). */
+export function formatPhone(v: string): string {
+  const d = v.replace(/\D/g, "").replace(/^998/, "").slice(0, 9);
+  if (!d) return "";
+  const parts = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
+  return `+998 ${parts[0]}${parts[1] ? ` ${parts[1]}` : ""}${parts[2] ? `-${parts[2]}` : ""}${parts[3] ? `-${parts[3]}` : ""}`;
+}
+
+/** Toshkent kuni bo‘yicha: 0 — bugun, 1 — kecha, aks holda null. */
+export function relDay(iso: string | Date, now: Date = new Date()): 0 | 1 | null {
+  const key = (d: Date) => {
+    const t = tashkentParts(d);
+    return Date.UTC(Number(t.y), t.m - 1, t.d);
+  };
+  const diff = Math.round((key(now) - key(typeof iso === "string" ? new Date(iso) : iso)) / 86_400_000);
+  return diff === 0 ? 0 : diff === 1 ? 1 : null;
+}
+
+/** «DarmonGo — Yunusobod (DG-01)» → «DarmonGo Yunusobod (DG-01)». */
+export function branchDisplayName(name: string): string {
+  return name.replace(/^DarmonGo\s*[—–-]\s*/, "DarmonGo ");
+}

@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { apiFetch, ClientApiError } from "@/lib/api/client";
 import { formatPhone, isValidPhone, phoneDigits } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import { assignWithLocale } from "@/lib/locale-nav";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Segment } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
@@ -15,8 +16,7 @@ const RESEND = 60;
 
 /** Kirish yo‘naltirishi: to‘liq yuklash — server qobig‘i (loggedIn, header) yangi cookie bilan chiziladi. */
 function go(next: string, locale: string) {
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ataylab to‘liq yuklash: server qobig‘i yangi cookie bilan
-  window.location.assign(`${locale === "ru" ? "/ru" : ""}${next === "/" && locale === "ru" ? "" : next}`);
+  assignWithLocale(locale, next);
 }
 
 /**
