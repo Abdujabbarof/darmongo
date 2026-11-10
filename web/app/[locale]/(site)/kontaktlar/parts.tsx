@@ -12,7 +12,7 @@ import { Map } from "@/components/site/Map";
 import type { MapPin } from "@/components/site/MapView";
 
 export function BranchesMap({ pins, label }: { pins: MapPin[]; label: string }) {
-  return <Map pins={pins} label={label} className="size-full rounded-2xl" />;
+  return <Map pins={pins} label={label} className="rounded-2xl" />;
 }
 
 const TOPICS = ["order", "quality", "delivery", "partnership", "other"] as const;

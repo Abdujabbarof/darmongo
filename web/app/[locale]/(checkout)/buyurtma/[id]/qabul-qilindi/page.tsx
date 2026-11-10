@@ -69,7 +69,7 @@ export default async function AcceptedPage({ params }: P) {
               {t("rxReminder")}
             </p>
           )}
-          <div className="mt-5 h-[180px] overflow-hidden rounded-2xl bg-map">
+          <div className="relative mt-5 h-[180px] overflow-hidden rounded-2xl bg-map">
             <Map
               label={t("mapLabel")}
               pins={[

@@ -185,3 +185,20 @@ test("S37: «PDF yuklab olish» — brauzerning chop etish oynasi, fayl nomi huj
   expect(titles).toEqual(["DarmonGo — Ommaviy oferta"]);
   await expect(page.getByRole("button", { name: "Chop etish" })).toBeVisible();
 });
+
+// Xarita ota blokni to‘liq egallaydi (avval o‘ram blokida balandlik yo‘q edi — xarita 0 px, faqat fon rangi ko‘rinardi)
+test("xarita: barcha sahifalarda balandligi bor (0 px emas)", async ({ page }) => {
+  for (const [w, path] of [
+    [1440, "/dorixonalar"],
+    [1440, "/dorixonalar/1"],
+    [390, "/dorixonalar/1"],
+    [1440, "/kontaktlar"],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(path);
+    const map = page.locator(".leaflet-container").first();
+    await expect(map).toBeVisible({ timeout: 15_000 });
+    const h = await map.evaluate((e) => e.clientHeight);
+    expect(h, `${path} @${w}`).toBeGreaterThan(150);
+  }
+});

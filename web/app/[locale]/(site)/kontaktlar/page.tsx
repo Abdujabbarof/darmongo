@@ -44,7 +44,7 @@ export default async function ContactsPage({ params }: { params: Promise<{ local
               </a>
             </div>
           )}
-          <div className="mt-3.5 h-[240px] overflow-hidden rounded-2xl desk:h-[300px]">
+          <div className="relative mt-3.5 h-[240px] overflow-hidden rounded-2xl desk:h-[300px]">
             <BranchesMap pins={pins} label={t("mapLabel")} />
           </div>
           <Link href="/dorixonalar" className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-d underline underline-offset-4">

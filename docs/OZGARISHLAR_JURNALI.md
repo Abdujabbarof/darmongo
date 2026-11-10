@@ -279,3 +279,5 @@ Foydalanuvchi: «UzCloud’ga joylaymiz, domen darmongo.uz»; backend o‘zgaris
 
 Qo‘shilgan fayllar: `docker-compose.prod.yml` (db, api, web, Caddy; tashqariga faqat 80/443, `restart: unless-stopped`), `deploy/Caddyfile` (Let’s Encrypt HTTPS, www → asosiy domen, HSTS), `deploy/setup-server.sh` (Docker, ufw, tasodifiy `.env.prod`, ishga tushirish), `deploy/README.md`, `.env.prod.example`. `web/Dockerfile` — `NEXT_PUBLIC_SITE_URL` build argumenti (sitemap/robots uchun).
 
+Xato (10.11, serverda topildi): xaritalar ko‘rinmasdi — faqat fon rangi. Sabab: `MapView` o‘rami (`div[role=region]`) balandliksiz edi, `MapContainer` (`size-full`) 0 px bo‘lib qolardi (faqat «Kontaktlar» o‘lcham berardi). Tuzatildi: o‘ram `absolute inset-0` (ota blok — `relative`, o‘lchamli; S29 desktopdagi `min-height` holati ham), barcha 10 ta xarita joyi tekshirildi. Test: `shell.spec.ts` «xarita: balandligi 0 px emas».
+

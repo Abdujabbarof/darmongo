@@ -51,7 +51,9 @@ export default function MapView({
   className?: string;
 }) {
   return (
-    <div role="region" aria-label={label} className={`isolate ${className ?? ""}`}>
+    // Ota blokni to‘liq egallaydi (ota — `relative` va o‘lchamli). `size-full` faqat aniq balandlikda ishlardi:
+    // ota blok min-height bilan bo‘lsa xarita 0 px bo‘lib qolardi.
+    <div role="region" aria-label={label} className={`absolute inset-0 isolate ${className ?? ""}`}>
       <MapContainer center={focus ?? TASHKENT} zoom={12} scrollWheelZoom={false} className="size-full rounded-[inherit]" attributionControl>
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
