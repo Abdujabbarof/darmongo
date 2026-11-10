@@ -207,8 +207,8 @@ Dizayn aniqligi:
 | W-30 | S28 | «Yetkazish hududi» chipi yashirin; «Eng yaqini» — joylashuv so‘raladi va masofa bo‘yicha saralanadi; «Tuman» — ro‘yxatdan tanlash | Barcha filiallar yetkazadi, hudud ma’lumoti yo‘q |
 | W-31 | S29 | «Yo‘nalish olish» — Google Maps yo‘nalishi (yangi oynada); «Mo‘ljal» yo‘q | API’da mo‘ljal maydoni yo‘q |
 
-Backend’da topilgan xatolar (tuzatish foydalanuvchi ruxsatini kutmoqda):
+Backend’da topilgan xatolar (10.11 — foydalanuvchi ruxsati bilan tuzatildi):
 | ID | Turi | Muammo | Holat |
 |---|---|---|---|
-| BE-33 | Xato | `GET /me/prescriptions` — yangi mijozning birinchi parallel so‘rovlarida demo retseptlar ikki marta yaratiladi → `prescriptions_customer_id_number_key` → 500 | Kutilmoqda |
-| BE-34 | Xato | `POST /me/addresses` (`is_default: true`) parallel so‘rovlarda → `customer_addresses_default_idx` → 500 (409 yoki to‘g‘ri navbat kerak) | Kutilmoqda |
+| BE-33 | Xato | `GET /me/prescriptions` — yangi mijozning birinchi parallel so‘rovlarida demo retseptlar ikki marta yaratiladi → `prescriptions_customer_id_number_key` → 500 | Bajarildi: tranzaksiyada mijoz qatori qulflanadi (`SELECT … FOR UPDATE`), so‘ng sanaladi (`me.go`) |
+| BE-34 | Xato | `POST /me/addresses` (`is_default: true`) parallel so‘rovlarda → `customer_addresses_default_idx` → 500 | Bajarildi: yaratish va tahrirlashda mijoz qatori qulflanadi — so‘rovlar navbat bilan, asosiy manzil bitta (`me.go`) |

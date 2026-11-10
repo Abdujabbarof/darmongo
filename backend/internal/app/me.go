@@ -200,6 +200,11 @@ func (a *App) handleCreateAddress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(ctx)
+	// BE-34: bir mijozning parallel so'rovlari navbat bilan (asosiy manzil yagona indeksi 500 bermasin)
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM customers WHERE id = $1 FOR UPDATE`, c.Sub); err != nil {
+		serverError(w, err)
+		return
+	}
 	var cnt int64
 	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM customer_addresses WHERE customer_id = $1`, c.Sub).Scan(&cnt); err != nil {
 		serverError(w, err)
@@ -253,6 +258,11 @@ func (a *App) handleUpdateAddress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(ctx)
+	// BE-34: bir mijozning parallel so'rovlari navbat bilan (asosiy manzil yagona indeksi 500 bermasin)
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM customers WHERE id = $1 FOR UPDATE`, c.Sub); err != nil {
+		serverError(w, err)
+		return
+	}
 	if boolv(in.IsDefault) {
 		if _, err := tx.Exec(ctx, `UPDATE customer_addresses SET is_default = FALSE WHERE customer_id = $1 AND id <> $2`, c.Sub, id); err != nil {
 			serverError(w, err)
@@ -388,15 +398,19 @@ func (a *App) ensureDemoPrescriptions(ctx context.Context, customerID int64) err
 	if !a.settingBool(ctx, "demo_prescriptions_enabled", true) {
 		return nil
 	}
-	var n int64
-	if err := a.db.QueryRow(ctx, `SELECT COUNT(*) FROM prescriptions WHERE customer_id = $1`, customerID).Scan(&n); err != nil || n > 0 {
-		return err
-	}
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback(ctx)
+	// BE-33: mijoz qatori qulflanadi — birinchi parallel so'rovlar demo retseptlarni ikki marta yaratmaydi
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM customers WHERE id = $1 FOR UPDATE`, customerID); err != nil {
+		return err
+	}
+	var n int64
+	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM prescriptions WHERE customer_id = $1`, customerID).Scan(&n); err != nil || n > 0 {
+		return err
+	}
 	demo := []struct {
 		number, doctor, clinic, status, inn, title string
 		issuedAgo, validDays                       int
