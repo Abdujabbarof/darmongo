@@ -28,11 +28,28 @@ export async function login(context: BrowserContext, baseURL: string, phone = "+
   return access_token;
 }
 
-export type Setup = "cart" | "login" | "login+cart" | "pickup" | "delivery" | "order-pickup" | "order-delivery" | "account";
+export type Setup = "cart" | "login" | "login+cart" | "pickup" | "delivery" | "order-pickup" | "order-delivery" | "account" | "admin" | "staff";
+
+/** Xodim (admin panel): token API’dan olinib, httpOnly `dg_staff` cookie sifatida qo‘yiladi. */
+export async function staffLogin(context: BrowserContext, baseURL: string, who: "admin" | "staff" = "admin") {
+  const data = who === "admin" ? { username: "admin", password: "DarmonGo2026!" } : { username: "filial01", password: "Filial2026!" };
+  const r = await context.request.post(`${API}/admin/auth/login`, { data });
+  const { access_token } = (await r.json()) as { access_token: string };
+  await context.addCookies([{ name: "dg_staff", value: access_token, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
+  return access_token;
+}
 
 /** Sahifa holatini tayyorlash; yo‘ldagi `{order}` — yangi yaratilgan buyurtma raqami bilan almashtiriladi. */
 export async function prepare(page: Page, setup: Setup | undefined, baseURL: string, path = ""): Promise<string> {
   if (!setup) return path;
+  if (setup === "admin" || setup === "staff") {
+    const token = await staffLogin(page.context(), baseURL, setup);
+    if (path.includes("{order}")) {
+      const list = (await (await page.request.get(`${API}/admin/orders?limit=1${setup === "staff" ? "" : "&branch_id=1"}`, { headers: { Authorization: `Bearer ${token}` } })).json()) as { items: { id: number }[] };
+      return path.replace("{order}", String(list.items[0]?.id ?? 1));
+    }
+    return path;
+  }
   const token = setup === "cart" ? null : await login(page.context(), baseURL);
   if (setup !== "login") await seedCart(page);
   if (setup === "pickup" || setup === "delivery") {

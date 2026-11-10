@@ -7,6 +7,9 @@
   --breakpoint-tab: 37.5rem;
   --breakpoint-desk: 64rem;
   --breakpoint-wide: 80rem;
+  /* Admin panel: 5 ustunli KPI va keng jadvallar (1360), menyu 248 px (1440) */
+  --breakpoint-xl: 85rem;
+  --breakpoint-hd: 90rem;
 
   --color-*: initial;
   --color-primary: #4dd0e1;

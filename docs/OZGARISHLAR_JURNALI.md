@@ -212,3 +212,30 @@ Backend’da topilgan xatolar (10.11 — foydalanuvchi ruxsati bilan tuzatildi):
 |---|---|---|---|
 | BE-33 | Xato | `GET /me/prescriptions` — yangi mijozning birinchi parallel so‘rovlarida demo retseptlar ikki marta yaratiladi → `prescriptions_customer_id_number_key` → 500 | Bajarildi: tranzaksiyada mijoz qatori qulflanadi (`SELECT … FOR UPDATE`), so‘ng sanaladi (`me.go`) |
 | BE-34 | Xato | `POST /me/addresses` (`is_default: true`) parallel so‘rovlarda → `customer_addresses_default_idx` → 500 | Bajarildi: yaratish va tahrirlashda mijoz qatori qulflanadi — so‘rovlar navbat bilan, asosiy manzil bitta (`me.go`) |
+
+## 11. Veb-sayt — 5-bosqich (admin panel A01–A12), 10.11.2026
+
+Qilingan ishlar:
+- `/admin` — saytdan alohida root layout (`app/admin/layout.tsx`, `[locale]` segmentisiz). Til — `NEXT_LOCALE` cookie’sidan (`i18n/request.ts`), barcha matnlar `admin` i18n namespace’ida (uz/ru, ~390 kalit). Shriftlar `lib/fonts.ts` ga ko‘chirildi.
+- Kirish (A01): BFF `POST /api/auth/admin/login` → httpOnly `dg_staff`; «Shu qurilmada eslab qolish» o‘chirilsa — sessiya cookie’si. Super Admin → Dashboard, filial xodimi → Buyurtmalar. Chiqish (`scope: staff`) `dg_admin_branch` ni ham o‘chiradi.
+- Qobiq (`components/admin/AdminShell`, `PageHead`): siyoh menyu — ≥ 1440 px 248, 1024–1439 px 216, 600–1023 px 76 (faqat ikonkalar), < 600 px — tepada gorizontal ikonka menyusi. Filial xodimi menyusi: Buyurtmalar, Qoldiq, Tovar qabul qilish; Super Admin sahifalari serverda `requireSuper` bilan yopiq (xodim → Buyurtmalar).
+- Filial tanlovi (Super Admin): tepadagi chip → `dg_admin_branch` cookie (0 — barcha filiallar); Dashboard, Buyurtmalar, Qoldiq shu filial bo‘yicha. Filial xodimi — faqat o‘z filiali (o‘zgartirib bo‘lmaydi).
+- Ma’lumotlar mijoz tomonida React Query bilan (BFF orqali); Buyurtmalar 15 s, buyurtma kartasi 10 s, Dashboard 60 s da yangilanadi. 401 → `/admin/kirish`.
+- A04: narx ±30% dan ko‘p o‘zgarsa — ogohlantirish va «O‘zgarishni tasdiqlayman» (`confirm_large_change`), sabab — `price_change_reason`; server `approval_required` qaytarsa ham shu belgi so‘raladi. Blister narxi backend formulasi bilan (`ceil(narx / blister / 100) × 100`).
+- A08: qatorlar avval brauzerda (bo‘sh maydonlar), so‘ng serverda tekshiriladi; `details.lines[]` dagi xato qator raqami bilan qatorda va umumiy blokda ko‘rsatiladi, hech narsa yozilmaydi; tuzatib qayta yuborilganda — «Kirim qilindi».
+- A09/A10: holat tugmalari backend holatlar mashinasiga mos; topshirishda mijoz aytgan 4 xonali kod (kodlar xodimga ko‘rsatilmaydi); retseptli buyurtmada avval «Farmatsevt retseptni tekshirdi» (`verify-erx`); bekor qilish — tasdiq oynasi va sabab.
+- Testlar: `tests/admin.spec.ts` (6 ta: A01; (5) kirim; (6) narx +40%; holatlar; (9) filial xodimi va planshet doskasi; ro‘yxatlar/filtrlar/sozlamalar), `routes.ts` ga 14 ta admin marshruti (12 kenglikda overflow + dizayn bilan yonma-yon).
+
+Dizayn aniqligi:
+| № | Joy | O‘zgarish | Sabab |
+|---|---|---|---|
+| W-32 | Qobiq | Qo‘ng‘iroqcha va «Buyurtmalar» nishoni — «Yangi» (tasdiqlangan, yig‘ilmagan) buyurtmalar soni, qo‘ng‘iroqcha bosilganda Buyurtmalar. Avatar — menyu (ism, rol, «Saytga o‘tish», «Chiqish») | Xodim bildirishnomalari API’si yo‘q; dizaynda chiqish joyi yo‘q |
+| W-33 | A02 | «Kechagiga nisbatan» foizlari demo rejimda «—» | Demo grafik tarixi statik (`demo_daily_sales` 08.11 da tugaydi) — bugungi haqiqiy son bilan solishtirish noto‘g‘ri foiz beradi |
+| W-34 | A02 | «Narx tasdig‘ini kutmoqda» o‘rniga «Katta narx o‘zgarishlari — oxirgi 7 kun»; ogohlantirish kartalari tegishli sahifaga olib boradi; filiallar reytingi — 5 ta | API `large_price_changes_7d` — tasdiqlangan o‘zgarishlar soni, kutayotganlar navbati yo‘q |
+| W-35 | A04 | «Qadoqdagi birlik / Blisterda» o‘rniga bitta maydon — «Qadoqdagi blisterlar soni» (`units_per_pack`); yangi mahsulotda SKU (ixtiyoriy); narx tarixida eski → yangi narx | API’da blister ichidagi dona soni yo‘q |
+| W-36 | A05 / A06 | «Pozitsiya» o‘rniga «Qoldiq, birlik» (ro‘yxatda); «Telefon» va «Ish vaqti» o‘rniga «Har kuni, 24 soat» belgisi; holat o‘zgarishi tasdiq oynasi va sabab bilan; «Faollashtirish» (yopiq/arxiv/rejalashtirilgan filial uchun) | API filial telefoni va ish vaqtini saqlamaydi; `allowed_transitions` |
+| W-37 | A07 | «Belgi» ustunida faqat «Muddati yaqin / Yaroqli»; Super Admin «Barcha filiallar» rejimida — filial tanlash so‘raladi | API `branch_id` siz qoldiq bermaydi; kam qoldiq chegarasi xodimga ochiq emas |
+| W-38 | A08 | «Shtrix-kod skaneri» tugmasi yo‘q; mahsulot — nom/SKU bo‘yicha qidiruvdan tanlanadi; qator o‘chirish tugmasi | Skaner — yangi funksiya (algoritm kelishilmagan) |
+| W-39 | A09 | Jadvalga qidiruv (raqam yoki telefon oxiri) qo‘shildi; filtrlarda soni ko‘rsatiladi; filial xodimiga < 1024 px — doska, ≥ 1024 px — jadval (filial ustunisiz). Doskada «Tayyor» yetkazish buyurtmasi — «Kuryerga topshirish», olib ketish — kartaga o‘tib kod bilan topshirish | API `q` qo‘llaydi; kod faqat kartada kiritiladi |
+| W-40 | A10 | «Partiya (FEFO)» ustuni o‘rniga «Summa» | Buyurtma qatorlarida partiya ma’lumoti yo‘q |
+| W-41 | A12 | «Kim» — joriy xodim bo‘lsa login, boshqalar «Super Admin #1 / Filial xodimi #2»; mahsulot o‘zgarishida — o‘zgargan maydonlar nomi (narx qiymatlarisiz) | Audit `actor` faqat rol:id, `details` — maydonlar ro‘yxati |

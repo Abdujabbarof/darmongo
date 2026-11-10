@@ -5,3 +5,4 @@ export const COOKIE_BRANCH = "dg_branch"; // tanlangan filial — {id, name, mod
 export const DEFAULT_BRANCH_CODE = "DG-01"; // birinchi tashrifdagi standart filial (WEB_TZ §8.1, tasdiqlangan)
 export const CART_STORAGE_KEY = "dg_cart";
 export const API_PREFIX = "/api/v1";
+export const COOKIE_ADMIN_BRANCH = "dg_admin_branch"; // Super Admin tanlagan filial (admin panel) — id, 0 = barchasi

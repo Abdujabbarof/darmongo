@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { onest, outfit } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
-
-// Outfit (D-53) kirill harflarini qo‘llamaydi — rus matni uchun shakli yaqin Onest zaxira shrift sifatida ulanadi.
-const outfit = Outfit({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
-const onest = Onest({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700", "800"], variable: "--font-onest", display: "swap", preload: false });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
