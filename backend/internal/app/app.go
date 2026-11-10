@@ -42,6 +42,10 @@ func New(ctx context.Context, cfg Config) (*App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("bazaga ulanib bo'lmadi: %w", err)
 	}
+	if err = cfg.Validate(); err != nil {
+		pool.Close()
+		return nil, err
+	}
 	a := &App{cfg: cfg, db: pool}
 	if a.zone, err = loadZone(); err != nil {
 		return nil, err
@@ -53,6 +57,9 @@ func New(ctx context.Context, cfg Config) (*App, error) {
 		if err = a.seedIfEmpty(ctx); err != nil {
 			return nil, fmt.Errorf("seed: %w", err)
 		}
+	}
+	if err = a.syncStaffPasswords(ctx); err != nil {
+		return nil, fmt.Errorf("xodim parollari: %w", err)
 	}
 	if err = a.ensureSettings(ctx); err != nil {
 		return nil, fmt.Errorf("sozlamalar: %w", err)
@@ -144,4 +151,27 @@ func actorOf(c *Claims) string {
 		return "system"
 	}
 	return fmt.Sprintf("%s:%d", c.Role, c.Sub)
+}
+
+// syncStaffPasswords — BE-37: ADMIN_PASSWORD / STAFF_PASSWORD berilgan bo'lsa, admin va filial01 paroli shu qiymatga
+// yangilanadi (bazani o'chirmasdan parolni almashtirish uchun). Berilmagan bo'lsa — hech narsa qilinmaydi.
+func (a *App) syncStaffPasswords(ctx context.Context) error {
+	for user, pw := range map[string]string{"admin": a.cfg.AdminPassword, "filial01": a.cfg.StaffPassword} {
+		if pw == "" {
+			continue
+		}
+		var hash string
+		err := a.db.QueryRow(ctx, `SELECT password_hash FROM staff_users WHERE username = $1`, user).Scan(&hash)
+		if err != nil {
+			continue // foydalanuvchi yo'q (seed o'chirilgan) — o'tkazib yuboriladi
+		}
+		if checkPassword(pw, hash) {
+			continue
+		}
+		if _, err := a.db.Exec(ctx, `UPDATE staff_users SET password_hash = $2 WHERE username = $1`, user, hashPassword(pw)); err != nil {
+			return err
+		}
+		log.Printf("xodim paroli yangilandi: %s", user)
+	}
+	return nil
 }

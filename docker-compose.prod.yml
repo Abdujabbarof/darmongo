@@ -1,0 +1,69 @@
+# DarmonGo — server (darmongo.uz): PostgreSQL, API, sayt + admin va Caddy (HTTPS, Let’s Encrypt).
+# Serverda, /opt/darmongo papkasida:  docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Tashqariga faqat 80 va 443 ochiq; baza va API faqat ichki tarmoqda (API’ga sayt BFF orqali murojaat qiladi).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "timezone=Asia/Tashkent"]
+    environment:
+      POSTGRES_USER: darmongo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: darmongo
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U darmongo -d darmongo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://darmongo:${POSTGRES_PASSWORD:?}@db:5432/darmongo?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:?}
+      APP_ENV: production
+      PORT: "8080"
+      SEED: "true" # bo‘sh bazada demo ma’lumotlar (filiallar, mahsulotlar) bir marta yuklanadi
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+      COOKIE_SECURE: "true"
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  dbdata:
+  caddy_data:
+  caddy_config:

@@ -269,3 +269,13 @@ Veb o‘zgarishlari:
 - Testlar: `tests/admin.spec.ts` ga 3 ta (BE-36 shtrix-kod va skaner, xodimga «administratorga murojaat», BE-35 filial telefoni/ish vaqti va audit narxi) va A10 partiya tekshiruvi.
 - Demo ma’lumot: testlar yaratgan «Tayyor»/«Yig‘ilmoqda» buyurtmalar DG-01 dagi qoldiqni band qilib qo‘yadi (olib ketish 24 soat saqlanadi). 10.11 da Aspirin’ning hamma qoldig‘i band bo‘lib, S15 savat testi `insufficient_stock` olgan — DG-01 ga demo kirim qilindi (Aspirin, Paratsetamol, Nurofen — 50 qadoqdan, hujjat «DEMO-…»). Toza baza uchun: `docker compose down -v && docker compose up --build`.
 
+## 13. Serverga joylash (darmongo.uz, UzCloud), 10.11.2026
+
+Foydalanuvchi: «UzCloud’ga joylaymiz, domen darmongo.uz»; backend o‘zgarishiga ruxsat berildi.
+
+| ID | Turi | Muammo | Holat |
+|---|---|---|---|
+| BE-37 | Xavfsizlik | Admin parollari va JWT kaliti kodda qotirilgan (repozitoriyda ochiq) | Bajarildi: `ADMIN_PASSWORD`, `STAFF_PASSWORD` muhit o‘zgaruvchilari (seed va har ishga tushishda bazadagi parolni yangilash); `APP_ENV=production` da demo `JWT_SECRET` (yoki < 32 belgi) va demo/qisqa (< 12) parollar bilan API ishga tushmaydi (`config.go`, `app.go`, `seed.go`). Lokal demo o‘zgarmadi |
+
+Qo‘shilgan fayllar: `docker-compose.prod.yml` (db, api, web, Caddy; tashqariga faqat 80/443, `restart: unless-stopped`), `deploy/Caddyfile` (Let’s Encrypt HTTPS, www → asosiy domen, HSTS), `deploy/setup-server.sh` (Docker, ufw, tasodifiy `.env.prod`, ishga tushirish), `deploy/README.md`, `.env.prod.example`. `web/Dockerfile` — `NEXT_PUBLIC_SITE_URL` build argumenti (sitemap/robots uchun).
+

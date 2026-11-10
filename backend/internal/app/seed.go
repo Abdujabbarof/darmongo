@@ -188,9 +188,9 @@ func (a *App) seedIfEmpty(ctx context.Context) error {
 		}
 	}
 	batch.Queue(`INSERT INTO staff_users(username, password_hash, full_name, role, branch_id) VALUES ('admin', $1, 'Super Admin', 'super_admin', NULL)`,
-		hashPassword("DarmonGo2026!"))
+		hashPassword(a.cfg.adminPassword()))
 	batch.Queue(`INSERT INTO staff_users(username, password_hash, full_name, role, branch_id) VALUES ('filial01', $1, 'DG-01 filial xodimi', 'branch_staff', $2)`,
-		hashPassword("Filial2026!"), branchIDs[0])
+		hashPassword(a.cfg.staffPassword()), branchIDs[0])
 	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 		return err
 	}
