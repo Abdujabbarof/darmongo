@@ -29,8 +29,8 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
 
   const pins = [
     { id: "branch", lat: order.branch.lat, lng: order.branch.lng, label: t("pinBranch") },
-    ...(delivery && order.dest_lat !== null && order.dest_lng !== null ? [{ id: "home", lat: order.dest_lat, lng: order.dest_lng, label: t("home"), active: true }] : []),
-    ...(delivery && order.courier && order.status === "in_transit" ? [{ id: "courier", lat: order.courier.lat, lng: order.courier.lng, label: t("pinCourier"), active: true }] : []),
+    ...(delivery && order.dest_lat !== null && order.dest_lng !== null ? [{ id: "home", lat: order.dest_lat, lng: order.dest_lng, label: t("home"), active: true, kind: "home" as const }] : []),
+    ...(delivery && order.courier && order.status === "in_transit" ? [{ id: "courier", lat: order.courier.lat, lng: order.courier.lng, label: t("pinCourier"), active: true, kind: "courier" as const }] : []),
   ];
   const code = delivery ? order.handover_code : order.pickup_code;
   const final = FINAL.includes(order.status);

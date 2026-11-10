@@ -218,7 +218,7 @@ function DeliveryTab({ onDone, toPickup }: { onDone: () => void; toPickup: () =>
       <div className="relative mt-3 h-[220px] shrink-0 overflow-hidden rounded-2xl tab:h-[260px]">
         <Map
           label={t("deliveryPin")}
-          pins={coords ? [{ id: "me", lat: coords.lat, lng: coords.lng, active: true }] : []}
+          pins={coords ? [{ id: "me", lat: coords.lat, lng: coords.lng, active: true, kind: "point" as const }] : []}
           focus={coords ? [coords.lat, coords.lng] : undefined}
           onPick={(lat, lng) => setCoords({ lat, lng })}
           className="size-full rounded-2xl"

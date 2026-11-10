@@ -281,3 +281,5 @@ Qo‘shilgan fayllar: `docker-compose.prod.yml` (db, api, web, Caddy; tashqariga
 
 Xato (10.11, serverda topildi): xaritalar ko‘rinmasdi — faqat fon rangi. Sabab: `MapView` o‘rami (`div[role=region]`) balandliksiz edi, `MapContainer` (`size-full`) 0 px bo‘lib qolardi (faqat «Kontaktlar» o‘lcham berardi). Tuzatildi: o‘ram `absolute inset-0` (ota blok — `relative`, o‘lchamli; S29 desktopdagi `min-height` holati ham), barcha 10 ta xarita joyi tekshirildi. Test: `shell.spec.ts` «xarita: balandligi 0 px emas».
 
+Xarita belgilari (10.11, foydalanuvchi so‘rovi): `MapPin.kind` — `branch` (tomchi, ichida «+»), `home` (tomchi, ichida uy — yetkazish manzili: S16, S19, S20, S22c), `courier` (siyoh doira va oq skuter — dizayn `map_box` `courier`, boshqa belgilar ustida), `point` (oddiy nuqta — M2 joylashuv). Standart — `branch`.
+

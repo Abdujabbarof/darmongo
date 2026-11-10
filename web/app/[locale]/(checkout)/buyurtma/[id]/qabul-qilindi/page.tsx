@@ -74,7 +74,7 @@ export default async function AcceptedPage({ params }: P) {
               label={t("mapLabel")}
               pins={[
                 { id: "b", lat: order.branch.lat, lng: order.branch.lng, label: branch, active: pickup },
-                ...(!pickup && order.dest_lat !== null && order.dest_lng !== null ? [{ id: "d", lat: order.dest_lat, lng: order.dest_lng, label: t("home"), active: true }] : []),
+                ...(!pickup && order.dest_lat !== null && order.dest_lng !== null ? [{ id: "d", lat: order.dest_lat, lng: order.dest_lng, label: t("home"), active: true, kind: "home" as const }] : []),
               ]}
             />
           </div>

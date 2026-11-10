@@ -221,7 +221,7 @@ export function CheckoutMethod() {
       ? filtered.slice(0, 30).map((b) => ({ id: b.id, lat: b.lat, lng: b.lng, label: shortBranchName(b.name), active: b.id === chosen?.id }))
       : coords
         ? [
-            { id: "dest", lat: coords.lat, lng: coords.lng, label: t("pinLabel"), active: true },
+            { id: "dest", lat: coords.lat, lng: coords.lng, label: t("pinLabel"), active: true, kind: "home" as const },
             ...(qd ? [{ id: "branch", lat: qd.branch.lat, lng: qd.branch.lng, label: shortBranchName(qd.branch.name) }] : []),
           ]
         : [];

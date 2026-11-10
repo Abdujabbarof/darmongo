@@ -185,7 +185,7 @@ export function AddressForm({ initial, first }: { initial?: Address; first?: boo
       />
       <div className="relative mt-3.5 h-[220px] overflow-hidden rounded-[22px] bg-map tab:h-[300px]">
         <Map
-          pins={coords ? [{ id: "pin", lat: coords.lat, lng: coords.lng, label: t("here"), active: true }] : []}
+          pins={coords ? [{ id: "pin", lat: coords.lat, lng: coords.lng, label: t("here"), active: true, kind: "home" as const }] : []}
           label={t("mapLabel")}
           focus={coords ? [coords.lat, coords.lng] : undefined}
           onPick={(lat, lng) => {
