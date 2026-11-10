@@ -11,6 +11,7 @@ import (
 type productDTO struct {
 	ID                 int64  `json:"id"`
 	SKU                string `json:"sku"`
+	Barcode            string `json:"barcode"` // BE-36
 	Name               string `json:"name"`
 	NameRu             string `json:"name_ru"`
 	INN                string `json:"inn"`
@@ -43,7 +44,7 @@ type productDTO struct {
 }
 
 // mavjud qoldiq = on_hand − reserved; faqat yaroqli partiyalar va faol filiallar (BUS-05, BUS-06)
-const productSelect = `SELECT p.id, p.sku, p.name, p.name_ru, p.inn, p.form, p.manufacturer, p.category_id, c.slug, p.is_rx,
+const productSelect = `SELECT p.id, p.sku, p.barcode, p.name, p.name_ru, p.inn, p.form, p.manufacturer, p.category_id, c.slug, p.is_rx,
 	p.pack_price, p.units_per_pack, p.unit_name_uz, p.unit_name_ru, p.partial_sale_allowed, p.cold_chain, p.active,
 	COALESCE((SELECT SUM(sb.on_hand - sb.reserved) FROM stock_balances sb
 		JOIN batches b ON b.id = sb.batch_id JOIN branches br ON br.id = sb.branch_id
@@ -59,7 +60,7 @@ type scanner interface {
 
 func scanProduct(s scanner) (productDTO, error) {
 	var p productDTO
-	err := s.Scan(&p.ID, &p.SKU, &p.Name, &p.NameRu, &p.INN, &p.Form, &p.Manufacturer, &p.CategoryID, &p.CategorySlug, &p.IsRx,
+	err := s.Scan(&p.ID, &p.SKU, &p.Barcode, &p.Name, &p.NameRu, &p.INN, &p.Form, &p.Manufacturer, &p.CategoryID, &p.CategorySlug, &p.IsRx,
 		&p.PackPrice, &p.UnitsPerPack, &p.UnitNameUz, &p.UnitNameRu, &p.PartialSaleAllowed, &p.ColdChain, &p.Active, &p.AvailableUnits,
 		&p.Brand, &p.Country, &p.IsHit, &p.ImageURL, &p.IsNew, &p.OldPrice)
 	if err != nil {
@@ -209,15 +210,17 @@ type branchDTO struct {
 	Lng        float64  `json:"lng"`
 	Status     string   `json:"status"`
 	Is247      bool     `json:"is_24_7"`
+	Phone      string   `json:"phone"` // BE-35
+	Hours      string   `json:"hours"` // BE-35: is_24_7 = false bo'lsa, masalan "08:00–22:00"
 	DistanceKm *float64 `json:"distance_km,omitempty"`
 	Available  *int64   `json:"available_units,omitempty"`
 }
 
-const branchSelect = `SELECT id, code, name, district, address, lat, lng, status, is_24_7 FROM branches `
+const branchSelect = `SELECT id, code, name, district, address, lat, lng, status, is_24_7, phone, hours FROM branches `
 
 func scanBranch(s scanner) (branchDTO, error) {
 	var b branchDTO
-	err := s.Scan(&b.ID, &b.Code, &b.Name, &b.District, &b.Address, &b.Lat, &b.Lng, &b.Status, &b.Is247)
+	err := s.Scan(&b.ID, &b.Code, &b.Name, &b.District, &b.Address, &b.Lat, &b.Lng, &b.Status, &b.Is247, &b.Phone, &b.Hours)
 	return b, err
 }
 

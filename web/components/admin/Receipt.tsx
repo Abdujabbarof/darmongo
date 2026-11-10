@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminProductList } from "@/lib/api/admin-types";
-import { ClientApiError } from "@/lib/api/client";
+import { apiFetch, ClientApiError } from "@/lib/api/client";
 import { branchLabel, parseAmount } from "@/lib/admin";
 import { cn } from "@/lib/cn";
 import { groupThousands, productName } from "@/lib/format";
@@ -18,34 +19,64 @@ import { Alert, Card } from "./ui";
 type Line = { key: number; product_id: number | null; product: string; series: string; expiry: string; packs: string; price: string };
 type LineError = { line: number; error: string; message?: string; existing_expiry?: string };
 
+// Birinchi qator kaliti doim 0 (server va brauzerda bir xil — hydration mos keladi); keyingilari — hisoblagichdan.
 let seq = 0;
-const emptyLine = (): Line => ({ key: ++seq, product_id: null, product: "", series: "", expiry: "", packs: "", price: "" });
+const emptyLine = (key = ++seq): Line => ({ key, product_id: null, product: "", series: "", expiry: "", packs: "", price: "" });
 
 function todayISO() {
   const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return p; // YYYY-MM-DD
 }
 
-/** Mahsulot tanlash: nom yoki SKU bo‘yicha qidiruv (GET /admin/products?q), ro‘yxatdan tanlanadi. */
+/** Shtrix-kod: USB skaner raqamlarni klaviatura kabi yozib, oxirida Enter yuboradi (BE-36). */
+const BARCODE = /^\d{8,14}$/;
+
+/**
+ * Mahsulot tanlash: nom, xalqaro nom yoki SKU bo‘yicha qidiruv (GET /admin/products?q), ro‘yxatdan tanlanadi.
+ * Shtrix-kod (8–14 raqam) + Enter — aniq kod bo‘yicha qidiriladi (GET /admin/products?barcode): topilsa mahsulot tanlanib,
+ * kursor seriya maydoniga o‘tadi; topilmasa — xabar va (Super Admin uchun) shu kod bilan yangi mahsulot yaratish havolasi.
+ */
 function ProductPicker({ line, onPick, invalid, label }: { line: Line; onPick: (id: number | null, name: string) => void; invalid?: boolean; label: string }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const id = useId();
+  const errText = useErrorText();
+  const { isSuper } = useAdmin();
   const [text, setText] = useState(line.product);
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
+  const [scan, setScan] = useState<{ code: string; state: "busy" | "missing" | "error"; text?: string } | null>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dq = useDebounced(text.trim(), 250);
   const res = useAdminQuery<AdminProductList>(["receipt-products", dq], open && dq.length >= 2 ? `/admin/products?limit=8&q=${encodeURIComponent(dq)}` : null);
   const items = res.data?.items ?? [];
-  const pick = (i: number) => {
-    const p = items[i];
-    if (!p) return;
+  const choose = (p: { id: number; name: string; name_ru?: string }) => {
     const name = productName(p, locale);
     setText(name);
     setOpen(false);
+    setScan(null);
     onPick(p.id, name);
   };
+  const pick = (i: number) => {
+    const p = items[i];
+    if (p) choose(p);
+  };
+  async function byBarcode(code: string) {
+    setOpen(false);
+    setScan({ code, state: "busy" });
+    try {
+      const r = await apiFetch<AdminProductList>(`/admin/products?limit=1&barcode=${code}`);
+      const p = r.items[0];
+      if (!p) {
+        setScan({ code, state: "missing" });
+        return;
+      }
+      choose(p);
+      document.getElementById(`s-${line.key}`)?.focus();
+    } catch (e) {
+      setScan({ code, state: "error", text: errText(e) });
+    }
+  }
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1.5 block text-[13px] text-ink2 desk:sr-only">
@@ -64,6 +95,7 @@ function ProductPicker({ line, onPick, invalid, label }: { line: Line; onPick: (
           setText(e.target.value);
           setOpen(true);
           setHi(0);
+          setScan(null);
           if (line.product_id) onPick(null, e.target.value);
         }}
         onFocus={() => setOpen(true)}
@@ -71,6 +103,12 @@ function ProductPicker({ line, onPick, invalid, label }: { line: Line; onPick: (
           blurTimer.current = setTimeout(() => setOpen(false), 150);
         }}
         onKeyDown={(e) => {
+          if (e.key === "Enter" && BARCODE.test(text.trim())) {
+            e.preventDefault();
+            void byBarcode(text.trim());
+            return;
+          }
+          if (e.key === "Enter") e.preventDefault(); // forma yuborilib ketmasin
           if (!open || !items.length) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -88,8 +126,26 @@ function ProductPicker({ line, onPick, invalid, label }: { line: Line; onPick: (
           invalid ? "border-danger" : "border-line2",
           line.product_id && "font-semibold",
         )}
+        data-scan-key={line.key}
+        aria-describedby={scan ? `${id}-scan` : undefined}
         data-testid="line-product"
       />
+      {scan && (
+        <p id={`${id}-scan`} role={scan.state === "busy" ? "status" : "alert"} className={cn("mt-1.5 text-xs", scan.state === "busy" ? "text-ink2" : "text-danger")} data-testid="scan-result">
+          {scan.state === "busy" ? t("scanSearching") : scan.state === "error" ? scan.text : t("scanNotFound", { code: scan.code })}
+          {scan.state === "missing" &&
+            (isSuper ? (
+              <>
+                {" "}
+                <Link href={`/admin/mahsulotlar/yangi?barcode=${scan.code}`} target="_blank" className="font-semibold text-primary-d underline" data-testid="scan-create">
+                  {t("scanCreate")}
+                </Link>
+              </>
+            ) : (
+              ` ${t("scanAskAdmin")}`
+            ))}
+        </p>
+      )}
       {open && items.length > 0 && (
         <ul id={`${id}-list`} role="listbox" className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-72 overflow-auto rounded-2xl bg-white p-1.5 shadow-[0_12px_40px_rgba(15,42,51,0.18)]">
           {items.map((p, i) => (
@@ -125,11 +181,14 @@ export function ReceiptForm() {
   const [supplier, setSupplier] = useState("");
   const [doc, setDoc] = useState("");
   const [date, setDate] = useState(todayISO);
-  const [lines, setLines] = useState<Line[]>(() => [emptyLine()]);
+  const [lines, setLines] = useState<Line[]>(() => [emptyLine(0)]);
   const [lineErr, setLineErr] = useState<Record<number, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scanTip, setScanTip] = useState(false);
+  const [scanReq, setScanReq] = useState(0);
+  const focusKey = useRef<number | null>(null);
   const own = branches.find((b) => b.id === (me.branch_id ?? 0));
 
   const upd = (key: number, patch: Partial<Line>) => {
@@ -201,6 +260,22 @@ export function ReceiptForm() {
       setBusy(false);
     }
   }
+
+  /** «Shtrix-kod skaneri»: birinchi bo‘sh qatorning (yo‘q bo‘lsa — yangi qatorning) mahsulot maydoniga kursor qo‘yiladi. */
+  function startScan() {
+    const free = lines.find((l) => !l.product_id && !l.product.trim());
+    const target = free ?? emptyLine();
+    if (!free) setLines((ls) => [...ls, target]);
+    setScanTip(true);
+    focusKey.current = target.key;
+    setScanReq((n) => n + 1);
+  }
+  // Fokus — qator DOM’ga chiqqandan keyin (yangi qator qo‘shilgan bo‘lishi mumkin)
+  useEffect(() => {
+    if (focusKey.current === null) return;
+    (document.querySelector(`[data-scan-key="${focusKey.current}"]`) as HTMLInputElement | null)?.focus();
+    focusKey.current = null;
+  }, [scanReq, lines]);
 
   const errEntries = Object.entries(lineErr);
   const cell = "h-11 w-full rounded-xl border bg-white px-3 text-sm placeholder:text-ink3 focus:border-primary-d focus:outline-none";
@@ -352,7 +427,15 @@ export function ReceiptForm() {
                 <Icon name="plus" size={16} />
                 {t("lineAdd")}
               </Button>
+              <Button kind="outline" onClick={startScan} aria-describedby={scanTip ? "scan-tip" : undefined} data-testid="scan-start">
+                {t("scanButton")}
+              </Button>
             </div>
+            {scanTip && (
+              <p id="scan-tip" role="status" className="mt-2 text-xs text-ink2" data-testid="scan-tip">
+                {t("scanTip")}
+              </p>
+            )}
           </div>
         </Card>
       </form>

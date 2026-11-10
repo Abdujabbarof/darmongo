@@ -85,7 +85,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
               <Icon name={d === "prev" ? "chev-l" : "chev-r"} size={18} />
             </button>
           ))}
-          <div className="mt-3 flex justify-center gap-1.5">
+          <div className="mt-3 flex justify-center">
             {banners.map((b, i) => (
               <button
                 key={b.id}
@@ -93,7 +93,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
                 onClick={() => go(i)}
                 aria-label={t("slideOf", { i: i + 1, n })}
                 aria-current={i === index}
-                className="flex h-6 items-center justify-center px-0.5"
+                className="-my-2.5 flex h-11 items-center justify-center px-[5px]"
               >
                 <span className={cn("block h-2 rounded-full transition-all", i === index ? "w-4 bg-primary" : "w-2 bg-line2")} />
               </button>

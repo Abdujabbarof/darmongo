@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"math"
@@ -196,6 +197,7 @@ type productInput struct {
 	PartialSaleAllowed *bool   `json:"partial_sale_allowed"`
 	ColdChain          *bool   `json:"cold_chain"`
 	Active             *bool   `json:"active"`
+	Barcode            *string `json:"barcode"` // BE-36: 8–14 raqam, bo'sh — kod yo'q
 	PriceChangeReason  string  `json:"price_change_reason"`
 	ConfirmLargeChange bool    `json:"confirm_large_change"`
 	// Figma A04: brend, mamlakat, xit belgisi, rasm va yo'riqnoma matnlari
@@ -221,10 +223,36 @@ func strv(p *string) string {
 
 func boolv(p *bool) bool { return p != nil && *p }
 
+// normBarcode — BE-36: shtrix-kod (EAN-8/13, UPC, ITF-14): faqat raqamlar, 8–14 ta; bo'sh qiymat ruxsat etiladi.
+func normBarcode(p *string) (string, bool) {
+	s := strings.ReplaceAll(strv(p), " ", "")
+	if s == "" {
+		return "", true
+	}
+	if len(s) < 8 || len(s) > 14 {
+		return "", false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return "", false
+		}
+	}
+	return s, true
+}
+
+// productConflict — takrorlanish xatosi: shtrix-kod yoki SKU band.
+func productConflict(w http.ResponseWriter, err error) {
+	if uniqueConstraint(err) == "products_barcode_uidx" {
+		writeError(w, http.StatusConflict, "barcode_taken", "Bu shtrix-kod boshqa mahsulotga biriktirilgan", nil)
+		return
+	}
+	writeError(w, http.StatusConflict, "conflict", "Bu SKU allaqachon mavjud", nil)
+}
+
 func (a *App) handleAdminProducts(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	rows, err := a.db.Query(r.Context(), productSelect+` WHERE ($1 = '' OR lower(p.name) LIKE '%' || lower($1) || '%'
-		OR lower(p.name_ru) LIKE '%' || lower($1) || '%' OR lower(p.inn) LIKE '%' || lower($1) || '%' OR p.sku = $1)
+		OR lower(p.name_ru) LIKE '%' || lower($1) || '%' OR lower(p.inn) LIKE '%' || lower($1) || '%' OR p.sku = $1 OR (p.barcode <> '' AND p.barcode = $1))
 		ORDER BY p.name LIMIT 500`, q)
 	if err != nil {
 		serverError(w, err)
@@ -256,6 +284,11 @@ func (a *App) handleCreateProduct(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, "validation_error", "name, category_id va pack_price (> 0) majburiy", nil)
 		return
 	}
+	barcode, ok := normBarcode(in.Barcode)
+	if !ok {
+		writeError(w, http.StatusUnprocessableEntity, "validation_error", "Shtrix-kod 8–14 ta raqamdan iborat bo'lishi kerak", map[string]any{"field": "barcode"})
+		return
+	}
 	upp := 1
 	if in.UnitsPerPack != nil && *in.UnitsPerPack > 1 {
 		upp = *in.UnitsPerPack
@@ -267,15 +300,15 @@ func (a *App) handleCreateProduct(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var id int64
 	err := a.db.QueryRow(ctx, `INSERT INTO products(sku, name, name_ru, inn, form, manufacturer, category_id, is_rx, pack_price,
-			units_per_pack, partial_sale_allowed, cold_chain)
-		VALUES (COALESCE(NULLIF($1, ''), 'DG' || nextval('product_sku_seq')::text), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+			units_per_pack, partial_sale_allowed, cold_chain, barcode)
+		VALUES (COALESCE(NULLIF($1, ''), 'DG' || nextval('product_sku_seq')::text), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		RETURNING id`,
 		strv(in.SKU), strv(in.Name), strv(in.NameRu), strv(in.INN), strv(in.Form), strv(in.Manufacturer), *in.CategoryID,
-		boolv(in.IsRx), *in.PackPrice, upp, boolv(in.PartialSaleAllowed), boolv(in.ColdChain)).Scan(&id)
+		boolv(in.IsRx), *in.PackPrice, upp, boolv(in.PartialSaleAllowed), boolv(in.ColdChain), barcode).Scan(&id)
 	if err != nil {
 		switch {
 		case isUniqueViolation(err):
-			writeError(w, http.StatusConflict, "conflict", "Bu SKU allaqachon mavjud", nil)
+			productConflict(w, err)
 		case isFKViolation(err):
 			writeError(w, http.StatusUnprocessableEntity, "validation_error", "category_id noto'g'ri", nil)
 		default:
@@ -404,6 +437,14 @@ func (a *App) handleUpdateProduct(w http.ResponseWriter, r *http.Request) {
 	if in.Active != nil {
 		add("active", *in.Active)
 	}
+	if in.Barcode != nil {
+		bc, ok := normBarcode(in.Barcode)
+		if !ok {
+			writeError(w, http.StatusUnprocessableEntity, "validation_error", "Shtrix-kod 8–14 ta raqamdan iborat bo'lishi kerak", map[string]any{"field": "barcode"})
+			return
+		}
+		add("barcode", bc)
+	}
 	if len(sets) == 0 && !in.hasExtras() {
 		writeError(w, http.StatusUnprocessableEntity, "validation_error", "O'zgartirish uchun maydon yo'q", nil)
 		return
@@ -416,6 +457,10 @@ func (a *App) handleUpdateProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(ctx)
 	if _, err := tx.Exec(ctx, "UPDATE products SET "+strings.Join(sets, ", ")+" WHERE id = $1", args...); err != nil {
+		if isUniqueViolation(err) {
+			productConflict(w, err)
+			return
+		}
 		if isFKViolation(err) {
 			writeError(w, http.StatusUnprocessableEntity, "validation_error", "category_id noto'g'ri", nil)
 			return
@@ -441,7 +486,15 @@ func (a *App) handleUpdateProduct(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	a.audit(ctx, actor, "update", "product", id, strings.Join(sets, "; "))
+	// BE-35: auditda o'zgargan maydonlar va narx o'zgargan bo'lsa — eski va yangi narx
+	var meta map[string]any
+	if in.PackPrice != nil && *in.PackPrice != curPrice {
+		meta = map[string]any{"old_price": curPrice, "new_price": *in.PackPrice}
+		if in.PriceChangeReason != "" {
+			meta["reason"] = in.PriceChangeReason
+		}
+	}
+	a.auditMeta(ctx, actor, "update", "product", id, changedFields(sets), meta)
 	p, err := scanProduct(a.db.QueryRow(ctx, productSelect+` WHERE p.id = $1`, id))
 	if err != nil {
 		serverError(w, err)
@@ -461,6 +514,16 @@ type branchInput struct {
 	Lng      *float64 `json:"lng"`
 	Is247    *bool    `json:"is_24_7"`
 	Status   *string  `json:"status"`
+	Phone    *string  `json:"phone"` // BE-35: +998XXXXXXXXX yoki bo'sh
+	Hours    *string  `json:"hours"` // BE-35: is_24_7 = false bo'lsa ish vaqti, masalan "08:00–22:00"
+}
+
+// branchPhone — BE-35: bo'sh yoki +998XXXXXXXXX.
+func branchPhone(p *string) (string, bool) {
+	if strv(p) == "" {
+		return "", true
+	}
+	return normalizePhone(strv(p))
 }
 
 var branchTransitions = map[string][]string{
@@ -477,7 +540,7 @@ func (a *App) handleAdminBranches(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, err)
 		return
 	}
-	rows, err := a.db.Query(r.Context(), `SELECT br.id, br.code, br.name, br.district, br.address, br.lat, br.lng, br.status, br.is_24_7,
+	rows, err := a.db.Query(r.Context(), `SELECT br.id, br.code, br.name, br.district, br.address, br.lat, br.lng, br.status, br.is_24_7, br.phone, br.hours,
 			COALESCE((SELECT SUM(sb.on_hand) FROM stock_balances sb WHERE sb.branch_id = br.id), 0),
 			(SELECT COUNT(*) FROM orders o WHERE o.branch_id = br.id AND o.status IN ('awaiting_payment', 'confirmed', 'picking', 'ready', 'in_transit', 'failed'))
 		FROM branches br WHERE ($1::bigint = 0 OR br.id = $1::bigint) ORDER BY br.code`, branch)
@@ -494,7 +557,7 @@ func (a *App) handleAdminBranches(w http.ResponseWriter, r *http.Request) {
 	items := []row{}
 	for rows.Next() {
 		var x row
-		if err := rows.Scan(&x.ID, &x.Code, &x.Name, &x.District, &x.Address, &x.Lat, &x.Lng, &x.Status, &x.Is247, &x.StockUnits, &x.OpenOrders); err != nil {
+		if err := rows.Scan(&x.ID, &x.Code, &x.Name, &x.District, &x.Address, &x.Lat, &x.Lng, &x.Status, &x.Is247, &x.Phone, &x.Hours, &x.StockUnits, &x.OpenOrders); err != nil {
 			serverError(w, err)
 			return
 		}
@@ -520,6 +583,11 @@ func (a *App) handleCreateBranch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnprocessableEntity, "validation_error", "Koordinata Toshkent hududidan tashqarida", nil)
 		return
 	}
+	phone, ok := branchPhone(in.Phone)
+	if !ok {
+		writeError(w, http.StatusUnprocessableEntity, "validation_error", "Telefon +998XXXXXXXXX ko'rinishida bo'lishi kerak", map[string]any{"field": "phone"})
+		return
+	}
 	status := "active"
 	if strv(in.Status) == "planned" {
 		status = "planned"
@@ -537,9 +605,9 @@ func (a *App) handleCreateBranch(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(ctx)
 	var id int64
-	err = tx.QueryRow(ctx, `INSERT INTO branches(code, name, district, address, lat, lng, status, is_24_7)
-		VALUES (COALESCE(NULLIF($1, ''), 'DG-' || lpad(nextval('branch_code_seq')::text, 2, '0')), $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-		strv(in.Code), strv(in.Name), strv(in.District), strv(in.Address), *in.Lat, *in.Lng, status, is247).Scan(&id)
+	err = tx.QueryRow(ctx, `INSERT INTO branches(code, name, district, address, lat, lng, status, is_24_7, phone, hours)
+		VALUES (COALESCE(NULLIF($1, ''), 'DG-' || lpad(nextval('branch_code_seq')::text, 2, '0')), $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+		strv(in.Code), strv(in.Name), strv(in.District), strv(in.Address), *in.Lat, *in.Lng, status, is247, phone, strv(in.Hours)).Scan(&id)
 	if err != nil {
 		if isUniqueViolation(err) {
 			writeError(w, http.StatusConflict, "conflict", "Bu filial kodi allaqachon mavjud", nil)
@@ -613,6 +681,17 @@ func (a *App) handleUpdateBranch(w http.ResponseWriter, r *http.Request) {
 	if in.Is247 != nil {
 		add("is_24_7", *in.Is247)
 	}
+	if in.Phone != nil {
+		phone, ok := branchPhone(in.Phone)
+		if !ok {
+			writeError(w, http.StatusUnprocessableEntity, "validation_error", "Telefon +998XXXXXXXXX ko'rinishida bo'lishi kerak", map[string]any{"field": "phone"})
+			return
+		}
+		add("phone", phone)
+	}
+	if in.Hours != nil {
+		add("hours", strv(in.Hours))
+	}
 	if len(sets) == 0 {
 		writeError(w, http.StatusUnprocessableEntity, "validation_error", "O'zgartirish uchun maydon yo'q", nil)
 		return
@@ -631,7 +710,7 @@ func (a *App) handleUpdateBranch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "Filial topilmadi", nil)
 		return
 	}
-	a.audit(ctx, actorOf(claimsFrom(r)), "update", "branch", id, strings.Join(sets, "; "))
+	a.audit(ctx, actorOf(claimsFrom(r)), "update", "branch", id, changedFields(sets))
 	b, err := scanBranch(a.db.QueryRow(ctx, branchSelect+`WHERE id = $1`, id))
 	if err != nil {
 		serverError(w, err)
@@ -747,7 +826,7 @@ func (a *App) handleAdminStock(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.Query(ctx, `SELECT p.id, p.sku, p.name, p.units_per_pack, b.id, b.series, to_char(b.expiry_date, 'YYYY-MM-DD'), b.status,
 			sb.on_hand, sb.reserved, (b.expiry_date - CURRENT_DATE)
 		FROM stock_balances sb JOIN batches b ON b.id = sb.batch_id JOIN products p ON p.id = b.product_id
-		WHERE sb.branch_id = $1 AND ($2 = '' OR lower(p.name) LIKE '%' || lower($2) || '%' OR p.sku = $2)
+		WHERE sb.branch_id = $1 AND ($2 = '' OR lower(p.name) LIKE '%' || lower($2) || '%' OR p.sku = $2 OR (p.barcode <> '' AND p.barcode = $2))
 		  AND (NOT $3 OR b.expiry_date <= CURRENT_DATE + $4::int)
 		  AND (NOT $5 OR sb.on_hand - sb.reserved < $6)
 		ORDER BY p.name, b.expiry_date LIMIT 2000`, branch, q, expiringOnly, warn, lowOnly, lowUnits)
@@ -957,7 +1036,39 @@ func (a *App) staffOrder(w http.ResponseWriter, r *http.Request) (*orderDTO, boo
 		writeError(w, http.StatusNotFound, "not_found", "Buyurtma topilmadi", nil)
 		return nil, false
 	}
+	if err := a.attachBatches(r.Context(), o); err != nil {
+		serverError(w, err)
+		return nil, false
+	}
 	return o, true
+}
+
+// attachBatches — BE-35: har bir qatorga band qilingan/sarflangan partiyalar (bekor qilinganlari emas), muddat bo'yicha.
+func (a *App) attachBatches(ctx context.Context, o *orderDTO) error {
+	rows, err := a.db.Query(ctx, `SELECT r.order_item_id, b.series, to_char(b.expiry_date, 'YYYY-MM-DD'), SUM(r.qty)::int
+		FROM reservations r JOIN batches b ON b.id = r.batch_id
+		WHERE r.order_id = $1 AND r.status <> 'released'
+		GROUP BY r.order_item_id, b.series, b.expiry_date ORDER BY b.expiry_date, b.series`, o.ID)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	byItem := map[int64][]itemBatchDTO{}
+	for rows.Next() {
+		var item int64
+		var x itemBatchDTO
+		if err := rows.Scan(&item, &x.Series, &x.ExpiryDate, &x.Qty); err != nil {
+			return err
+		}
+		byItem[item] = append(byItem[item], x)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for i := range o.Items {
+		o.Items[i].Batches = byItem[o.Items[i].itemID]
+	}
+	return nil
 }
 
 func (a *App) handleAdminOrder(w http.ResponseWriter, r *http.Request) {
@@ -989,7 +1100,7 @@ func (a *App) handleAdminOrderStatus(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, err)
 		return
 	}
-	a.writeOrder(w, ctx, o.ID, http.StatusOK)
+	a.writeStaffOrder(w, ctx, o.ID) // BE-35: javobda olish/topshirish kodlari ko'rsatilmaydi (BE-26 bilan bir xil)
 }
 
 func (a *App) handleAudit(w http.ResponseWriter, r *http.Request) {

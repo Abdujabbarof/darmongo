@@ -48,7 +48,7 @@ export function BranchPill({ className }: { className?: string }) {
       data-testid="branch-pill"
       className={cn(
         "relative flex h-[26px] min-w-0 items-center gap-2 rounded-full bg-white pl-3 pr-2.5 text-[13px] text-ink hover:bg-neutral",
-        "before:absolute before:-inset-y-2 before:inset-x-0 before:content-['']",
+        "before:absolute before:-inset-y-[9px] before:inset-x-0 before:content-['']",
         !branch?.chosen && "font-semibold text-primary-d",
         className,
       )}

@@ -78,7 +78,8 @@ O‘zgarish talab qilmaydiganlar (backend allaqachon shunday ishlaydi): o‘zbek
 |---|---|
 | ✅ Bajarildi | BE-01, BE-02, BE-03, BE-06, BE-07, BE-08, BE-09, BE-10 (sozlama bilan, standart — o‘chiq), BE-11, BE-12, BE-13, BE-14, BE-15, BE-16 (yangi endpoint kerak bo‘lmadi), BE-19, BE-20, BE-21, BE-22, BE-23, BE-24, BE-25, BE-26 |
 | ✅ Demo ko‘rinishida | BE-04 — DMED’gacha namunaviy retseptlar; BE-05 — cheklar ro‘yxati bor, fiskal havola kassa dasturi ulangach |
-| ⏳ Keyin | BE-17 (sharhlar, aksiyalar, maqolalar — D-56), BE-18 (brauzer push), BE-27 (xodimlar boshqaruvi — mantiq kelishilmagan), BE-28 (skaner), BE-29 (JSHSHIR) |
+| ⏳ Keyin | BE-17 (sharhlar, aksiyalar, maqolalar — D-56), BE-18 (brauzer push), BE-27 (xodimlar boshqaruvi — mantiq kelishilmagan), BE-28 (markirovka — «Asl Belgisi» integratsiyasi; oddiy shtrix-kod skaneri 6-bosqichda BE-36 bilan qilindi), BE-29 (JSHSHIR) |
+| ✅ 6-bosqichda (10.11) | BE-35 (audit narxi va logini, buyurtma qatorida partiya, filial telefoni va ish vaqti), BE-36 (shtrix-kod, USB skaner) — §12 |
 
 Backend’da qo‘shimcha tuzatilgan joylar:
 - Olish va topshirish kodlari endi xodimga ko‘rsatilmaydi — xodim kodni mijozdan so‘raydi (avval admin javobida ko‘rinib turardi).
@@ -233,9 +234,38 @@ Dizayn aniqligi:
 | W-33 | A02 | «Kechagiga nisbatan» foizlari demo rejimda «—» | Demo grafik tarixi statik (`demo_daily_sales` 08.11 da tugaydi) — bugungi haqiqiy son bilan solishtirish noto‘g‘ri foiz beradi |
 | W-34 | A02 | «Narx tasdig‘ini kutmoqda» o‘rniga «Katta narx o‘zgarishlari — oxirgi 7 kun»; ogohlantirish kartalari tegishli sahifaga olib boradi; filiallar reytingi — 5 ta | API `large_price_changes_7d` — tasdiqlangan o‘zgarishlar soni, kutayotganlar navbati yo‘q |
 | W-35 | A04 | «Qadoqdagi birlik / Blisterda» o‘rniga bitta maydon — «Qadoqdagi blisterlar soni» (`units_per_pack`); yangi mahsulotda SKU (ixtiyoriy); narx tarixida eski → yangi narx | API’da blister ichidagi dona soni yo‘q |
-| W-36 | A05 / A06 | «Pozitsiya» o‘rniga «Qoldiq, birlik» (ro‘yxatda); «Telefon» va «Ish vaqti» o‘rniga «Har kuni, 24 soat» belgisi; holat o‘zgarishi tasdiq oynasi va sabab bilan; «Faollashtirish» (yopiq/arxiv/rejalashtirilgan filial uchun) | API filial telefoni va ish vaqtini saqlamaydi; `allowed_transitions` |
+| W-36 | A05 / A06 | «Pozitsiya» o‘rniga «Qoldiq, birlik» (ro‘yxatda); ~~«Telefon» va «Ish vaqti» o‘rniga «Har kuni, 24 soat» belgisi~~ (6-bosqichda BE-35 bilan qo‘shildi); holat o‘zgarishi tasdiq oynasi va sabab bilan; «Faollashtirish» (yopiq/arxiv/rejalashtirilgan filial uchun) | API filial telefoni va ish vaqtini saqlamaydi; `allowed_transitions` |
 | W-37 | A07 | «Belgi» ustunida faqat «Muddati yaqin / Yaroqli»; Super Admin «Barcha filiallar» rejimida — filial tanlash so‘raladi | API `branch_id` siz qoldiq bermaydi; kam qoldiq chegarasi xodimga ochiq emas |
-| W-38 | A08 | «Shtrix-kod skaneri» tugmasi yo‘q; mahsulot — nom/SKU bo‘yicha qidiruvdan tanlanadi; qator o‘chirish tugmasi | Skaner — yangi funksiya (algoritm kelishilmagan) |
+| W-38 | A08 | ~~«Shtrix-kod skaneri» tugmasi yo‘q~~ (6-bosqichda BE-36 bilan qo‘shildi); mahsulot — nom/SKU/shtrix-kod bo‘yicha qidiruvdan tanlanadi; qator o‘chirish tugmasi | — |
 | W-39 | A09 | Jadvalga qidiruv (raqam yoki telefon oxiri) qo‘shildi; filtrlarda soni ko‘rsatiladi; filial xodimiga < 1024 px — doska, ≥ 1024 px — jadval (filial ustunisiz). Doskada «Tayyor» yetkazish buyurtmasi — «Kuryerga topshirish», olib ketish — kartaga o‘tib kod bilan topshirish | API `q` qo‘llaydi; kod faqat kartada kiritiladi |
-| W-40 | A10 | «Partiya (FEFO)» ustuni o‘rniga «Summa» | Buyurtma qatorlarida partiya ma’lumoti yo‘q |
-| W-41 | A12 | «Kim» — joriy xodim bo‘lsa login, boshqalar «Super Admin #1 / Filial xodimi #2»; mahsulot o‘zgarishida — o‘zgargan maydonlar nomi (narx qiymatlarisiz) | Audit `actor` faqat rol:id, `details` — maydonlar ro‘yxati |
+| W-40 | A10 | ~~«Partiya (FEFO)» ustuni o‘rniga «Summa»~~ — 6-bosqichda BE-35 bilan dizayndagidek «Partiya» ustuni | — |
+| W-41 | A12 | ~~«Kim» — rol va raqam; narx qiymatlarisiz~~ — 6-bosqichda BE-35 bilan: «Kim» — xodim logini, narx o‘zgarishida «eski → yangi» | — |
+
+## 12. Veb-sayt — 6-bosqich (yakuniy tekshiruv), 10.11.2026
+
+Foydalanuvchi qarorlari (10.11):
+- «BE-35 ni ham qil, backend’ni o‘zgartirishga ruxsat beraman» — audit eski/yangi narx va login, buyurtma qatorida partiya, filial telefoni va ish vaqti.
+- Shtrix-kod skaneri — **USB skaner** (klaviatura kabi yozadi, oxirida Enter). Algoritm kelishildi (BE-36): mahsulot formasida «Shtrix-kod» maydoni (8–14 raqam, takrorlanmaydi); kirimda mahsulot maydoniga skanerlansa aniq kod bo‘yicha topiladi → mahsulot tanlanadi, kursor seriyaga o‘tadi; topilmasa — xabar va (Super Admin uchun) shu kod bilan yangi mahsulot yaratish havolasi; nom bo‘yicha qo‘lda qidirish ham ishlaydi; mahsulotlar ro‘yxati qidiruvi ham shtrix-kodni topadi.
+
+Backend o‘zgarishlari (foydalanuvchi ruxsati bilan, API v0.2.2, migratsiya `003_be35_be36.sql`):
+| ID | Turi | Muammo / talab | Holat |
+|---|---|---|---|
+| BE-35 | Yetishmaydi | Audit: eski → yangi narx va xodim logini; `details` da «col = $N» o‘rniga maydon nomlari | Bajarildi: `audit_log.meta` (JSONB, eski yozuvlar narx tarixidan to‘ldirildi); `GET /admin/audit` — `actor_login`, `actor_name`, `meta`, `old_price`, `new_price`; `actor` filtri login bo‘yicha ham; `kind=prices` — faqat narx o‘zgarishlari (`meta.old_price`) va yangi mahsulotlar; eski yozuvlardagi «col = $N» javobda maydon nomlariga aylantiriladi |
+| BE-35 | Yetishmaydi | Buyurtma qatorlarida partiya (A10 «Partiya (FEFO)») | Bajarildi: xodim API’sida (`GET /admin/orders/{id}`, holat va e-retsept javoblari) `items[].batches[]` — `series`, `expiry_date`, `qty` (bekor qilinmagan rezervlar) |
+| BE-35 | Yetishmaydi | Filial telefoni va ish vaqti (A06, S29) | Bajarildi: `branches.phone`, `branches.hours`; `POST/PATCH /admin/branches` (`phone` — +998XXXXXXXXX yoki bo‘sh), barcha filial javoblarida; `GET /branches/{id}` — filial telefoni (bo‘sh bo‘lsa umumiy raqam) va `hours` (24/7 bo‘lmasa) |
+| BE-35 | Xato | `PATCH /admin/orders/{id}/status` javobida mijozning olish va topshirish kodlari qaytardi (BE-26 ga zid) | Bajarildi: javob `writeStaffOrder` orqali — kodlarsiz |
+| BE-36 | Yetishmaydi | Mahsulot shtrix-kodi (USB skaner) | Bajarildi: `products.barcode` (bo‘sh yoki 8–14 raqam, noyob indeks), `POST/PATCH /admin/products` (`barcode`; band bo‘lsa 409 `barcode_taken`), `GET /admin/products?barcode=` (aniq) va `q` shtrix-kodni aniq moslikda topadi; qoldiq qidiruvi ham |
+
+Veb o‘zgarishlari:
+- A04: «Shtrix-kod» maydoni (faqat raqam, Enter formani yubormaydi); `/admin/mahsulotlar/yangi?barcode=` — kod oldindan to‘ldiriladi.
+- A08: «Shtrix-kod skaneri» tugmasi (birinchi bo‘sh qatorga yoki yangi qatorga kursor qo‘yadi va ko‘rsatma chiqaradi); mahsulot maydonida 8–14 raqam + Enter → `?barcode=`; topilmasa — xabar, Super Admin’ga «Shu kod bilan yangi mahsulot yaratish», filial xodimiga «administratorga murojaat qiling».
+- A06: «Telefon» (+998 formatlanadi) va «Ish vaqti» (24/7 yoqilgan bo‘lsa — «Har kuni, 24 soat», o‘chirilsa majburiy). S29 — filial telefoni formatlangan, ish vaqti bo‘sh bo‘lsa «—».
+- A10: dizayndagidek «Mahsulotlar va partiyalar (FEFO)» — Mahsulot, Soni, Partiya («seriya, dd.mm.yyyy»; bir nechta partiya — har biri soni bilan).
+- A12: «Kim» — xodim logini (ismi — sichqoncha ustida), narx o‘zgarishi — «20 500 → 21 700» va boshqa o‘zgargan maydonlar.
+- A04 va A06 saqlashda endi faqat o‘zgargan maydonlarni yuboradi (avval hammasi yuborilardi va auditda barcha maydonlar «o‘zgargan» ko‘rinardi); o‘zgarish bo‘lmasa — «O‘zgarish yo‘q».
+- Xatolar (tekshiruvda topildi): A08 qator kalitlari server va brauzerda har xil edi (modul hisoblagichi → hydration mismatch, `id`/fokus mos kelmasdi) — birinchi qator kaliti doim 0; A10 «Farmatsevt retseptni tekshirdi» belgisi so‘rov ketayotganda darhol belgilanadi.
+- Kirish imkoniyati (§11): yangi `tests/a11y.spec.ts` — har bir marshrut 390 va 1440 px da: `html[lang]`, bitta ko‘rinadigan `h1`, nomsiz tugma/havola/maydon yo‘q, `alt`, mobilda bosiladigan joy ≥ 44 px. Tuzatildi: header filial tugmasi (bosish maydoni 42 → 44 px), bosh sahifa karusel nuqtalari (24 → 44 px), admin mobil logotipi (18 → 44 px).
+- E2E 3 (§13): admin qismi endi UI orqali (Super Admin, A10): e-retsept tekshiruvisiz topshirib bo‘lmaydi → tekshiruv → mijoz kodi bilan topshirish → mijoz sahifasida «Yetkazildi».
+- Testlar: `tests/admin.spec.ts` ga 3 ta (BE-36 shtrix-kod va skaner, xodimga «administratorga murojaat», BE-35 filial telefoni/ish vaqti va audit narxi) va A10 partiya tekshiruvi.
+- Demo ma’lumot: testlar yaratgan «Tayyor»/«Yig‘ilmoqda» buyurtmalar DG-01 dagi qoldiqni band qilib qo‘yadi (olib ketish 24 soat saqlanadi). 10.11 da Aspirin’ning hamma qoldig‘i band bo‘lib, S15 savat testi `insufficient_stock` olgan — DG-01 ga demo kirim qilindi (Aspirin, Paratsetamol, Nurofen — 50 qadoqdan, hujjat «DEMO-…»). Toza baza uchun: `docker compose down -v && docker compose up --build`.
+

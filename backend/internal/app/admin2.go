@@ -194,6 +194,10 @@ func (a *App) writeStaffOrder(w http.ResponseWriter, ctx context.Context, id int
 		return
 	}
 	o.PickupCode, o.HandoverCode = "", ""
+	if err := a.attachBatches(ctx, o); err != nil {
+		serverError(w, err)
+		return
+	}
 	writeJSON(w, http.StatusOK, o)
 }
 
@@ -505,10 +509,11 @@ func (a *App) handleGoodsReceiptDoc(w http.ResponseWriter, r *http.Request) {
 func (a *App) handleAuditList(w http.ResponseWriter, r *http.Request) {
 	qv := r.URL.Query()
 	kind := trimmed(qv.Get("kind")) // prices | branches | orders | settings | logins
-	entity, action := "", ""
+	entity, action, priceOnly := "", "", false
 	switch kind {
 	case "prices":
-		entity = "product"
+		// BE-35: faqat narx o'zgarishlari (meta.old_price) va yangi mahsulotlar
+		entity, priceOnly = "product", true
 	case "branches":
 		entity = "branch"
 	case "orders":
@@ -524,10 +529,15 @@ func (a *App) handleAuditList(w http.ResponseWriter, r *http.Request) {
 	actor := trimmed(qv.Get("actor"))
 	from, to := trimmed(qv.Get("from")), trimmed(qv.Get("to"))
 	limit, offset := clampLimit(r, 50, 500)
-	rows, err := a.db.Query(r.Context(), `SELECT id, actor, action, entity, entity_id, details, created_at FROM audit_log
-		WHERE ($1 = '' OR entity = $1) AND ($2 = '' OR action = $2) AND ($3 = '' OR actor = $3)
-		  AND ($4 = '' OR created_at >= NULLIF($4, '')::date) AND ($5 = '' OR created_at < NULLIF($5, '')::date + 1)
-		ORDER BY id DESC LIMIT $6 OFFSET $7`, entity, action, actor, from, to, limit, offset)
+	// BE-35: xodim logini va ismi (actor = "rol:id"), tuzilgan meta (old_price/new_price)
+	rows, err := a.db.Query(r.Context(), `SELECT al.id, al.actor, al.action, al.entity, al.entity_id, al.details, al.meta, al.created_at,
+			COALESCE(su.username, ''), COALESCE(su.full_name, '')
+		FROM audit_log al
+		LEFT JOIN staff_users su ON su.id = CASE WHEN al.actor ~ '^(super_admin|branch_staff):[0-9]+$' THEN split_part(al.actor, ':', 2)::bigint END
+		WHERE ($1 = '' OR al.entity = $1) AND ($2 = '' OR al.action = $2) AND ($3 = '' OR al.actor = $3 OR su.username = $3)
+		  AND ($4 = '' OR al.created_at >= NULLIF($4, '')::date) AND ($5 = '' OR al.created_at < NULLIF($5, '')::date + 1)
+		  AND (NOT $8::boolean OR al.action = 'create' OR al.meta ? 'old_price')
+		ORDER BY al.id DESC LIMIT $6 OFFSET $7`, entity, action, actor, from, to, limit, offset, priceOnly)
 	if err != nil {
 		serverError(w, err)
 		return
@@ -539,15 +549,25 @@ func (a *App) handleAuditList(w http.ResponseWriter, r *http.Request) {
 		Action    string    `json:"action"`
 		Entity    string    `json:"entity"`
 		EntityID  string    `json:"entity_id"`
-		Details   string    `json:"details"`
-		CreatedAt time.Time `json:"created_at"`
+		Details   string         `json:"details"`
+		Meta      map[string]any `json:"meta"`
+		CreatedAt time.Time      `json:"created_at"`
+		// BE-35
+		ActorLogin string `json:"actor_login"`
+		ActorName  string `json:"actor_name"`
+		OldPrice   *int64 `json:"old_price"`
+		NewPrice   *int64 `json:"new_price"`
 	}
 	items := []row{}
 	for rows.Next() {
 		var x row
-		if err := rows.Scan(&x.ID, &x.Actor, &x.Action, &x.Entity, &x.EntityID, &x.Details, &x.CreatedAt); err != nil {
+		if err := rows.Scan(&x.ID, &x.Actor, &x.Action, &x.Entity, &x.EntityID, &x.Details, &x.Meta, &x.CreatedAt, &x.ActorLogin, &x.ActorName); err != nil {
 			serverError(w, err)
 			return
+		}
+		x.OldPrice, x.NewPrice = metaInt(x.Meta, "old_price"), metaInt(x.Meta, "new_price")
+		if strings.Contains(x.Details, " = $") { // BE-35 dan oldingi yozuvlar: "col = $N; ..." -> "col, ..."
+			x.Details = changedFields(strings.Split(x.Details, "; "))
 		}
 		items = append(items, x)
 	}
@@ -622,3 +642,12 @@ func stripCodes(o *orderDTO) {
 }
 
 var _ = strings.TrimSpace // strings paketi boshqa joylarda ishlatilishi uchun
+
+// metaInt — JSONB dan butun son (json raqamlari float64 bo'lib keladi).
+func metaInt(m map[string]any, key string) *int64 {
+	if f, ok := m[key].(float64); ok {
+		v := int64(f)
+		return &v
+	}
+	return nil
+}

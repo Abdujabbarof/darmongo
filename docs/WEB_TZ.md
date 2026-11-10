@@ -210,4 +210,4 @@ Har bir bosqich oxirida foydalanuvchiga skrinshotlar va test natijalarini ko‘r
 
 ## 15. Ochiq masalalar
 - P-02: och fondagi logotip — hozircha `logo.svg` (belgi va «Go» — `#4DD0E1`).
-- Backend’da keyinga qolganlar: BE-17 (CMS), BE-18 (brauzer push), BE-27 (xodimlar boshqaruvi), BE-28 (skaner), BE-29 (JSHSHIR).
+- Backend’da keyinga qolganlar: BE-17 (CMS), BE-18 (brauzer push), BE-27 (xodimlar boshqaruvi), BE-28 (markirovka — «Asl Belgisi»; oddiy USB shtrix-kod skaneri BE-36 bilan qilindi), BE-29 (JSHSHIR).

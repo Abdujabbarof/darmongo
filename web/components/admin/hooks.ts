@@ -57,8 +57,10 @@ export async function adminSend<T>(path: string, method: "POST" | "PATCH" | "PUT
 export function useActorLabel() {
   const t = useTranslations("admin");
   const { me } = useAdmin();
-  return (actor: string): string => {
+  /** login — BE-35: audit javobidagi actor_login (bo‘lsa, shuni ko‘rsatamiz). */
+  return (actor: string, login?: string): string => {
     if (!actor) return "—";
+    if (login) return login;
     const { role, id } = parseActor(actor);
     if (`${role}:${id}` === `${me.role}:${me.id}`) return me.username;
     if (role === "system") return id === "demo" ? t("actorDemo") : t("actorSystem");

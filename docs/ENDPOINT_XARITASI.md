@@ -27,10 +27,10 @@ Dizayn talab qiladigan yangi endpointlar va o‘zgarishlar — OZGARISHLAR_JURNA
 |---|---|
 | POST /admin/auth/login, GET /admin/me | A01 Xodim kirishi |
 | GET /admin/dashboard | A02 Dashboard |
-| GET/POST /admin/products, PATCH /admin/products/{id} | A03 Mahsulotlar, A04 Mahsulot (narx ±30% tasdig‘i, narx tarixi) |
-| GET/POST /admin/branches, PATCH /{id}, PATCH /{id}/status | A05 Filiallar, A06 Filial (hayot sikli) |
+| GET/POST /admin/products, PATCH /admin/products/{id} | A03 Mahsulotlar, A04 Mahsulot (narx ±30% tasdig‘i, narx tarixi, shtrix-kod — BE-36), A08 skaner (`?barcode=`) |
+| GET/POST /admin/branches, PATCH /{id}, PATCH /{id}/status | A05 Filiallar, A06 Filial (hayot sikli, telefon va ish vaqti — BE-35) |
 | GET /admin/stock | A07 Qoldiq va muddati yaqinlar |
 | POST /admin/goods-receipts | A08 Tovar qabul qilish |
 | GET /admin/orders, GET /{id}, PATCH /{id}/status | A09 Buyurtmalar, A10 Buyurtma |
 | GET/PUT /admin/settings | A11 Sozlamalar |
-| GET /admin/audit | A12 Audit jurnali |
+| GET /admin/audit | A12 Audit jurnali (xodim logini, eski → yangi narx — BE-35) |

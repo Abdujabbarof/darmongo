@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { AuditRow } from "@/lib/api/admin-types";
 import { AUDIT_KINDS, type AuditKind } from "@/lib/admin";
 import { cn } from "@/lib/cn";
-import { formatTime } from "@/lib/format";
+import { formatTime, groupThousands } from "@/lib/format";
 import { useActorLabel, useAdminQuery } from "./hooks";
 import { PageHead } from "./PageHead";
 import { Pager } from "./Products";
@@ -20,18 +20,24 @@ function stamp(iso: string) {
   return `${d} ${formatTime(iso)}`;
 }
 
-/** Backend `details` matnini o‘qiladigan ko‘rinishga: «name = $2; pack_price = $3; updated_at = now()» → maydon nomlari; «map[a:1 b:2]» → «a: 1, b: 2». */
+/**
+ * Backend `details` matnini o‘qiladigan ko‘rinishga: «name, pack_price» (BE-35) yoki eski «name = $2; …» → maydon nomlari;
+ * narx o‘zgargan bo‘lsa — «20 500 → 21 700» (BE-35 old_price/new_price); «map[a:1 b:2]» → «a: 1, b: 2».
+ */
 function useDetails() {
   const t = useTranslations("admin");
   const field = (k: string) => (t.has(`fld_${k}`) ? t(`fld_${k}`) : k);
   return (r: AuditRow): string => {
     const d = r.details?.trim() ?? "";
     if (r.action === "update" && (r.entity === "product" || r.entity === "branch")) {
+      const priced = r.old_price != null && r.new_price != null;
       const keys = d
-        .split(";")
+        .split(/[;,]/)
         .map((x) => x.split("=")[0].trim())
-        .filter((k) => k && k !== "updated_at");
-      return keys.length ? [...new Set(keys.map(field))].join(", ") : t("auditExtras");
+        .filter((k) => k && k !== "updated_at" && !(priced && k === "pack_price"));
+      const names = [...new Set(keys.map(field))].join(", ");
+      if (priced) return [`${groupThousands(r.old_price!)} → ${groupThousands(r.new_price!)}`, names].filter(Boolean).join("; ");
+      return names || t("auditExtras");
     }
     const m = d.match(/^map\[(.*)\]$/);
     if (m) {
@@ -123,7 +129,9 @@ export function AuditLog({ initialKind }: { initialKind: AuditKind }) {
                 {q.data.items.map((r) => (
                   <tr key={r.id} data-testid="audit-row">
                     <Td className="whitespace-nowrap">{stamp(r.created_at)}</Td>
-                    <Td className="whitespace-nowrap font-semibold">{actor(r.actor)}</Td>
+                    <Td className="whitespace-nowrap font-semibold" title={r.actor_name || undefined}>
+                      {actor(r.actor, r.actor_login)}
+                    </Td>
                     <Td className="min-w-[140px]">{action(r)}</Td>
                     <Td className="whitespace-nowrap max-desk:hidden">{object(r)}</Td>
                     <Td className="max-w-[320px] text-[13px] text-ink3 max-desk:hidden">

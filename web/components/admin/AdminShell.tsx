@@ -56,7 +56,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-neutral tab:pl-[76px] desk:pl-[216px] hd:pl-[248px]">
       <aside className="z-30 bg-ink max-tab:sticky max-tab:top-0 tab:fixed tab:inset-y-0 tab:left-0 tab:w-[76px] tab:overflow-y-auto desk:w-[216px] hd:w-[248px]" data-testid="admin-menu">
         <div className="flex items-center gap-2 px-4 max-tab:h-14 tab:h-[92px] tab:justify-center desk:justify-start desk:px-6">
-          <Link href={items[0].href} aria-label="DarmonGo" className="flex shrink-0 items-center">
+          <Link href={items[0].href} aria-label="DarmonGo" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center desk:justify-start">
             <Image src="/brand/mark-white.svg" alt="" width={30} height={18} unoptimized className="h-[18px] w-auto desk:hidden" />
             <Logo variant="white" height={22} className="hidden desk:block" />
           </Link>

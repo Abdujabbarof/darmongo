@@ -100,8 +100,29 @@ export type AdminOrderRow = {
 
 export type AdminOrderList = { items: AdminOrderRow[]; count: number; limit: number; offset: number; status_counts: Partial<Record<OrderStatus, number>> };
 
-export type AdminOrder = Order & { erx_verified_by?: string; cancel_reason?: string };
+/** BE-35: qatordagi band qilingan partiyalar (FEFO), qty — asosiy birlikda */
+export type ItemBatch = { series: string; expiry_date: string; qty: number };
+
+export type AdminOrder = Omit<Order, "items"> & {
+  items: (Order["items"][number] & { batches?: ItemBatch[] })[];
+  erx_verified_by?: string;
+  cancel_reason?: string;
+};
 
 export type Settings = Record<string, string>;
 
-export type AuditRow = { id: number; actor: string; action: string; entity: string; entity_id: string; details: string; created_at: string };
+export type AuditRow = {
+  id: number;
+  actor: string;
+  action: string;
+  entity: string;
+  entity_id: string;
+  details: string;
+  created_at: string;
+  /** BE-35 */
+  actor_login?: string;
+  actor_name?: string;
+  old_price?: number | null;
+  new_price?: number | null;
+  meta?: Record<string, unknown>;
+};

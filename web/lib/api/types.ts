@@ -1,4 +1,4 @@
-// Backend v0.2.1 javoblari (faqat UI ishlatadigan maydonlar).
+// Backend v0.2.2 javoblari (faqat UI ishlatadigan maydonlar).
 export type ApiErrorBody = { error: string; message?: string; details?: Record<string, unknown> };
 
 export type Branch = {
@@ -11,6 +11,10 @@ export type Branch = {
   lng: number;
   status: string;
   is_24_7: boolean;
+  /** BE-35: bo‘sh bo‘lishi mumkin */
+  phone?: string;
+  /** BE-35: is_24_7 = false bo‘lsa ish vaqti */
+  hours?: string;
   distance_km?: number;
 };
 
@@ -102,6 +106,8 @@ export type PaymentMethod = "payme" | "click" | "card" | "cash";
 export type Product = {
   id: number;
   sku: string;
+  /** BE-36: shtrix-kod (bo‘sh — yo‘q) */
+  barcode?: string;
   name: string;
   name_ru: string;
   inn: string;

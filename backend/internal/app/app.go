@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -112,10 +113,30 @@ func (a *App) migrate(ctx context.Context) error {
 
 // audit — muhim amallarni o'zgarmas jurnalga yozadi.
 func (a *App) audit(ctx context.Context, actor, action, entity string, entityID any, details string) {
-	if _, err := a.db.Exec(ctx, `INSERT INTO audit_log(actor, action, entity, entity_id, details) VALUES ($1, $2, $3, $4, $5)`,
-		actor, action, entity, fmt.Sprint(entityID), details); err != nil {
+	a.auditMeta(ctx, actor, action, entity, entityID, details, nil)
+}
+
+// auditMeta — audit yozuvi va tuzilgan qo'shimcha ma'lumot (BE-35: masalan, old_price/new_price).
+func (a *App) auditMeta(ctx context.Context, actor, action, entity string, entityID any, details string, meta map[string]any) {
+	if meta == nil {
+		meta = map[string]any{}
+	}
+	if _, err := a.db.Exec(ctx, `INSERT INTO audit_log(actor, action, entity, entity_id, details, meta) VALUES ($1, $2, $3, $4, $5, $6)`,
+		actor, action, entity, fmt.Sprint(entityID), details, meta); err != nil {
 		log.Printf("audit: %v", err)
 	}
+}
+
+// changedFields — "col = $N" ko'rinishidagi SET bo'laklaridan faqat ustun nomlari (audit uchun o'qiladigan matn).
+func changedFields(sets []string) string {
+	out := make([]string, 0, len(sets))
+	for _, s := range sets {
+		col, _, _ := strings.Cut(s, " = ")
+		if col != "updated_at" {
+			out = append(out, col)
+		}
+	}
+	return strings.Join(out, ", ")
 }
 
 func actorOf(c *Claims) string {

@@ -17,6 +17,7 @@ import { Alert, Card, Table, Td, Th } from "./ui";
 
 type Form = {
   sku: string;
+  barcode: string;
   name: string;
   name_ru: string;
   inn: string;
@@ -31,9 +32,10 @@ type Form = {
   active: boolean;
 };
 
-function fromProduct(p?: AdminProduct): Form {
+function fromProduct(p?: AdminProduct, barcode = ""): Form {
   return {
     sku: p?.sku ?? "",
+    barcode: p?.barcode ?? barcode,
     name: p?.name ?? "",
     name_ru: p?.name_ru ?? "",
     inn: p?.inn ?? "",
@@ -58,7 +60,7 @@ function unitPrice(pack: number, upp: number) {
  * A04 — mahsulot kartasi (POST /admin/products, PATCH /admin/products/{id}).
  * Narx ±30% dan ko‘p o‘zgarsa — ogohlantirish va «O‘zgarishni tasdiqlayman» belgisi (confirm_large_change), sabab — price_change_reason.
  */
-export function ProductForm({ detail, created }: { detail?: AdminProductDetail; created?: boolean }) {
+export function ProductForm({ detail, created, barcode }: { detail?: AdminProductDetail; created?: boolean; barcode?: string }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const router = useRouter();
@@ -66,12 +68,14 @@ export function ProductForm({ detail, created }: { detail?: AdminProductDetail; 
   const cats = useCategories();
   const actor = useActorLabel();
   const p = detail?.product;
-  const [f, setF] = useState<Form>(() => fromProduct(p));
+  const [f, setF] = useState<Form>(() => fromProduct(p, barcode));
   const [confirm, setConfirm] = useState(false);
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof Form | "confirm", string>>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(created ? { ok: true, text: t("productCreated") } : null);
   const [busy, setBusy] = useState(false);
+  // Oxirgi saqlangan holat (server javobi) — sahifa yangilanguncha ham farq shu bilan hisoblanadi
+  const [saved, setSaved] = useState<AdminProduct | undefined>(undefined);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((s) => ({ ...s, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -91,6 +95,7 @@ export function ProductForm({ detail, created }: { detail?: AdminProductDetail; 
     if (!f.category_id) e.category_id = t("required");
     if (!Number.isInteger(price) || price <= 0) e.pack_price = t("pricePositive");
     if (!Number.isInteger(upp) || upp < 1) e.units_per_pack = t("uppInvalid");
+    if (f.barcode && !/^\d{8,14}$/.test(f.barcode)) e.barcode = t("barcodeInvalid");
     else if (f.partial_sale_allowed && upp < 2) e.units_per_pack = t("uppPartial");
     if (large && !confirm) e.confirm = t("confirmRequired");
     setErrors(e);
@@ -113,6 +118,7 @@ export function ProductForm({ detail, created }: { detail?: AdminProductDetail; 
       partial_sale_allowed: f.partial_sale_allowed,
       is_rx: f.is_rx,
       cold_chain: f.cold_chain,
+      barcode: f.barcode,
     };
     try {
       if (!p) {
@@ -122,19 +128,41 @@ export function ProductForm({ detail, created }: { detail?: AdminProductDetail; 
         router.push(`/admin/mahsulotlar/${created.id}?created=1`);
         return;
       }
-      if (upp !== p.units_per_pack) body.units_per_pack = upp;
+      if (upp !== (saved ?? p).units_per_pack) body.units_per_pack = upp;
       body.active = f.active;
-      if (price !== p.pack_price) {
+      // Faqat o‘zgargan maydonlar yuboriladi — audit jurnalida aynan nima o‘zgargani ko‘rinadi
+      const o = saved ?? p;
+      const orig: Record<string, unknown> = {
+        name: o.name,
+        name_ru: o.name_ru ?? "",
+        inn: o.inn ?? "",
+        category_id: o.category_id,
+        manufacturer: o.manufacturer ?? "",
+        form: o.form ?? "",
+        pack_price: o.pack_price,
+        partial_sale_allowed: o.partial_sale_allowed,
+        is_rx: o.is_rx,
+        cold_chain: o.cold_chain,
+        barcode: o.barcode ?? "",
+        active: o.active,
+      };
+      for (const k of Object.keys(orig)) if (body[k] === orig[k]) delete body[k];
+      if (Object.keys(body).length === 0) {
+        setMsg({ ok: true, text: t("noChanges") });
+        return;
+      }
+      if ("pack_price" in body) {
         body.price_change_reason = reason.trim();
         if (large) body.confirm_large_change = true;
       }
-      await adminSend<AdminProduct>(`/admin/products/${p.id}`, "PATCH", body);
+      setSaved(await adminSend<AdminProduct>(`/admin/products/${p.id}`, "PATCH", body));
       setConfirm(false);
       setReason("");
       setMsg({ ok: true, text: t("saved") });
       router.refresh();
     } catch (e) {
       if (e instanceof ClientApiError && e.code === "approval_required") setErrors({ confirm: t("confirmRequired") });
+      else if (e instanceof ClientApiError && e.code === "barcode_taken") setErrors({ barcode: t("err_barcode_taken") });
       else setMsg({ ok: false, text: errText(e) });
     } finally {
       setBusy(false);
@@ -200,6 +228,18 @@ export function ProductForm({ detail, created }: { detail?: AdminProductDetail; 
               error={errors.units_per_pack}
               hint={t("fUppHint")}
               data-testid="f-upp"
+            />
+            <Field
+              label={t("fBarcode")}
+              inputMode="numeric"
+              autoComplete="off"
+              value={f.barcode}
+              onChange={(e) => set("barcode", e.target.value.replace(/\D/g, "").slice(0, 14))}
+              // USB skaner kod oxirida Enter yuboradi — forma yuborilib ketmasin
+              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+              error={errors.barcode}
+              hint={t("fBarcodeHint")}
+              data-testid="f-barcode"
             />
             {!p && <Field label={t("fSku")} value={f.sku} onChange={(e) => set("sku", e.target.value)} hint={t("fSkuHint")} />}
           </div>

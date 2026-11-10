@@ -8,7 +8,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // A04 — yangi mahsulot (POST /admin/products).
-export default async function NewProductPage() {
+// ?barcode= — kirimda skaner topmagan kod (A08) bilan yangi mahsulot ochiladi.
+export default async function NewProductPage({ searchParams }: { searchParams: Promise<{ barcode?: string }> }) {
   await requireSuper();
-  return <ProductForm />;
+  const { barcode } = await searchParams;
+  return <ProductForm barcode={/^\d{8,14}$/.test(barcode ?? "") ? barcode : undefined} />;
 }

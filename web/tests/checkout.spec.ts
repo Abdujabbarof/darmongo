@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
-import { API, login, seedCart } from "./helpers";
+import { API, login, seedCart, staffLogin } from "./helpers";
 
 // 3-bosqich: xarid yo‘li — WEB_TZ §13 E2E 1–4, M4, S21 (noto‘g‘ri kod), S40b holatlari.
 test.describe.configure({ mode: "serial" });
@@ -133,16 +133,22 @@ test("E2E 3: Rx → yetkazish taqiqlanadi → olib ketish → admin: e-retsept v
   await expect(page.getByTestId("rx-reminder")).toBeVisible();
   const id = orderIdFrom(page.url());
 
-  // Admin (filial): tayyor bo‘lishini kutish → e-retsept tekshiruvi → kod bilan topshirish
-  const staff = await staffToken(page.request);
-  const auth = { Authorization: `Bearer ${staff}` };
+  // Admin (A10; buyurtma istalgan filialga tushishi mumkin — Super Admin): tayyor bo‘lishini kutish → e-retsept tekshiruvisiz topshirib bo‘lmaydi → tekshiruv → kod bilan topshirish
   await expect.poll(async () => (await orderStatus(page.request, token, id)).status, { timeout: 30_000 }).toBe("ready");
   const code = (await orderStatus(page.request, token, id)).pickup_code!;
-  const early = await page.request.patch(`${API}/admin/orders/${id}/status`, { headers: auth, data: { status: "delivered", code } });
-  expect(early.status()).toBe(409); // erx_not_verified
-  expect((await page.request.post(`${API}/admin/orders/${id}/verify-erx`, { headers: auth })).ok()).toBe(true);
-  const done = await page.request.patch(`${API}/admin/orders/${id}/status`, { headers: auth, data: { status: "delivered", code } });
-  expect(done.ok()).toBe(true);
+  await staffLogin(context, baseURL!, "admin");
+  const admin = await context.newPage();
+  await admin.setViewportSize({ width: 1280, height: 900 });
+  await admin.goto(`/admin/buyurtmalar/${id}`);
+  await expect(admin.getByTestId("admin-order-status")).toHaveText("Tayyor");
+  await expect(admin.getByTestId("erx-block")).toContainText("2611-0045-7781");
+  await admin.getByTestId("handover-code").fill(code);
+  await expect(admin.getByTestId("order-to-delivered")).toBeDisabled();
+  await admin.getByTestId("erx-verify").check();
+  await expect(admin.getByTestId("erx-verify")).toBeDisabled();
+  await admin.getByTestId("order-to-delivered").click();
+  await expect(admin.getByTestId("admin-order-status")).toHaveText("Topshirildi");
+  await admin.close();
 
   await page.goto(`/buyurtma/${id}`);
   await expect(page.getByTestId("order-status")).toHaveText("Yetkazildi");

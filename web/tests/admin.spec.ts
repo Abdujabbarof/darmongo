@@ -124,6 +124,9 @@ test("A09/A10: holatlar — yig‘ish, tayyor, noto‘g‘ri kod, bekor qilish",
   await page.getByTestId("order-to-ready").click();
   await expect(page.getByTestId("admin-order-status")).toHaveText("Tayyor");
 
+  // BE-35: qatorda band qilingan partiya (FEFO) — «seriya, dd.mm.yyyy»
+  await expect(page.getByTestId("item-batches").first()).toHaveText(/^\S+, \d{2}\.\d{2}\.\d{4}/);
+
   await page.getByTestId("handover-code").fill("0000");
   await page.getByTestId("order-to-delivered").click();
   await expect(page.getByTestId("order-error")).toHaveText("Kod noto‘g‘ri — mijozdan buyurtma kodini so‘rang");
@@ -207,4 +210,123 @@ test("A03/A05/A07/A11/A12: ro‘yxatlar, filtrlar va sozlamalar", async ({ page,
   await expect(page.getByTestId("audit-row").first()).toBeVisible();
   await page.getByTestId("audit-logins").click();
   await expect(page.getByTestId("audit-row").first()).toContainText("Kirish");
+});
+
+// 6-bosqich: BE-35 (audit narxi va logini, filial telefoni va ish vaqti) va BE-36 (shtrix-kod, USB skaner).
+test("A04/A08 (BE-36): shtrix-kod — saqlash, takrorlanish xatosi, kirimda skaner, topilmagan kod", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const token = await asStaff(context, baseURL!);
+  const auth = { Authorization: `Bearer ${token}` };
+  const code = `47800${String(Date.now()).slice(-8)}`; // 13 raqam, har yurishda yangi
+  const missing = `29${String(Date.now()).slice(-10)}`;
+  try {
+    // Mahsulot formasida kod saqlanadi; Enter (skaner) formani yubormaydi
+    await page.goto("/admin/mahsulotlar/14");
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("f-barcode").fill(code);
+    await page.getByTestId("f-barcode").press("Enter");
+    await expect(page.getByTestId("product-msg")).toHaveCount(0);
+    await page.getByTestId("product-save").click();
+    await expect(page.getByTestId("product-msg")).toHaveText("Saqlandi");
+    // Faqat o‘zgargan maydon yuboriladi → auditda faqat «shtrix-kod»; qayta saqlash — «O‘zgarish yo‘q»
+    await page.getByTestId("product-save").click();
+    await expect(page.getByTestId("product-msg")).toHaveText("O‘zgarish yo‘q");
+    const last = (await (await page.request.get(`${API}/admin/audit?entity=product&limit=1`, { headers: auth })).json()) as { items: { details: string; entity_id: string }[] };
+    expect(last.items[0]).toMatchObject({ entity_id: "14", details: "barcode" });
+
+    // Boshqa mahsulotga xuddi shu kod — xato
+    await page.goto("/admin/mahsulotlar/15");
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("f-barcode").fill(code);
+    await page.getByTestId("product-save").click();
+    await expect(page.locator("#product-form")).toContainText("Bu shtrix-kod boshqa mahsulotga biriktirilgan.");
+
+    // Mahsulotlar ro‘yxatida qidiruv shtrix-kod bo‘yicha ham topadi
+    await page.goto("/admin/mahsulotlar");
+    await page.getByTestId("product-search").fill(code);
+    await expect(page.getByTestId("product-row")).toHaveCount(1);
+    await expect(page.getByTestId("product-row").first()).toContainText("Diklofenak");
+
+    // Kirim: «Shtrix-kod skaneri» → kursor mahsulot maydonida; skaner kodni yozib Enter bosadi → mahsulot tanlanadi, kursor seriyada
+    await page.goto("/admin/kirim");
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("scan-start").click();
+    await expect(page.getByTestId("scan-tip")).toBeVisible();
+    const line = page.getByTestId("receipt-line").first();
+    await expect(line.getByTestId("line-product")).toBeFocused();
+    await page.keyboard.type(code, { delay: 5 });
+    await page.keyboard.press("Enter");
+    await expect(line.getByTestId("line-product")).toHaveValue(/Diklofenak/);
+    await expect(line.getByTestId("line-series")).toBeFocused();
+    await expect(page.getByTestId("receipt-error")).toHaveCount(0);
+
+    // Topilmagan kod — xabar va (Super Admin) shu kod bilan yangi mahsulot havolasi; forma ochilganda kod to‘ldirilgan
+    await page.getByTestId("line-add").click();
+    const second = page.getByTestId("receipt-line").nth(1);
+    await second.getByTestId("line-product").fill(missing);
+    await second.getByTestId("line-product").press("Enter");
+    await expect(second.getByTestId("scan-result")).toContainText(`${missing} shtrix-kodli mahsulot topilmadi.`);
+    await expect(second.getByTestId("scan-create")).toHaveAttribute("href", `/admin/mahsulotlar/yangi?barcode=${missing}`);
+    await page.goto(`/admin/mahsulotlar/yangi?barcode=${missing}`);
+    await expect(page.getByTestId("f-barcode")).toHaveValue(missing);
+
+    // Nom bo‘yicha qo‘lda qidirish ham ishlaydi
+    await page.goto("/admin/kirim");
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("receipt-line").first().getByTestId("line-product").fill("Diklofenak");
+    await page.getByTestId("receipt-line").first().getByTestId("line-product-option").first().click();
+    await expect(page.getByTestId("receipt-line").first().getByTestId("line-product")).toHaveValue(/Diklofenak/);
+  } finally {
+    await page.request.patch(`${API}/admin/products/14`, { headers: auth, data: { barcode: "" } });
+  }
+});
+
+test("A08 (BE-36): filial xodimiga topilmagan kodda administratorga murojaat matni", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await asStaff(context, baseURL!, STAFF);
+  await page.goto("/admin/kirim");
+  await page.waitForLoadState("networkidle");
+  const field = page.getByTestId("receipt-line").first().getByTestId("line-product");
+  await field.fill("29000000000011");
+  await field.press("Enter");
+  await expect(page.getByTestId("scan-result")).toContainText("administratorga murojaat qiling");
+  await expect(page.getByTestId("scan-create")).toHaveCount(0);
+});
+
+test("A06/A12 (BE-35): filial telefoni va ish vaqti; auditda eski → yangi narx va login", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const token = await asStaff(context, baseURL!);
+  const auth = { Authorization: `Bearer ${token}` };
+  const id = 3;
+  const before = ((await (await page.request.get(`${API}/admin/branches/${id}`, { headers: auth })).json()) as { branch: { phone?: string; hours?: string; is_24_7: boolean } }).branch;
+  try {
+    await page.goto(`/admin/filiallar/${id}`);
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("bf-phone").fill("71 200 00 03");
+    await expect(page.getByTestId("bf-phone")).toHaveValue("+998 71 200-00-03");
+    await expect(page.getByTestId("bf-hours")).toBeDisabled();
+    await page.getByTestId("bf-247").click();
+    await page.getByTestId("branch-save").click();
+    await expect(page.getByTestId("branch-form")).toContainText("Ish vaqtini kiriting");
+    await page.getByTestId("bf-hours").fill("08:00–22:00");
+    await page.getByTestId("branch-save").click();
+    await expect(page.getByTestId("branch-form")).toContainText("Saqlandi");
+    const pub = (await (await page.request.get(`${API}/branches/${id}`)).json()) as { phone: string; hours: string };
+    expect(pub).toMatchObject({ phone: "+998712000003", hours: "08:00–22:00" });
+    await page.reload();
+    await expect(page.getByTestId("bf-phone")).toHaveValue("+998 71 200-00-03");
+    await expect(page.getByTestId("bf-hours")).toHaveValue("08:00–22:00");
+
+    // Audit: narx o‘zgarishi — «eski → yangi», kim — login
+    const p = ((await (await page.request.get(`${API}/admin/products/14`, { headers: auth })).json()) as { product: { pack_price: number } }).product.pack_price;
+    await page.request.patch(`${API}/admin/products/14`, { headers: auth, data: { pack_price: p + 100 } });
+    await page.request.patch(`${API}/admin/products/14`, { headers: auth, data: { pack_price: p } });
+    await page.goto("/admin/audit?kind=prices");
+    const row = page.getByTestId("audit-row").first();
+    const g = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    await expect(row).toContainText(`${g(p + 100)} → ${g(p)}`);
+    await expect(row).toContainText("admin");
+  } finally {
+    await page.request.patch(`${API}/admin/branches/${id}`, { headers: auth, data: { phone: before.phone ?? "", hours: before.hours ?? "", is_24_7: before.is_24_7 } });
+  }
 });

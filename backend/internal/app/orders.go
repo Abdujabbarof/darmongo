@@ -29,6 +29,15 @@ type orderItemDTO struct {
 	UnitNameUz   string `json:"unit_name_uz"`
 	UnitNameRu   string `json:"unit_name_ru"`
 	UnitsPerPack int    `json:"units_per_pack"`
+	// BE-35, A10: band qilingan partiyalar (FEFO) — faqat xodim API'sida
+	Batches []itemBatchDTO `json:"batches,omitempty"`
+	itemID  int64
+}
+
+type itemBatchDTO struct {
+	Series     string `json:"series"`
+	ExpiryDate string `json:"expiry_date"`
+	Qty        int    `json:"qty"` // asosiy birlikda (qoldiq birligi)
 }
 
 type orderEventDTO struct {
@@ -389,7 +398,7 @@ func (a *App) loadOrder(ctx context.Context, id int64) (*orderDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows, err := a.db.Query(ctx, `SELECT oi.product_id, p.name, oi.mode, oi.qty, oi.units, oi.unit_price, oi.line_total,
+	rows, err := a.db.Query(ctx, `SELECT oi.id, oi.product_id, p.name, oi.mode, oi.qty, oi.units, oi.unit_price, oi.line_total,
 			p.is_rx, p.form, p.unit_name_uz, p.unit_name_ru, p.units_per_pack
 		FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = $1 ORDER BY oi.id`, id)
 	if err != nil {
@@ -398,7 +407,7 @@ func (a *App) loadOrder(ctx context.Context, id int64) (*orderDTO, error) {
 	o.Items = []orderItemDTO{}
 	for rows.Next() {
 		var it orderItemDTO
-		if err := rows.Scan(&it.ProductID, &it.Name, &it.Mode, &it.Qty, &it.Units, &it.UnitPrice, &it.LineTotal,
+		if err := rows.Scan(&it.itemID, &it.ProductID, &it.Name, &it.Mode, &it.Qty, &it.Units, &it.UnitPrice, &it.LineTotal,
 			&it.IsRx, &it.Form, &it.UnitNameUz, &it.UnitNameRu, &it.UnitsPerPack); err != nil {
 			rows.Close()
 			return nil, err

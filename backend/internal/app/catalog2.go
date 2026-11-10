@@ -119,7 +119,11 @@ func productFilter(r *http.Request, onlyActive bool) (*sqlWhere, string, []any) 
 	q := trimmed(qv.Get("q"))
 	if q != "" {
 		b.add(`(lower(p.name) LIKE '%' || lower(?) || '%' OR lower(p.name_ru) LIKE '%' || lower(?) || '%' OR lower(p.inn) LIKE '%' || lower(?) || '%'
-			OR p.sku = ? OR similarity(lower(p.name), lower(?)) > 0.25 OR similarity(lower(p.name_ru), lower(?)) > 0.25)`, q, q, q, q, q, q)
+			OR p.sku = ? OR (p.barcode <> '' AND p.barcode = ?) OR similarity(lower(p.name), lower(?)) > 0.25 OR similarity(lower(p.name_ru), lower(?)) > 0.25)`, q, q, q, q, q, q, q)
+	}
+	// BE-36: aniq shtrix-kod (USB skaner) — faqat shu kodli mahsulot
+	if v := trimmed(qv.Get("barcode")); v != "" {
+		b.add("p.barcode = ?", v)
 	}
 	if v := trimmed(qv.Get("category")); v != "" {
 		b.add("(c.slug = ? OR c.parent_id = (SELECT id FROM categories WHERE slug = ?))", v, v)
@@ -798,7 +802,7 @@ func (a *App) handleBranchPage(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"branch": b, "positions_in_stock": positions, "services": []string{"pickup", "delivery"},
-		"hours": "24/7", "phone": "+998 71 200-00-00", "nearby": nearby,
+		"hours": branchHours(b), "phone": orDefault(b.Phone, "+998 71 200-00-00"), "nearby": nearby,
 	})
 }
 
@@ -947,4 +951,19 @@ func (a *App) handlePublicSettings(w http.ResponseWriter, r *http.Request) {
 		"support_phone":           "+998 71 200-00-00",
 		"languages":               []string{"uz", "ru"},
 	})
+}
+
+// branchHours — BE-35: 24/7 filiallar uchun "24/7", aks holda saqlangan ish vaqti (bo'sh bo'lsa "24/7" emas, "").
+func branchHours(b branchDTO) string {
+	if b.Is247 {
+		return "24/7"
+	}
+	return b.Hours
+}
+
+func orDefault(s, def string) string {
+	if s == "" {
+		return def
+	}
+	return s
 }

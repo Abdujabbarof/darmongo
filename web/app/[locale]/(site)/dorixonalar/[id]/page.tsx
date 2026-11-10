@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { api, ApiError } from "@/lib/api/server";
 import type { BranchDetail } from "@/lib/api/types";
-import { branchDisplayName as displayName, telHref } from "@/lib/format";
+import { branchDisplayName as displayName, formatPhone, telHref } from "@/lib/format";
 import { alternates, SITE_URL } from "@/lib/seo";
 import { BranchActions, BranchMap, NearbyList } from "@/components/branches/Branches";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -41,11 +41,12 @@ export default async function BranchPage({ params }: P) {
   if (!d) notFound();
   const [t, tc] = await Promise.all([getTranslations("branches"), getTranslations("common")]);
   const b = d.branch;
-  const hours = d.hours === "24/7" || b.is_24_7 ? t("hours247") : d.hours;
+  // BE-35: telefon va ish vaqti — filialning o‘z qiymatlari (telefon bo‘sh bo‘lsa backend umumiy raqamni beradi)
+  const hours = d.hours === "24/7" || b.is_24_7 ? t("hours247") : d.hours || "—";
   const rows: { icon: IconName; label: string; value: React.ReactNode }[] = [
     { icon: "pin", label: t("address"), value: b.address },
     { icon: "clock", label: t("hours"), value: hours },
-    ...(d.phone ? [{ icon: "phone" as IconName, label: t("phone"), value: <a href={telHref(d.phone)} className="hover:text-primary-d">{d.phone}</a> }] : []),
+    ...(d.phone ? [{ icon: "phone" as IconName, label: t("phone"), value: <a href={telHref(d.phone)} className="hover:text-primary-d">{formatPhone(d.phone)}</a> }] : []),
     ...(d.services.includes("delivery") ? [{ icon: "scooter" as IconName, label: t("delivery"), value: t("deliveryText") }] : []),
   ];
   const jsonLd = {

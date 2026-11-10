@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: DarmonGo API (DEMO)
-  version: 0.2.0
+  version: 0.2.2
   description: "DarmonGo investor demo backend’i. **Hammasi DEMO rejimda:** SMS yuborilmaydi (kod — 1111), to‘lov imitatsiya,\nfilial joylari taxminiy, narxlar namunaviy, 30 kunlik grafik tarixi statik.\n\
     \n**Tez sinov tartibi:**\n1. `POST /api/v1/auth/otp/request` → `POST /api/v1/auth/otp/verify` (kod `1111`) → javobdagi `access_token`ni\n   yuqoridagi **Authorize** tugmasiga qo‘ying.\n2. `GET /api/v1/products?q=paratsetamol`\
     \ → `POST /api/v1/checkout/quote` → `POST /api/v1/orders`\n   (`Idempotency-Key` sarlavhasi bilan).\n3. `GET /api/v1/orders/{id}` ni bir necha marta chaqiring — holatlar o‘zi o‘zgaradi (avto-demo),\
@@ -86,6 +86,9 @@ components:
           format: int64
         sku:
           type: string
+        barcode:
+          type: string
+          description: 'BE-36: shtrix-kod (8–14 raqam), bo‘sh — kod yo‘q'
         name:
           type: string
           example: Paratsetamol 500 mg №20
@@ -191,6 +194,12 @@ components:
           - archived
         is_24_7:
           type: boolean
+        phone:
+          type: string
+          description: 'BE-35: filial telefoni (+998XXXXXXXXX) yoki bo‘sh'
+        hours:
+          type: string
+          description: 'BE-35: is_24_7 = false bo‘lsa ish vaqti, masalan 08:00–22:00'
         distance_km:
           type: number
           nullable: true
@@ -524,6 +533,10 @@ components:
       properties:
         sku:
           type: string
+        barcode:
+          type: string
+          description: 'BE-36: 8–14 raqam; bo‘sh satr — kodni olib tashlash. Band bo‘lsa 409 barcode_taken'
+          example: '4780000000017'
         name:
           type: string
         name_ru:
@@ -599,6 +612,12 @@ components:
           example: 69.25
         is_24_7:
           type: boolean
+        phone:
+          type: string
+          example: '+998712000001'
+        hours:
+          type: string
+          example: 08:00–22:00
         status:
           type: string
           enum:
@@ -1572,6 +1591,8 @@ paths:
       tags:
       - Admin — sozlamalar
       summary: Audit jurnali filtrlari bilan (A12)
+      description: 'BE-35: har yozuvda actor_login, actor_name (xodim), meta (JSON) va narx o‘zgarishida old_price/new_price.
+        actor filtri login bo‘yicha ham ishlaydi; kind=prices — faqat narx o‘zgarishlari va yangi mahsulotlar.'
       security: *id002
       parameters:
       - name: kind
@@ -1938,6 +1959,11 @@ paths:
       parameters:
       - name: q
         in: query
+        schema:
+          type: string
+      - name: barcode
+        in: query
+        description: 'BE-36: aniq shtrix-kod bo‘yicha (USB skaner). q ham shtrix-kodni aniq moslikda topadi'
         schema:
           type: string
       - name: category

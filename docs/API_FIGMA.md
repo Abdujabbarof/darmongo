@@ -46,16 +46,16 @@ Barcha so‘rovlar: `/api/v1/...`; mijoz tokeni — `Authorization: Bearer <toke
 |---|---|---|
 | A01 Kirish | `POST /admin/auth/login`, `GET /admin/me` | |
 | A02 Dashboard | `GET /admin/dashboard?branch_id` | status_counts, late_orders, branch_ranking_today, large_price_changes_7d |
-| A03 Mahsulotlar | `GET /admin/products?q&category&rx&partial&active&limit&offset` | |
-| A04 Mahsulot | `GET /admin/products/{id}`, `PATCH /admin/products/{id}` | ±30% — approval_required, `confirm_large_change: true` bilan qayta yuboriladi |
+| A03 Mahsulotlar | `GET /admin/products?q&category&rx&partial&active&limit&offset` | `q` shtrix-kodni ham aniq topadi (BE-36) |
+| A04 Mahsulot | `GET /admin/products/{id}`, `POST /admin/products`, `PATCH /admin/products/{id}` | ±30% — approval_required, `confirm_large_change: true` bilan qayta yuboriladi; `barcode` (8–14 raqam, band bo‘lsa 409 `barcode_taken`, BE-36) |
 | A05 Filiallar | `GET /admin/branches` | |
-| A06 Filial | `GET /admin/branches/{id}`, `PATCH /admin/branches/{id}`, `PATCH /admin/branches/{id}/status` | `can_archive`, `allowed_transitions` |
+| A06 Filial | `GET /admin/branches/{id}`, `POST /admin/branches`, `PATCH /admin/branches/{id}`, `PATCH /admin/branches/{id}/status` | `can_archive`, `allowed_transitions`; `phone`, `hours` (BE-35) |
 | A07 Qoldiq | `GET /admin/stock?branch_id&q&expiring&low` | |
-| A08 Tovar qabul qilish | `POST /admin/goods-receipts` | Qator xatolari — `details.lines[]` |
+| A08 Tovar qabul qilish | `GET /admin/products?barcode=` (USB skaner) yoki `?q=`, `POST /admin/goods-receipts` | Qator xatolari — `details.lines[]` |
 | A09 Buyurtmalar | `GET /admin/orders?group&status&fulfillment&q&today` | Planshet doskasi: `group=active` |
-| A10 Buyurtma | `GET /admin/orders/{id}`, `POST /admin/orders/{id}/verify-erx`, `PATCH /admin/orders/{id}/status` (`code`) | Kodlar xodimga ko‘rsatilmaydi |
+| A10 Buyurtma | `GET /admin/orders/{id}`, `POST /admin/orders/{id}/verify-erx`, `PATCH /admin/orders/{id}/status` (`code`) | Kodlar xodimga ko‘rsatilmaydi; `items[].batches[]` — partiya (FEFO, BE-35) |
 | A11 Sozlamalar | `GET/PUT /admin/settings` | |
-| A12 Audit | `GET /admin/audit?kind&actor&from&to` | |
+| A12 Audit | `GET /admin/audit?kind&actor&from&to` | `actor_login`, `old_price`/`new_price` (BE-35) |
 
 ## Dizaynga kiritilgan bitta aniqlik
 A02 dagi «Narx tasdig‘ini kutmoqda» bloki backend’da «So‘nggi 7 kunda katta (30% dan ortiq) narx o‘zgarishlari» (`large_price_changes_7d`) sifatida qaytadi:

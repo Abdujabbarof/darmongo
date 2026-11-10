@@ -15,6 +15,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useAdminQuery, adminSend, useErrorText } from "./hooks";
 import { OrderBadge } from "./Orders";
 import { PageHead } from "./PageHead";
+import { dmy } from "./Stock";
 import { Card, Table, Td, Th } from "./ui";
 
 type Step = { to: OrderStatus; label: string; kind: ButtonKind; code?: boolean };
@@ -100,7 +101,7 @@ export function OrderCard({ initial }: { initial: AdminOrder }) {
       const next = await adminSend<AdminOrder>(path, method, body);
       qc.setQueryData(["admin", "order", o.id], next);
       qc.invalidateQueries({ queryKey: ["admin"], predicate: (x) => x.queryKey[1] !== "order" });
-      setCode("");
+      if (tag !== "erx") setCode(""); // e-retsept tekshiruvidan keyin kiritilgan kod saqlanib qoladi
       setCancelOpen(false);
     } catch (e) {
       setErr(errText(e));
@@ -133,13 +134,13 @@ export function OrderCard({ initial }: { initial: AdminOrder }) {
       />
       <div className="grid grid-cols-1 gap-4 desk:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Card title={t("orderItems")}>
-            <Table testId="order-items" minWidth={380}>
+          <Card title={t("orderItemsFefo")}>
+            <Table testId="order-items" minWidth={420}>
               <thead>
                 <tr>
                   <Th>{t("colProduct")}</Th>
                   <Th align="right">{t("colQty")}</Th>
-                  <Th align="right">{t("colSum")}</Th>
+                  <Th>{t("colBatch")}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -156,8 +157,20 @@ export function OrderCard({ initial }: { initial: AdminOrder }) {
                     <Td className="h-[52px]" align="right">
                       {it.qty}
                     </Td>
-                    <Td className="h-[52px] whitespace-nowrap" align="right">
-                      {formatPrice(it.line_total, locale)}
+                    {/* BE-35: band qilingan partiyalar (FEFO) — «seriya, muddat»; bir nechta bo‘lsa har biri alohida qatorda, soni bilan */}
+                    <Td className="h-[52px] text-[13px] text-ink3" data-testid="item-batches">
+                      {it.batches?.length ? (
+                        <ul>
+                          {it.batches.map((b) => (
+                            <li key={b.series} className="whitespace-nowrap">
+                              {b.series}, {dmy(b.expiry_date)}
+                              {it.batches!.length > 1 && ` × ${b.qty}`}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        "—"
+                      )}
                     </Td>
                   </tr>
                 ))}
@@ -169,7 +182,7 @@ export function OrderCard({ initial }: { initial: AdminOrder }) {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">{t("erxNumber", { number: o.erx_id || "—" })}</p>
                   <Checkbox
-                    checked={verified}
+                    checked={verified || busy === "erx"} // so‘rov ketayotganda belgi darhol ko‘rinadi; xato bo‘lsa qaytadi
                     disabled={verified || busy !== null}
                     onChange={(v) => v && act(`/admin/orders/${o.id}/verify-erx`, "POST", {}, "erx")}
                     className="mt-1 text-ink2"

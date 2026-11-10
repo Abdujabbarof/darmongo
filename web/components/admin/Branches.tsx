@@ -8,7 +8,7 @@ import type { AdminBranch, AdminBranchDetail, BranchStatus } from "@/lib/api/adm
 import type { Branch } from "@/lib/api/types";
 import { branchBadge } from "@/lib/admin";
 import { cn } from "@/lib/cn";
-import { formatDate, groupThousands } from "@/lib/format";
+import { formatDate, formatPhone, groupThousands } from "@/lib/format";
 import { Map } from "@/components/site/Map";
 import { Button, buttonClass, type ButtonKind } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Controls";
@@ -123,7 +123,10 @@ export function BranchesList() {
   );
 }
 
-type BForm = { code: string; name: string; district: string; address: string; coords: string; is_24_7: boolean; planned: boolean };
+type BForm = { code: string; name: string; district: string; address: string; coords: string; phone: string; hours: string; is_24_7: boolean; planned: boolean };
+
+/** BE-35: telefon bo‘sh yoki +998 va 9 raqam (backend normalizePhone bilan bir xil). */
+const phoneOk = (v: string) => !v.trim() || /^(\+?998)?\d{9}$/.test(v.replace(/[\s()-]/g, ""));
 
 function parseCoords(v: string): [number, number] | null {
   const m = v.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
@@ -191,6 +194,8 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
     district: b?.district ?? "",
     address: b?.address ?? "",
     coords: b ? `${b.lat}, ${b.lng}` : "",
+    phone: b?.phone ? formatPhone(b.phone) : "",
+    hours: b?.hours ?? "",
     is_24_7: b?.is_24_7 ?? true,
     planned: false,
   });
@@ -198,6 +203,7 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [to, setTo] = useState<BranchStatus | null>(null);
+  const [saved, setSaved] = useState<Branch | undefined>(undefined); // oxirgi saqlangan holat (sahifa yangilanguncha)
   const set = <K extends keyof BForm>(k: K, v: BForm[K]) => {
     setF((s) => ({ ...s, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -213,6 +219,8 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
     const er: typeof errors = {};
     if (!f.name.trim()) er.name = t("required");
     if (!coords) er.coords = t("coordsInvalid");
+    if (!phoneOk(f.phone)) er.phone = t("phoneInvalid");
+    if (!f.is_24_7 && !f.hours.trim()) er.hours = t("hoursRequired");
     setErrors(er);
     if (Object.keys(er).length) return;
     setBusy(true);
@@ -227,20 +235,32 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
           lat: coords![0],
           lng: coords![1],
           is_24_7: f.is_24_7,
+          phone: f.phone.trim(),
+          hours: f.is_24_7 ? "" : f.hours.trim(),
           status: f.planned ? "planned" : "active",
         });
         router.push(`/admin/filiallar/${created.id}?created=1`);
         return;
       }
-      await adminSend(`/admin/branches/${b.id}`, "PATCH", {
+      const next: Record<string, unknown> = {
         code: f.code.trim() || b.code,
         name: fullName(f.code.trim() || b.code),
         district: f.district.trim(),
         address: f.address.trim(),
-        lat: coords![0],
-        lng: coords![1],
         is_24_7: f.is_24_7,
-      });
+        phone: f.phone.replace(/[\s()-]/g, ""),
+        hours: f.is_24_7 ? "" : f.hours.trim(),
+      };
+      const o = saved ?? b;
+      const orig: Record<string, unknown> = { code: o.code, name: o.name, district: o.district, address: o.address, is_24_7: o.is_24_7, phone: o.phone ?? "", hours: o.hours ?? "" };
+      // Faqat o‘zgargan maydonlar (audit jurnalida aynan nima o‘zgargani ko‘rinadi); koordinata — juft
+      const body = Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== orig[k]));
+      if (coords![0] !== o.lat || coords![1] !== o.lng) Object.assign(body, { lat: coords![0], lng: coords![1] });
+      if (Object.keys(body).length === 0) {
+        setMsg({ ok: true, text: t("noChanges") });
+        return;
+      }
+      setSaved(await adminSend<Branch>(`/admin/branches/${b.id}`, "PATCH", body));
       setMsg({ ok: true, text: t("saved") });
       router.refresh();
     } catch (e2) {
@@ -273,6 +293,27 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
               <Field label={t("colName")} value={f.name} onChange={(e) => set("name", e.target.value)} error={errors.name} data-testid="bf-name" />
               <Field label={t("colDistrict")} value={f.district} onChange={(e) => set("district", e.target.value)} data-testid="bf-district" />
               <Field label={t("coords")} value={f.coords} onChange={(e) => set("coords", e.target.value)} error={errors.coords} placeholder="41.3111, 69.2797" data-testid="bf-coords" />
+              <Field
+                label={t("phone")}
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                value={f.phone}
+                onChange={(e) => set("phone", formatPhone(e.target.value))}
+                error={errors.phone}
+                placeholder="+998 71 200-00-01"
+                data-testid="bf-phone"
+              />
+              <Field
+                label={t("hoursLabel")}
+                value={f.is_24_7 ? t("hours247") : f.hours}
+                onChange={(e) => set("hours", e.target.value)}
+                disabled={f.is_24_7}
+                error={errors.hours}
+                placeholder="08:00–22:00"
+                hint={f.is_24_7 ? t("hours247Hint") : undefined}
+                data-testid="bf-hours"
+              />
               <Field className="tab:col-span-2" label={t("address")} value={f.address} onChange={(e) => set("address", e.target.value)} data-testid="bf-address" />
             </div>
             <div className="mt-4 flex items-start justify-between gap-3">
@@ -282,7 +323,7 @@ export function BranchForm({ detail }: { detail?: AdminBranchDetail }) {
                   {t("open247Sub")}
                 </p>
               </div>
-              <Toggle on={f.is_24_7} onChange={(v) => set("is_24_7", v)} label={t("open247")} describedBy="tg-247" />
+              <Toggle on={f.is_24_7} onChange={(v) => set("is_24_7", v)} label={t("open247")} describedBy="tg-247" testId="bf-247" />
             </div>
             {!b && (
               <div className="mt-2 flex items-start justify-between gap-3">
