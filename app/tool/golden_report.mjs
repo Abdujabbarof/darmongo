@@ -1,0 +1,36 @@
+// Golden’lar va dizayn freymlarini yonma-yon qo‘yib, bitta PNG hisobot yaratadi (Playwright — web/node_modules dan).
+// Ishga tushirish (app/ ichida): node tool/golden_report.mjs <chiqish.png>
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+
+const require = createRequire(path.resolve("../web/package.json"));
+const { chromium } = require("playwright");
+const root = path.resolve("..");
+const pairs = [
+  ["I01", "design/app/png/I01_Ochilish_ekrani__App_390.png"],
+  ["I02", "design/app/png/I02_Bosh_sahifa_qobigi__App_390.png"],
+  ["I04b", "design/app/png/I04b_Profil_mehmon__App_390.png"],
+  ["I05", "design/app/png/I05_Yordam_va_hujjatlar__App_390.png"],
+  ["I06", "design/app/png/I06_Internet_yoq__App_390.png"],
+  ["I07", "design/app/png/I07_Ilovani_yangilang__App_390.png"],
+  ["M2", "design/png/4_Mobil_390/M2_Filial_yoki_manzil_tanlash__4_Mobil_390.png"],
+  ["I08", "design/app/png/I08_Joylashuv_ruxsati_yoq__App_390.png"],
+  ["S37", "design/png/4_Mobil_390/S37_Malumot_sahifasi_shabloni__4_Mobil_390.png"],
+  ["S38", "design/png/4_Mobil_390/S38_Kontaktlar__4_Mobil_390.png"],
+];
+const img = (p) => `data:image/png;base64,${fs.readFileSync(p).toString("base64")}`;
+const cells = pairs
+  .map(([id, d]) => `<div class="pair"><h2>${id}</h2><div class="row">
+    <figure><img src="${img(path.join(root, d))}"><figcaption>dizayn</figcaption></figure>
+    <figure><img src="${img(`test/goldens/${id}.png`)}"><figcaption>ilova (golden)</figcaption></figure></div></div>`)
+  .join("");
+const html = `<html><body style="margin:0;font:14px sans-serif;background:#dfe7ea"><div style="display:flex;flex-wrap:wrap;gap:24px;padding:24px;width:3400px">${cells}</div>
+<style>.pair{background:#fff;padding:12px;border-radius:12px}.row{display:flex;gap:12px;align-items:flex-start}
+figure{margin:0}img{width:390px;max-height:844px;object-fit:cover;object-position:top;display:block;border:1px solid #cfdde0}h2{margin:0 0 8px}</style></body></html>`;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 3448, height: 800 } });
+await page.setContent(html);
+await page.screenshot({ path: process.argv[2] ?? "golden_report.png", fullPage: true });
+await browser.close();
+console.log("hisobot:", process.argv[2]);

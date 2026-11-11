@@ -1,0 +1,1 @@
+{"delivery_fee":15000,"free_delivery_threshold":150000,"languages":["uz","ru"],"payment_methods":{"delivery":["payme","click","card"],"pickup":["payme","click","card","cash"]},"pickup_hold_hours":24,"prep_minutes":10,"reservation_ttl_minutes":15,"rx_delivery_enabled":false,"rx_online_enabled":true,"support_phone":"+998 71 200-00-00"}

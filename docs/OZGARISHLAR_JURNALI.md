@@ -296,3 +296,23 @@ Foydalanuvchi: «ha, Caddyfile'ga qo'sh».
 | BE-38 | Joylash | Go API tashqariga ochiq emas edi (hamma so‘rov saytga ketardi, `/api/v1/*` → Next.js 404) — mobil ilova API’ga ulana olmaydi | Bajarildi: `deploy/Caddyfile` — `/api/v1/*` va `/healthz` → `api:8080`, qolgani → `web:3000`; Swagger yopiq. Sayt yo‘llari (`/api/proxy`, `/api/auth`) bilan to‘qnashmaydi. Server nginx’da bo‘lsa — `deploy/README.md` dagi `location` bloki. Go kodi o‘zgarmadi |
 
 Qarorlar: D-61…D-64 (§1). D-63 11.11 da o‘zgardi — bildirishnomalar faqat ilova ichida, push/Firebase (BE-39, BE-40, APP_TZ 5-bosqich) hozircha yo‘q.
+
+## 15. Mobil ilova — 1-bosqich (poydevor), 11.11.2026
+
+Bajarildi: `app/` (Flutter 3.47, `uz.darmongo.app`, Android 8+, iOS 15+, faqat portret). Mavzu — brend tokenlari, Outfit + Onest (ilova ichida);
+matnlar saytdan (`tool/gen_l10n.py`, 914 kalit, uz/ru) va ilovaga xos (`tool/app_strings.json`); ikonkalar saytdan (`tool/gen_icons.py`);
+API mijozi (dio, `Authorization: Bearer`, 401 → token o‘chiriladi, GET aloqa uzilsa 2 marta qayta), token — secure storage;
+qobiq: 5 ta tab (har biri o‘z stekida), I02, I03; I01 (til, `/settings/public`, `/me`, standart DG-01), I06, «Aloqa uzildi» xabari, I07 (o‘chiq);
+M2 + I08 (D-60), I04b (I04 — kirishdan keyin), til almashtirish (`PATCH /me {lang}`), I05 + S37, S38 (forma — `POST /feedback`).
+Katalog, savat, sevimlilar, qidiruv, bildirishnomalar va kabinet bo‘limlari — vaqtinchalik «keyingi bosqichda» ekrani.
+
+Testlar: 78 (birlik, oqimlar, overflow — 320/360/390/430 × shrift 1,0/1,3 × uz/ru, golden — 11 ta ekran 390×844).
+
+| ID | Ekran | Aniqlik (dizayn / topshiriqdan farq) | Sabab |
+|---|---|---|---|
+| A-01 | S37 | «PDF yuklab olish» tugmasi yo‘q | APP_TZ §7: sahifani ulashish yo‘q; saytdagi PDF — brauzer chop etish funksiyasi |
+| A-02 | — | Modellar qo‘lda yozilgan (`fromJson`), `freezed`/`json_serializable` ishlatilmadi | Kod generatsiyasisiz sodda; modellar ko‘paysa (2–3-bosqich) qayta ko‘riladi |
+| A-03 | Tablar | Tab yozuvi tizim shriftiga qarab ko‘pi bilan 1,15 marta kattalashadi (boshqa matnlar — 1,3) | 320 px kenglikda 5 ta tab yozuvi sig‘ishi uchun |
+| A-04 | M2 / I08 | «Joylashuvimni aniqlash» va qidiruv ro‘yxat bilan birga aylanadi | 320×568 ekranda varaq sig‘maydi (overflow testi topdi) |
+| A-05 | S38 | Telegram, e-pochta, bosh ofis kartalari yo‘q — faqat aloqa markazi (saytdagidek) | Ma’lumot API’da yo‘q (dizaynda «[bot nomi]» kabi joy egallovchilar) |
+

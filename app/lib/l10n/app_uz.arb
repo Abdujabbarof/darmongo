@@ -1,0 +1,2255 @@
+{
+  "@@locale": "uz",
+  "commonHome": "Bosh sahifa",
+  "commonClose": "Yopish",
+  "commonBack": "Orqaga",
+  "commonRetry": "Qayta urinish",
+  "commonLoading": "Yuklanmoqda…",
+  "commonNetworkError": "Aloqa uzildi",
+  "commonNetworkErrorText": "Internet aloqasini tekshirib, qayta urinib ko‘ring.",
+  "commonAll": "Barchasi",
+  "commonSkipToContent": "Asosiy qismga o‘tish",
+  "commonKm": "{value} km",
+  "commonDecrease": "Kamaytirish",
+  "commonIncrease": "Ko‘paytirish",
+  "langLabel": "Til",
+  "langUz": "O‘z",
+  "langRu": "Ру",
+  "langUzFull": "O‘zbekcha",
+  "langRuFull": "Русский",
+  "langSwitchTo": "Tilni almashtirish",
+  "headerCity": "Toshkent",
+  "headerCatalog": "Katalog",
+  "headerSearchPlaceholder": "Dori, ta’sir qiluvchi modda yoki ishlab chiqaruvchi",
+  "headerSearchPlaceholderTablet": "Dori, modda yoki ishlab chiqaruvchi",
+  "headerSearchPlaceholderMobile": "Dori yoki modda nomi",
+  "headerSearch": "Qidirish",
+  "headerClear": "Tozalash",
+  "headerFavorites": "Sevimlilar",
+  "headerCart": "Savat",
+  "headerLogin": "Kirish",
+  "headerProfile": "Profil",
+  "headerMenu": "Menyu",
+  "headerCall": "Qo‘ng‘iroq qilish",
+  "headerPharmacies": "Dorixonalar",
+  "headerPrescriptions": "Retseptlarim",
+  "headerDelivery": "Yetkazib berish",
+  "headerHelp": "Yordam",
+  "headerDiscounts": "Chegirmalar",
+  "headerFreeDelivery": "Bepul yetkazish",
+  "headerQuickLinks": "Tezkor havolalar",
+  "headerCartCount": "Savatda {count} ta mahsulot",
+  "searchProducts": "Dorilar",
+  "searchCategories": "Bo‘limlar",
+  "searchShowAll": "Barcha natijalar",
+  "searchNothing": "Hech narsa topilmadi",
+  "searchMinChars": "Kamida 2 ta belgi kiriting",
+  "branchChoose": "Filialni tanlang",
+  "branchLabel": "{name}",
+  "branchAround": ", 24/7",
+  "branchChangeAria": "Filialni almashtirish. Hozirgi: {name}",
+  "branchTitle": "Buyurtmani qayerdan olasiz?",
+  "branchPickup": "Olib ketish",
+  "branchDelivery": "Yetkazib berish",
+  "branchLocate": "Joylashuvimni aniqlash",
+  "branchLocating": "Aniqlanmoqda…",
+  "branchLocateDenied": "Joylashuvga ruxsat berilmadi. Filialni ro‘yxatdan tanlang.",
+  "branchLocateUnavailable": "Joylashuvni aniqlab bo‘lmadi. Filialni ro‘yxatdan tanlang.",
+  "branchSearchPlaceholder": "Filial nomi yoki manzil",
+  "branchSelect": "Tanlash",
+  "branchEmpty": "Bunday filial topilmadi",
+  "branchListLabel": "Filiallar ro‘yxati",
+  "branchDeliveryHint": "Xaritada manzilingizni belgilang yoki joylashuvingizni aniqlang — eng yaqin filialdan yetkazamiz.",
+  "branchDeliveryPin": "Xaritani bosib manzilni belgilang",
+  "branchInZone": "Yetkazib beramiz",
+  "branchInZoneText": "Eng yaqin filial: {branch} · {km}",
+  "branchDeliveryFee": "Yetkazish {fee}, {threshold} dan ortiq xaridda — bepul",
+  "branchOutOfZone": "Bu manzil yetkazish hududidan tashqarida",
+  "branchOutOfZoneText": "Olib ketishni tanlang yoki boshqa manzilni belgilang.",
+  "branchToPickup": "Olib ketishga o‘tish",
+  "branchChecking": "Tekshirilmoqda…",
+  "branchSelectedDelivery": "Yetkazish: {name}",
+  "branchOpen247": "24/7",
+  "catalogMenuTitle": "Katalog",
+  "catalogMenuAllSections": "Barcha bo‘limlar",
+  "catalogMenuPromoTitle": "Narxi tushgan dorilar",
+  "catalogMenuPromoText": "Tanlangan dorilarga chegirma",
+  "catalogMenuPromoCta": "Ko‘rish",
+  "catalogMenuPhone24": "{phone} — har kuni, 24 soat",
+  "catalogMenuOpen": "Katalog menyusini ochish",
+  "cartAdded": "Savatga qo‘shildi",
+  "cartAddedShort": "{name} savatga qo‘shildi",
+  "cartOpenCart": "Savatni ochish",
+  "cartGoCart": "Savatga o‘tish",
+  "cartCheckout": "Rasmiylashtirish",
+  "cartInCart": "Savatda {count} ta mahsulot",
+  "cartUntilFree": "Yana {amount} dan ortiq — yetkazish bepul",
+  "cartFreeReached": "Yetkazish bepul",
+  "cartModePack": "Qadoq",
+  "cartModeUnit": "Blister",
+  "cartLineInfo": "{mode}, {qty} dona — {price}",
+  "footerHours": "Har kuni, 24 soat",
+  "footerCatalog": "Katalog",
+  "footerHelp": "Yordam",
+  "footerDocs": "Hujjatlar",
+  "footerCompany": "Kompaniya",
+  "footerPharmacies": "Dorixonalar",
+  "footerContacts": "Kontaktlar",
+  "footerLegal": "Kuryer orqali faqat retseptsiz dorilar va boshqa tovarlar yetkaziladi. Retseptli dorilar filialda elektron retsept bilan beriladi. Narx barcha filiallarda bir xil va buyurtma berilgach o‘zgarmaydi.",
+  "footerCopyright": "© {year} DarmonGo. Barcha huquqlar himoyalangan.",
+  "footerPayments": "To‘lov usullari",
+  "footerAppStore": "App Store",
+  "footerGooglePlay": "Google Play",
+  "footerAppsSoon": "Mobil ilova tez orada",
+  "bottomNavHome": "Bosh sahifa",
+  "bottomNavCatalog": "Katalog",
+  "bottomNavCart": "Savat",
+  "bottomNavFavorites": "Sevimlilar",
+  "bottomNavProfile": "Profil",
+  "bottomNavLabel": "Asosiy menyu",
+  "checkoutHeaderTitle": "Rasmiylashtirish",
+  "checkoutHeaderSecure": "Xavfsiz rasmiylashtirish",
+  "checkoutHeaderHelp": "Yordam: {phone}",
+  "homeBenefitDeliveryTitle": "Yetkazish bepul",
+  "homeBenefitDeliveryText": "{threshold} dan ortiq xaridda, aks holda {fee}",
+  "homeBenefitNearestTitle": "Eng yaqin filialdan",
+  "homeBenefitNearestText": "Buyurtmani sizga eng yaqin filial yig‘adi",
+  "homeBenefitBranchesTitle": "{count} ta filial, 24/7",
+  "homeBenefitBranchesText": "Olib ketishga {minutes} daqiqada tayyor",
+  "homeBenefitSplitTitle": "Qadoqni bo‘lib sotamiz",
+  "homeBenefitSplitText": "Kerakli miqdorni blister bilan oling",
+  "homeSeoTitle": "DarmonGo — Toshkentdagi onlayn dorixona",
+  "homeCatalogCta": "Katalogga o‘tish",
+  "homeBannersAria": "Aksiya bannerlari",
+  "homeSlideOf": "{i} / {n}",
+  "homeBannerCta": "Batafsil",
+  "homePrevSlide": "Oldingi banner",
+  "homeNextSlide": "Keyingi banner",
+  "homePrevItems": "Oldingi mahsulotlar",
+  "homeNextItems": "Keyingi mahsulotlar",
+  "homeSpecial": "Maxsus toifalar",
+  "homeAll": "Barchasi",
+  "homeSeeAll": "Barchasini ko‘rish",
+  "homeTabHits": "Xitlar",
+  "homeTabPriceDrops": "Narxi tushdi",
+  "homeTabNew": "Yangi",
+  "homeTabProductOfDay": "Kun mahsuloti",
+  "homePromosAria": "Aksiyalar",
+  "homeBrands": "Mashhur brendlar",
+  "homeRecommends": "DarmonGo tavsiya qiladi",
+  "homeLinkForms": "Dori shakllari",
+  "homeLinkSubstances": "Ta’sir qiluvchi moddalar",
+  "homeLinkManufacturers": "Ishlab chiqaruvchilar",
+  "homeLinkBrands": "Barcha brendlar",
+  "homeAdvantages": "Afzalliklarimiz",
+  "homeAdvQuality": "Sifat kafolati",
+  "homeAdvLicense": "Litsenziyalangan dorixonalar",
+  "homeAdvDelivery": "Yetkazib berish shartlari",
+  "homeAlphabet": "Dorilar alifbo bo‘yicha",
+  "homeSearchByForm": "Dori shakli bo‘yicha qidirish",
+  "homeSeoText1": "DarmonGo — Toshkentdagi dorixonalar tarmog‘i. Saytda dori va tibbiy mahsulotlarni toping, narxini solishtiring va buyurtmani eng yaqin filialdan oling yoki uyingizgacha yetkazib berishni tanlang.",
+  "homeSeoText2": "{count} ta filial kecha-kunduz ishlaydi, buyurtma {minutes} daqiqada yig‘iladi. {threshold} dan ortiq xaridda yetkazish bepul. Narx barcha filiallarda bir xil va buyurtma berilgach o‘zgarmaydi.",
+  "homeSeoText2Short": "Narx barcha filiallarda bir xil va buyurtma berilgach o‘zgarmaydi.",
+  "infoPageGroupHelp": "Yordam",
+  "infoPageGroupDocs": "Hujjatlar",
+  "infoPageGroupCompany": "Kompaniya",
+  "infoPageContacts": "Kontaktlar",
+  "infoPageUpdated": "Yangilangan sana: {date}",
+  "infoPageToc": "Mundarija",
+  "infoPageSeller": "Sotuvchi",
+  "infoPageSellerName": "Nomi",
+  "infoPageSellerTin": "STIR",
+  "infoPageSellerLicense": "Litsenziya",
+  "infoPageSellerAddress": "Manzil",
+  "infoPagePrint": "Chop etish",
+  "infoPageDocPicker": "Hujjat: {title}",
+  "infoPageNavLabel": "Ma’lumot sahifalari",
+  "infoPageEmpty": "—",
+  "infoPagePdf": "PDF yuklab olish",
+  "contactsTitle": "Kontaktlar",
+  "contactsCallCenter": "Aloqa markazi",
+  "contactsCallCenterSub": "Har kuni, 24 soat",
+  "contactsAllPharmacies": "Barcha dorixonalar manzillari",
+  "contactsMapLabel": "DarmonGo dorixonalari xaritasi",
+  "contactsFormTitle": "Bizga yozing",
+  "contactsFormSub": "Shikoyat, taklif yoki savol — javob beramiz.",
+  "contactsName": "Ism",
+  "contactsNamePh": "Ismingiz",
+  "contactsPhone": "Telefon",
+  "contactsTopic": "Mavzu",
+  "contactsTopicPh": "Buyurtma, dori sifati, yetkazib berish…",
+  "contactsTopicOrder": "Buyurtma",
+  "contactsTopicQuality": "Dori sifati",
+  "contactsTopicDelivery": "Yetkazib berish",
+  "contactsTopicPartnership": "Hamkorlik",
+  "contactsTopicOther": "Boshqa",
+  "contactsOrderNumber": "Buyurtma raqami",
+  "contactsOrderNumberPh": "Masalan, DG-240118 (ixtiyoriy)",
+  "contactsMessage": "Xabar",
+  "contactsMessagePh": "Xabaringiz",
+  "contactsConsent": "Shaxsiy ma’lumotlarimni qayta ishlashga roziman",
+  "contactsSubmit": "Yuborish",
+  "contactsSending": "Yuborilmoqda…",
+  "contactsSent": "Murojaatingiz qabul qilindi",
+  "contactsSentText": "Tez orada javob beramiz. Murojaat raqami: {id}",
+  "contactsSendAnother": "Yana yozish",
+  "contactsErrName": "Ismingizni kiriting",
+  "contactsErrPhone": "Telefon raqamini to‘liq kiriting: +998 XX XXX-XX-XX",
+  "contactsErrTopic": "Mavzuni tanlang",
+  "contactsErrMessage": "Xabar kamida 5 ta belgidan iborat bo‘lsin",
+  "contactsErrConsent": "Davom etish uchun rozilik kerak",
+  "contactsErrGeneric": "Yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+  "notFoundTitle": "Sahifa topilmadi",
+  "notFoundText": "Havola eskirgan yoki manzilda xato bor.",
+  "notFoundSearchPh": "Dori yoki modda nomini qidiring",
+  "notFoundHome": "Bosh sahifa",
+  "notFoundCatalog": "Katalog",
+  "notFoundPopular": "Ko‘p qidiriladi",
+  "productBadgeNew": "Yangi",
+  "productBadgeHit": "Xit",
+  "productFavorite": "Sevimlilarga qo‘shish",
+  "productUnfavorite": "Sevimlilardan olib tashlash",
+  "productRxInBranch": "Retsept bilan, filialda",
+  "productOutOfStock": "Mavjud emas",
+  "productInStock": "Mavjud",
+  "productInBranch": "{place}da bor",
+  "productOtherBranches": "Boshqa filiallarda bor",
+  "productPerUnit": "{unit}: {price}",
+  "productToCart": "Savatga",
+  "productAddAria": "{name} — savatga qo‘shish",
+  "productQuickBuy": "1 bosishda sotib olish",
+  "filtersTitle": "Filtrlar",
+  "filtersAvailability": "Mavjudlik",
+  "filtersInBranch": "{place} filialida bor",
+  "filtersInBranchAny": "Tanlangan filialda bor",
+  "filtersInBranchShort": "{place}da bor",
+  "filtersDeliveryAllowed": "Yetkazib berish mumkin",
+  "filtersRx": "Retsept",
+  "filtersOtc": "Retseptsiz",
+  "filtersRxOnly": "Retsept bilan",
+  "filtersPartial": "Bo‘lib sotish",
+  "filtersPartialLabel": "Blister bilan sotiladi",
+  "filtersSymptom": "Simptom",
+  "filtersForm": "Dori shakli",
+  "filtersPrice": "Narx, so‘m",
+  "filtersBrand": "Brend",
+  "filtersCountry": "Ishlab chiqaruvchi mamlakat",
+  "filtersPriceFrom": "dan",
+  "filtersPriceTo": "gacha",
+  "filtersPriceFromAria": "Eng kam narx",
+  "filtersPriceToAria": "Eng yuqori narx",
+  "filtersPriceFromChip": "{price} dan",
+  "filtersPriceToChip": "{price} gacha",
+  "filtersShowMore": "Yana ko‘rsatish ({count})",
+  "filtersShowLess": "Kamroq ko‘rsatish",
+  "filtersClear": "Filtrlarni tozalash",
+  "filtersClearShort": "Tozalash",
+  "filtersRemoveChip": "Filtrni olib tashlash: {label}",
+  "listingProductsCount": "{count} ta mahsulot",
+  "listingResultsCount": "{count} ta mahsulot topildi",
+  "listingSortLabel": "Saralash:",
+  "listingSortAria": "Saralash tartibi",
+  "listingSortRelevance": "Avval mosroqlari",
+  "listingSortPopular": "Avval mashhurlari",
+  "listingSortPriceAsc": "Avval arzonlari",
+  "listingSortPriceDesc": "Avval qimmatlari",
+  "listingSortNew": "Avval yangilari",
+  "listingSortName": "Nomi bo‘yicha",
+  "listingSortShortRelevance": "Mosroqlari",
+  "listingSortShortPopular": "Mashhurlari",
+  "listingSortShortPriceAsc": "Arzonlari",
+  "listingSortShortPriceDesc": "Qimmatlari",
+  "listingSortShortNew": "Yangilari",
+  "listingSortShortName": "Nomi bo‘yicha",
+  "listingViewAria": "Ko‘rinish",
+  "listingViewGrid": "Plitka",
+  "listingViewList": "Ro‘yxat",
+  "listingShow": "Ko‘rsatish",
+  "listingShowCount": "Ko‘rsatish — {count} ta",
+  "listingEmptyTitle": "Hech narsa topilmadi",
+  "listingEmptyFiltered": "Tanlangan filtrlarga mos mahsulot yo‘q. Filtrlarni o‘zgartiring yoki tozalang.",
+  "listingEmptyText": "Bu bo‘limda hozircha mahsulot yo‘q.",
+  "listingToCatalog": "Katalogga o‘tish",
+  "listingPagination": "Sahifalar",
+  "listingLoadMore": "Yana {count} ta ko‘rsatish",
+  "listingLoading": "Yuklanmoqda…",
+  "listingLoadMoreError": "Yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+  "listingPageAria": "{n}-sahifa",
+  "listingNextPage": "Keyingi sahifa",
+  "catalogTitle": "Katalog",
+  "catalogDescription": "DarmonGo katalogi: dori vositalari, vitaminlar, ona va bola, tibbiy buyumlar va boshqa bo‘limlar.",
+  "catalogSectionsCount": "{count} ta bo‘lim",
+  "catalogMoreSections": "Yana {count} ta bo‘lim",
+  "catalogProductsShort": "{count} ta mahsulot",
+  "catalogAllProducts": "Bo‘limdagi barcha mahsulotlar",
+  "catalogCategoryDescription": "{name} — DarmonGo onlayn dorixonasida narxlar, mavjudlik va yetkazib berish.",
+  "catalogDiscountsTitle": "Chegirmalar",
+  "catalogDiscountsDescription": "Narxi tushgan dorilar va mahsulotlar — DarmonGo.",
+  "catalogCollectionHits": "Xitlar",
+  "catalogCollectionNew": "Yangi mahsulotlar",
+  "catalogCollectionPartial": "Blister bilan sotiladi",
+  "directoryBrandsTitle": "Brendlar",
+  "directoryBrandsDescription": "Dori va mahsulot brendlari alifbo bo‘yicha — DarmonGo.",
+  "directoryBrandsCount": "{count} ta brend",
+  "directoryBrandSearchPh": "Brend nomi",
+  "directoryPopularBrands": "Mashhur brendlar",
+  "directoryAllBrands": "Barcha brendlar",
+  "directoryLetterNote": "«{letter}» harfi",
+  "directorySearchNote": "«{q}» bo‘yicha",
+  "directoryAlphabet": "Alifbo",
+  "directoryProductsCount": "{count} ta mahsulot",
+  "directoryNothingFound": "Hech narsa topilmadi",
+  "directoryNothingFoundText": "Imloni tekshiring yoki boshqa harfni tanlang.",
+  "directoryManufacturersTitle": "Ishlab chiqaruvchilar",
+  "directoryManufacturersDescription": "Dori ishlab chiqaruvchilar va mamlakatlar ro‘yxati — DarmonGo.",
+  "directoryCountShort": "{count} ta",
+  "directoryManufacturerSearchPh": "Ishlab chiqaruvchi nomi",
+  "directoryCountries": "Mamlakatlar",
+  "directoryAllCountries": "Barcha mamlakatlar",
+  "directorySubstancesTitle": "Ta’sir qiluvchi moddalar",
+  "directorySubstancesCount": "{count} ta modda",
+  "directorySubstanceSearchPh": "Modda nomi, masalan omeprazol",
+  "directorySubstancesIntro": "Bir xil ta’sir qiluvchi moddali dorilar — analoglar. Moddani tanlab, narxlarni solishtiring.",
+  "directoryFormsTitle": "Dori shakllari",
+  "directoryFormsDescription": "Tabletka, sirop, sprey va boshqa dori shakllari — DarmonGo.",
+  "directoryFormsCount": "{count} ta shakl",
+  "directoryFormItemDescription": "{name}: {count} ta mahsulot — DarmonGo onlayn dorixonasi.",
+  "directoryBrandsItemDescription": "{name}: {count} ta mahsulot — narxlar va mavjudlik, DarmonGo.",
+  "directoryManufacturersItemDescription": "{name} mahsulotlari: {count} ta — narxlar va mavjudlik, DarmonGo.",
+  "directorySubstancesItemDescription": "{name} ta’sir qiluvchi moddali dorilar: {count} ta — narxlarni solishtiring, DarmonGo.",
+  "directoryItemCardText": "Shakllari: {forms}. DarmonGo’da {count} ta mahsulot, {price}",
+  "directorySubstanceCard": "Ta’sir qiluvchi modda: {name}",
+  "directorySubstanceCardText": "{count} ta dori, arzonidan qimmatiga. Shakllari: {forms}. Tanlashdan oldin shifokor bilan maslahatlashing",
+  "directoryAlphabetTitle": "Dorilar alifbo bo‘yicha",
+  "directoryLetterTitle": "Dorilar: «{letter}» harfi",
+  "directoryLetterNoteLong": "«{letter}» harfi bilan boshlanadigan dorilar va tovarlar",
+  "directoryNamesCount": "{count} ta nom",
+  "directoryLetterEmpty": "«{letter}» harfi bilan boshlanadigan nom yo‘q",
+  "directoryMoreNames": "Keyingi {count} ta nom",
+  "directoryOthers": "Boshqalar",
+  "searchPageCrumb": "Qidiruv",
+  "searchPageTitle": "«{q}» bo‘yicha",
+  "searchPageTitleEmpty": "Qidiruv",
+  "searchPageResultsCount": "{count} ta natija",
+  "searchPageEnterQuery": "Nimani qidiramiz?",
+  "searchPageEnterQueryText": "Dori, ta’sir qiluvchi modda yoki ishlab chiqaruvchi nomini kamida 2 ta belgi bilan kiriting.",
+  "searchPageToCatalog": "Katalogga o‘tish",
+  "searchPageTabsAria": "Natija turlari",
+  "searchPageTabProducts": "Dorilar",
+  "searchPageTabSubstances": "Moddalar",
+  "searchPageTabBrands": "Brendlar",
+  "searchPageSubstanceCard": "Ta’sir qiluvchi modda: {name}",
+  "searchPageSubstanceCardText": "{count} ta dori shu moddadan iborat — narxlarni solishtiring va analogni tanlang",
+  "searchPageNothing": "«{q}» bo‘yicha hech narsa topilmadi",
+  "searchPageNothingText": "Imloni tekshiring yoki ta’sir qiluvchi modda nomi bilan qidiring.",
+  "pdpMetaDescription": "{name} — {price}. Toshkentdagi DarmonGo dorixonalaridan olib ketish yoki uyga yetkazib berish.",
+  "pdpBuyAria": "Xarid",
+  "pdpModeAria": "Qanday sotib olasiz",
+  "pdpPack": "Qadoq",
+  "pdpOne": "1 {unit}",
+  "pdpOnePack": "1 qadoq",
+  "pdpWholePack": "Butun qadoq — {price}",
+  "pdpPackHas": "Qadoqda {n} {unit}; 1 {unit} — {price}",
+  "pdpQtyAria": "Miqdor",
+  "pdpToCart": "Savatga",
+  "pdpOutOfStock": "Mavjud emas",
+  "pdpQuickBuy": "1 bosishda sotib olish",
+  "pdpInBranch": "{place} filialida bor",
+  "pdpNotInBranch": "{place} filialida yo‘q",
+  "pdpStockSplit": "{packs} qadoq yoki {units} {unit}",
+  "pdpStockPacks": "{packs} qadoq",
+  "pdpOtherBranches": "Boshqa filiallarda bor — buyurtmani o‘sha filial yig‘adi",
+  "pdpNowhere": "Hozircha hech bir filialda yo‘q",
+  "pdpPickupFree": "Olib ketish — bepul",
+  "pdpPickupReady": "Bugun, {minutes} daqiqada tayyor",
+  "pdpPickupOther": "Barcha dorilar bor eng yaqin filialdan",
+  "pdpDeliveryFee": "Yetkazib berish — {fee}",
+  "pdpDeliveryFree": "{threshold} dan ortiq xaridda bepul",
+  "pdpNoDelivery": "Yetkazib berilmaydi",
+  "pdpNoDeliveryRx": "Retseptli dori — faqat filialdan olib ketish",
+  "pdpNoDeliveryCold": "Sovuq zanjir — faqat filialdan olib ketish",
+  "pdpBranchesMap": "{count} ta filialda bor — xaritada ko‘rish",
+  "pdpFavorite": "Sevimlilarga qo‘shish",
+  "pdpUnfavorite": "Sevimlilarda",
+  "pdpStickySub": "{mode}, {qty} dona tanlangan",
+  "pdpBadgeRx": "Retsept bilan",
+  "pdpBadgeOtc": "Retseptsiz",
+  "pdpBadgeSplit": "{unit} bilan sotiladi",
+  "pdpBadgeCold": "Sovuq zanjir",
+  "pdpFactInn": "Ta’sir qiluvchi modda",
+  "pdpFactMaker": "Ishlab chiqaruvchi",
+  "pdpFactBrand": "Brend",
+  "pdpFactForm": "Dori shakli",
+  "pdpFactPack": "Qadoqda",
+  "pdpFactPackValue": "{n} {unit}",
+  "pdpFactStorage": "Saqlash sharoiti",
+  "pdpFactExpiry": "Yaroqlilik muddati",
+  "pdpReadInstruction": "Yo‘riqnomani to‘liq o‘qish",
+  "pdpWarnContra": "Qarshi ko‘rsatmalar bor. Qo‘llashdan oldin mutaxassis bilan maslahatlashing.",
+  "pdpWarnConsult": "Qo‘llashdan oldin mutaxassis bilan maslahatlashing.",
+  "pdpTabsAria": "Mahsulot haqida",
+  "pdpTabDescription": "Tavsif",
+  "pdpTabInstruction": "Yo‘riqnoma",
+  "pdpTabAnalogs": "Analoglar",
+  "pdpTabBranches": "Filiallarda",
+  "pdpToc": "Yo‘riqnoma mundarijasi",
+  "pdpInsComposition": "Tarkibi",
+  "pdpInsIndications": "Qo‘llanilishi",
+  "pdpInsContraindications": "Qarshi ko‘rsatmalar",
+  "pdpInsDosage": "Qo‘llash usuli va dozasi",
+  "pdpInsSideEffects": "Nojo‘ya ta’sirlari",
+  "pdpInsStorage": "Saqlash sharoiti",
+  "pdpAnalogsTitle": "Analoglar — ta’sir qiluvchi moddasi bir xil",
+  "pdpAlsoTitle": "Ko‘pincha birga olishadi",
+  "quickBuyTitle": "1 bosishda sotib olish",
+  "quickBuyQty": "Miqdor",
+  "quickBuyPickup": "Olib ketish",
+  "quickBuyPickupValue": "DarmonGo {branch}, {minutes} daqiqada tayyor",
+  "quickBuyChange": "O‘zgartirish",
+  "quickBuyPhone": "Telefon",
+  "quickBuyPayment": "To‘lov",
+  "quickBuyPayAtBranch": "Filialda to‘lash",
+  "quickBuyErx": "Elektron retsept raqami",
+  "quickBuyErxPlaceholder": "Masalan, 2611-0045-7781",
+  "quickBuyNotEnoughHere": "Tanlangan filialda yetarli emas. Boshqa filialni tanlang yoki miqdorni kamaytiring.",
+  "quickBuySubmit": "Buyurtma berish — {total}",
+  "quickBuySending": "Yuborilmoqda…",
+  "quickBuyNote": "Buyurtma {hours} soat saqlanadi. Narx buyurtma berilgach o‘zgarmaydi.",
+  "orderErrorsNetworkError": "Aloqa uzildi. Qayta urinib ko‘ring — buyurtma ikki marta yaratilmaydi.",
+  "orderErrorsRxDeliveryNotAllowed": "Savatda retseptli dori bor — bu buyurtmani faqat filialdan olib ketish mumkin.",
+  "orderErrorsInsufficientStock": "Hech bir filialda savatdagi barcha dorilar birga yo‘q.",
+  "orderErrorsDeliveryOutOfZone": "Manzil yetkazish hududidan tashqarida.",
+  "orderErrorsColdChainPickupOnly": "Sovuq zanjir talab qilinadigan dorilar kuryer orqali yetkazilmaydi.",
+  "orderErrorsPartialSaleNotAllowed": "Bu dori faqat butun qadoq bilan sotiladi.",
+  "orderErrorsErxRequired": "Elektron retsept raqamini kiriting (kamida 4 belgi).",
+  "orderErrorsPaymentMethodNotAllowed": "Yetkazib berishda faqat onlayn to‘lov: Payme, Click yoki karta.",
+  "orderErrorsValidationError": "Ma’lumotlarni tekshiring.",
+  "orderErrorsUnauthorized": "Qaytadan kiring.",
+  "orderErrorsNotFound": "Topilmadi.",
+  "orderErrorsRateLimited": "Juda ko‘p urinish. Birozdan keyin qayta urinib ko‘ring.",
+  "orderErrorsUnknown": "Nimadir xato ketdi. Qayta urinib ko‘ring.",
+  "branchStockMetaTitle": "{name} — filiallarda mavjudlik",
+  "branchStockCrumb": "Filiallarda mavjudlik",
+  "branchStockTitle": "{count} ta filialda bor",
+  "branchStockPrices": "Qadoq — {pack}, {unit} — {unitPrice}",
+  "branchStockPackPrice": "Qadoq — {pack}",
+  "branchStockViewAria": "Ko‘rinish",
+  "branchStockList": "Ro‘yxat",
+  "branchStockMap": "Xarita",
+  "branchStockSearch": "Manzil yoki tuman",
+  "branchStockNearestFirst": "Avval eng yaqini",
+  "branchStockNearest": "Eng yaqin",
+  "branchStockOpen247": "Ochiq, 24/7",
+  "branchStockOpen": "Ochiq",
+  "branchStockStock": "Qoldiq: {value}",
+  "branchStockPickHere": "Shu filialdan olish",
+  "branchStockMore": "Yana {count} ta filial",
+  "branchStockEmpty": "Bu shartlarga mos filial topilmadi.",
+  "branchStockMapLabel": "Filiallar xaritasi",
+  "checkoutSummaryTitle": "Buyurtmangiz",
+  "checkoutUntilFree": "Yana {amount} dan ortiq xarid qiling — yetkazish bepul bo‘ladi",
+  "checkoutTotal": "Jami",
+  "checkoutSending": "Yuborilmoqda…",
+  "checkoutStepCart": "Savat",
+  "checkoutStepMethod": "Olish usuli",
+  "checkoutStepPay": "To‘lov",
+  "checkoutStepDone": "Tayyor",
+  "checkoutStepsAria": "Rasmiylashtirish qadamlari",
+  "checkoutStepOf": "{n}-qadam: {label}",
+  "checkoutStepsTotal": "{count} qadamdan",
+  "checkoutPickup": "Olib ketish",
+  "checkoutDelivery": "Yetkazib berish",
+  "checkoutFree": "Bepul",
+  "checkoutMethodAria": "Buyurtmani olish usuli",
+  "checkoutRetry": "Qayta urinish",
+  "checkoutFooterLegal": "Ommaviy oferta va maxfiylik siyosati",
+  "checkoutMetaMethod": "Rasmiylashtirish",
+  "checkoutMethodTitle": "Buyurtmani qanday olasiz?",
+  "checkoutRxPickupNote": "Savatda retseptli dori bor ({names}). Kuryer uni yetkazmaydi — buyurtmani filialdan olasiz va elektron retseptni ko‘rsatasiz.",
+  "checkoutChooseBranchTitle": "Filialni tanlang",
+  "checkoutOnlyFull": "Faqat hamma dori bor filiallarni tanlash mumkin",
+  "checkoutMapBranches": "Filiallar xaritasi",
+  "checkoutBranchSearch": "Filial nomi yoki manzil",
+  "checkoutChooseBranch": "Filialni tanlang.",
+  "checkoutNoBranches": "Filial topilmadi.",
+  "checkoutNearest": "Eng yaqin",
+  "checkoutOpen247": "Ochiq, 24/7",
+  "checkoutOpen": "Ochiq",
+  "checkoutMissing": "{count} ta mahsulot yo‘q",
+  "checkoutReadyIn": "{minutes} daqiqada tayyor",
+  "checkoutMoreBranches": "Yana {count} ta filial",
+  "checkoutHoldHours": "Buyurtma {hours} soat saqlanadi",
+  "checkoutAddressTitle": "Yetkazish manzili",
+  "checkoutSavedAddresses": "Saqlangan manzillar",
+  "checkoutAddressPlaceholder": "Tuman, ko‘cha, uy",
+  "checkoutMapAddress": "Manzil xaritasi",
+  "checkoutPinLabel": "Manzil",
+  "checkoutPinMove": "Xaritani bosib aniq joyni belgilang",
+  "checkoutPinSet": "Xaritani bosib manzilni belgilang",
+  "checkoutMyLocation": "Joylashuvimni aniqlash",
+  "checkoutLocating": "Aniqlanmoqda…",
+  "checkoutLocateDenied": "Joylashuvga ruxsat berilmadi — xaritada belgilang.",
+  "checkoutLocateUnavailable": "Joylashuvni aniqlab bo‘lmadi — xaritada belgilang.",
+  "checkoutPinRequired": "Manzilni xaritada belgilang.",
+  "checkoutAddressRequired": "Manzilni kiriting.",
+  "checkoutApartment": "Xonadon yoki ofis",
+  "checkoutApartmentPh": "Masalan, 45",
+  "checkoutEntrance": "Podyezd",
+  "checkoutFloor": "Qavat",
+  "checkoutIntercom": "Domofon kodi",
+  "checkoutComment": "Izoh",
+  "checkoutCommentPh": "Kuryer uchun izoh: masalan, qo‘ng‘iroq qilmang, xabar yozing",
+  "checkoutCollectsKm": "Buyurtmani {place} filiali yig‘adi — {km}",
+  "checkoutEta": "Taxminiy vaqt: {minutes} daqiqa",
+  "checkoutFeeLine": "Yetkazish: {fee}, {threshold} dan ortiq — bepul",
+  "checkoutOutOfZoneTitle": "Bu manzilga hozircha yetkaza olmaymiz",
+  "checkoutOutOfZoneText": "Manzil yetkazish hududidan tashqarida. Buyurtmani eng yaqin filialdan olib ketishingiz mumkin.",
+  "checkoutToPickup": "Olib ketishga o‘tish",
+  "checkoutOtherAddress": "Boshqa manzil",
+  "checkoutBackToCart": "Savatga qaytish",
+  "checkoutRecipient": "Qabul qiluvchi",
+  "checkoutName": "Ism",
+  "checkoutPhone": "Telefon",
+  "checkoutOtherRecipient": "Buyurtmani boshqa odam oladi",
+  "checkoutNameRequired": "Ismni kiriting.",
+  "checkoutPhoneInvalid": "Telefon raqamini to‘liq kiriting.",
+  "checkoutToPayment": "To‘lovga o‘tish",
+  "checkoutRxNote": "Retseptli dorini filialda farmatsevt elektron retsept bo‘yicha tekshiradi.",
+  "checkoutPickupNote": "Buyurtma {hours} soat saqlanadi. Narx buyurtma berilgach o‘zgarmaydi.",
+  "checkoutDeliveryNote": "Yetkazib berish faqat onlayn to‘lov bilan: Payme, Click yoki karta. Kuryerga topshirish kodi buyurtmadan keyin beriladi.",
+  "cartPageTitle": "Savat",
+  "cartPageForYou": "Siz uchun",
+  "cartPagePack": "Qadoq",
+  "cartPageRxBadge": "Rx — faqat filialda",
+  "cartPageRxNeeded": "Elektron retsept kerak bo‘ladi",
+  "cartPageInPlace": "{place}da bor",
+  "cartPageNotEnoughPlace": "{place}da yetarli emas — boshqa filial yig‘adi",
+  "cartPagePerUnit": "{price} / {unit}",
+  "cartPageQtyAria": "{name} — miqdor",
+  "cartPageSelectAria": "{name} — buyurtmaga qo‘shish",
+  "cartPageRemoveAria": "{name} — savatdan o‘chirish",
+  "cartPageSelectAll": "Hammasini tanlash",
+  "cartPageRemoveSelected": "Tanlanganlarni o‘chirish",
+  "cartPageGoods": "Tovarlar, {count} dona",
+  "cartPageToCheckout": "Rasmiylashtirishga o‘tish",
+  "cartPageCheckoutShort": "Rasmiylashtirish",
+  "cartPagePriceFixed": "Buyurtma berilgach narx o‘zgarmaydi.",
+  "cartPageFeeEstimated": "Yetkazish narxi manzil tanlangach aniqlanadi.",
+  "cartPageCollects": "Buyurtmani {place} filiali yig‘adi — barcha mahsulotlar bor",
+  "cartPageCollectsFallback": "Tanlangan filialda hammasi yo‘q — buyurtmani {place} filiali yig‘adi",
+  "cartPageRxTitle": "Retseptli dori kuryer orqali yetkazilmaydi",
+  "cartPageRxText": "Savatda retseptli dori bor ({names}). Buyurtmani filialdan olasiz va elektron retseptni ko‘rsatasiz.",
+  "cartPageColdTitle": "{name} faqat filialdan olinadi",
+  "cartPageSomeItem": "Mahsulot",
+  "cartPageChoosePickup": "Olib ketishni tanlash",
+  "cartPageShortTitle": "{name} yetarli emas",
+  "cartPageShortText": "Hech bir filialda savatdagi barcha dorilar birga yo‘q. Shu dorini analogga almashtiring yoki savatdan olib tashlang.",
+  "cartPageRemoveFromCart": "Savatdan olib tashlash",
+  "cartPageAnalogsHere": "Analoglar:",
+  "cartPageReplace": "Almashtirish",
+  "cartPageEmptyTitle": "Savat bo‘sh",
+  "cartPageEmptyText": "Katalogdan dori tanlang — buyurtmani eng yaqin filial yig‘adi.",
+  "cartPageToCatalog": "Katalogga o‘tish",
+  "cartPageStickyDelivery": "{count} ta mahsulot, yetkazish bilan",
+  "cartPageStickyPickup": "{count} ta mahsulot, olib ketish",
+  "loginMetaTitle": "Kirish",
+  "loginBrandTitle": "Dori eshigingizgacha",
+  "loginBrandText": "Eng yaqin filialdan tez va ishonchli yetkazib beramiz.",
+  "loginPerk1": "Buyurtmani eng yaqin filial yig‘adi",
+  "loginPerk2": "Holatini xaritada kuzatasiz",
+  "loginPerk3": "Retseptlar va cheklar bir joyda",
+  "loginTitle": "Kirish yoki ro‘yxatdan o‘tish",
+  "loginSubtitle": "Telefon raqamingizga SMS orqali kod yuboramiz.",
+  "loginPhone": "Telefon raqami",
+  "loginTerms": "<offer>Ommaviy oferta</offer> va shaxsiy ma’lumotlarni qayta ishlash shartlariga roziman",
+  "loginGetCode": "Kod olish",
+  "loginAutoRegister": "Raqam yangi bo‘lsa, hisob avtomatik ochiladi — alohida ro‘yxatdan o‘tish shart emas.",
+  "loginBack": "Orqaga",
+  "loginCodeTitle": "SMS kodni kiriting",
+  "loginCodeSent": "{phone} raqamiga 4 xonali kod yuborildi.",
+  "loginChangePhone": "Raqamni o‘zgartirish",
+  "loginCodeLegend": "SMS kod",
+  "loginDigit": "{n}-raqam",
+  "loginResendIn": "Kodni qayta yuborish — {time}",
+  "loginResend": "Kodni qayta yuborish",
+  "loginConfirm": "Tasdiqlash",
+  "loginNoCode": "Kod kelmadimi? Raqam to‘g‘riligini tekshiring.",
+  "loginCodeIncomplete": "4 xonali kodni kiriting.",
+  "loginCodeWrong": "Kod noto‘g‘ri. Kodni qayta tekshiring yoki yangisini oling.",
+  "loginPhoneInvalid": "Telefon raqamini to‘liq kiriting: 90 123-45-67.",
+  "loginTermsRequired": "Davom etish uchun shartlarga rozilik bering.",
+  "loginRateLimited": "Juda ko‘p urinish. Birozdan keyin qayta urinib ko‘ring.",
+  "loginNetworkError": "Aloqa uzildi. Qayta urinib ko‘ring.",
+  "loginProfileTitle": "Tanishib olaylik",
+  "loginProfileText": "Ismingiz buyurtma va kuryer uchun kerak bo‘ladi.",
+  "loginName": "Ism",
+  "loginNamePlaceholder": "Ismingiz",
+  "loginNameRequired": "Ismingizni kiriting.",
+  "loginLangLabel": "Ilova va xabarlar tili",
+  "loginMarketing": "Aksiya va yangiliklar haqida SMS olishga roziman (ixtiyoriy)",
+  "loginContinue": "Davom etish",
+  "paymentTitle": "To‘lov va tasdiqlash",
+  "paymentMethodTitle": "To‘lov usuli",
+  "paymentMPayme": "Payme",
+  "paymentMClick": "Click",
+  "paymentMCard": "Uzcard yoki Humo karta",
+  "paymentMCash": "Naqd pul",
+  "paymentSPayme": "Ilova orqali tez to‘lov",
+  "paymentSClick": "Ilova orqali tez to‘lov",
+  "paymentSCard": "Karta ma’lumotlari xavfsiz sahifada kiritiladi",
+  "paymentSCash": "Filialda to‘lash",
+  "paymentCashNote": "Naqd pul faqat filialdan olib ketishda qabul qilinadi. Kuryer orqali yetkazishda — faqat onlayn to‘lov.",
+  "paymentDemoNote": "Demo: onlayn to‘lov simulyatsiya qilinadi — buyurtma darhol «to‘langan» bo‘ladi.",
+  "paymentErxTitle": "Elektron retsept",
+  "paymentErxText": "{names} retsept bilan beriladi. DMED tizimidagi retsept raqamini kiriting — farmatsevt uni filialda tekshiradi.",
+  "paymentErxPlaceholder": "Retsept raqami, masalan 2611-0045-7781",
+  "paymentReview": "Buyurtmani tekshiring",
+  "paymentMethodRow": "Olish usuli",
+  "paymentPickupLine": "Olib ketish — DarmonGo {branch}, {minutes} daqiqada tayyor",
+  "paymentDeliveryLine": "Yetkazib berish — {address}, taxminan {minutes} daqiqa",
+  "paymentChange": "O‘zgartirish",
+  "paymentLineInfo": "{mode}, {qty} dona",
+  "paymentAgree": "<link>Ommaviy oferta</link> va maxfiylik siyosatiga roziman",
+  "paymentPaymentRow": "To‘lov",
+  "paymentConfirm": "Buyurtmani tasdiqlash",
+  "paymentTtlNote": "To‘lov {minutes} daqiqa ichida yakunlanmasa, band qilingan dorilar bo‘shatiladi.",
+  "paymentGoneTitle": "Dori siz to‘lov qilayotganda tugab qoldi",
+  "paymentGoneText": "Savatni yangilang — narx va mavjudlik qayta hisoblanadi.",
+  "paymentRefreshCart": "Savatni yangilash",
+  "paymentNetTitle": "Aloqa uzildi",
+  "paymentNetText": "Internet aloqasini tekshiring. Buyurtma ikki marta yaratilmaydi.",
+  "orderStatusAwaitingPayment": "To‘lov kutilmoqda",
+  "orderStatusConfirmed": "Qabul qilindi",
+  "orderStatusPicking": "Yig‘ilmoqda",
+  "orderStatusReady": "Tayyor",
+  "orderStatusInTransit": "Yo‘lda",
+  "orderStatusDelivered": "Yetkazildi",
+  "orderStatusCancelled": "Bekor qilindi",
+  "orderStatusFailed": "Amalga oshmadi",
+  "orderStatusReturned": "Qaytarildi",
+  "orderStepAccepted": "Qabul qilindi",
+  "orderStepPicking": "Yig‘ilmoqda",
+  "orderStepReady": "Tayyor",
+  "orderStepTransit": "Yo‘lda",
+  "orderStepDelivered": "Yetkazildi",
+  "orderStepHanded": "Berildi",
+  "orderApprox": "taxm. {time}",
+  "orderDetails": "Buyurtma tafsilotlari",
+  "orderAddress": "Manzil",
+  "orderBranch": "Filial",
+  "orderApartment": "{n}-xonadon",
+  "orderPayment": "To‘lov",
+  "orderPaid": "To‘langan — {method}",
+  "orderUnpaid": "To‘lanmagan — {method}",
+  "orderPayAtBranch": "Filialda to‘lanadi — naqd",
+  "orderPmPayme": "Payme",
+  "orderPmClick": "Click",
+  "orderPmCard": "Karta",
+  "orderPmCash": "Naqd",
+  "orderDeliveryFee": "Yetkazib berish",
+  "orderFree": "Bepul",
+  "orderTotal": "Jami",
+  "orderAcceptedTitle": "Buyurtma qabul qilindi",
+  "orderAcceptedText": "№ {number}. SMS orqali xabar beramiz.",
+  "orderPickupAt": "Olib ketish: DarmonGo {branch}",
+  "orderDeliveryTo": "Yetkazib berish manzili",
+  "orderReadyAt": "Taxminan {time} da tayyor bo‘ladi",
+  "orderArriveAt": "Taxminan {time} da yetkaziladi",
+  "orderHold": "Buyurtma {hours} soat saqlanadi",
+  "orderCollectsFrom": "Buyurtmani {branch} filiali yig‘adi",
+  "orderPickupCode": "Olish kodi — filialda ayting",
+  "orderHandoverCode": "Kuryerga topshirish kodi — kuryerga ayting",
+  "orderRxReminder": "Retseptli dori: filialda elektron retsept tekshiriladi.",
+  "orderMapLabel": "Buyurtma xaritasi",
+  "orderHome": "Uy",
+  "orderTrack": "Buyurtmani kuzatish",
+  "orderContinue": "Xaridni davom ettirish",
+  "orderAppTitle": "Holatni ilovada kuzating",
+  "orderAppSoon": "Ilova tez orada — hozircha holat SMS va shu sahifada",
+  "orderTrackTitle": "Buyurtma kuzatuvi",
+  "orderCrumbProfile": "Profil",
+  "orderCrumbOrders": "Buyurtmalarim",
+  "orderOrderNo": "Buyurtma № {number}",
+  "orderHeadCancelled": "Buyurtma bekor qilindi",
+  "orderHeadDelivered": "Buyurtma yetkazildi",
+  "orderHeadHanded": "Buyurtma berildi",
+  "orderHeadAwaiting": "To‘lov kutilmoqda",
+  "orderHeadMinutes": "Taxminan {minutes} daqiqada yetib keladi",
+  "orderHeadReadyCourier": "Buyurtma tayyor — kuryer olib ketmoqda",
+  "orderHeadReadyPickup": "Buyurtma tayyor — filialdan olib keting",
+  "orderHeadArrive": "Taxminan {time} da yetib keladi",
+  "orderHeadReadyAt": "Taxminan {time} da tayyor bo‘ladi",
+  "orderHoldUntil": "{time} gacha saqlanadi",
+  "orderPinBranch": "Filial",
+  "orderPinCourier": "Kuryer",
+  "orderMapLive": "Kuryer joylashuvi xaritada jonli ko‘rsatiladi",
+  "orderCourier": "Kuryer: {name}",
+  "orderCourierSub": "DarmonGo kuryeri",
+  "orderTellCourier": "Kuryerga ayting:",
+  "orderTellBranch": "Filialda ayting:",
+  "orderNoCodeNoOrder": "Kodsiz buyurtma berilmaydi",
+  "orderHelp": "Yordam kerakmi? Qo‘llab-quvvatlash",
+  "orderStatusReadyPickup": "Olishga tayyor",
+  "orderStatusDeliveredPickup": "Topshirildi",
+  "cancelButton": "Buyurtmani bekor qilish",
+  "cancelTitle": "Buyurtma bekor qilinsinmi?",
+  "cancelText": "№ {number}. Band qilingan dorilar filialga qaytariladi.",
+  "cancelTextPaid": "№ {number}. Band qilingan dorilar filialga qaytariladi. Onlayn to‘langan pul kartangizga qaytariladi.",
+  "cancelYes": "Ha, bekor qilish",
+  "cancelNo": "Ortga",
+  "cancelLateTitle": "Buyurtmani endi bekor qilib bo‘lmaydi",
+  "cancelLateText": "Filial yig‘ishni boshlagan. Savollar bo‘lsa, yordam xizmatiga yozing.",
+  "cancelHelp": "Yordam",
+  "cancelNetTitle": "Aloqa uzildi",
+  "cancelFailTitle": "Bekor qilib bo‘lmadi. Qayta urinib ko‘ring.",
+  "cancelRetry": "Qayta urinish",
+  "accountProfile": "Profil",
+  "accountOrders": "Buyurtmalarim",
+  "accountAddresses": "Manzillarim",
+  "accountFavorites": "Sevimlilar",
+  "accountPrescriptions": "Retseptlarim",
+  "accountReceipts": "Elektron cheklar",
+  "accountNotifications": "Bildirishnomalar",
+  "accountSettings": "Sozlamalar",
+  "accountMenu": "Kabinet menyusi",
+  "accountNoName": "Ism kiritilmagan",
+  "accountLogout": "Chiqish",
+  "accountLogoutFull": "Tizimdan chiqish",
+  "accountToday": "Bugun, {time}",
+  "accountYesterday": "Kecha, {time}",
+  "accountCardDelivery": "Yetkazib berish — {address}",
+  "accountCardPickup": "Olib ketish — DarmonGo {branch}",
+  "accountCardPickupCode": "Olib ketish — DarmonGo {branch}, kod {code}",
+  "accountTotal": "Jami",
+  "accountTrack": "Kuzatish",
+  "accountReorder": "Qayta buyurtma",
+  "accountReceipt": "Chek",
+  "accountDetails": "Tafsilotlar",
+  "accountReorderFailed": "Savatga qo‘shib bo‘lmadi. Qayta urinib ko‘ring.",
+  "accountNameRequired": "Ismingizni kiriting (1–60 belgi)",
+  "accountSaved": "Saqlandi",
+  "accountSaveFailed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+  "accountEditProfile": "Ma’lumotlarni tahrirlash",
+  "accountPersonal": "Shaxsiy ma’lumotlar",
+  "accountName": "Ism",
+  "accountPhone": "Telefon",
+  "accountPhoneHint": "Raqamni o‘zgartirish uchun yordam xizmatiga murojaat qiling",
+  "accountLang": "Til",
+  "accountSave": "Saqlash",
+  "accountActiveOrders": "Faol buyurtmalar",
+  "accountAll": "Barchasi",
+  "accountNoActive": "Hozir faol buyurtma yo‘q.",
+  "accountToCatalog": "Katalogga o‘tish",
+  "accountOrderTabs": "Buyurtmalar guruhlari",
+  "accountTabActive": "Faol",
+  "accountTabCompleted": "Yakunlangan",
+  "accountTabCancelled": "Bekor qilingan",
+  "accountEmptyActive": "Faol buyurtmalar yo‘q",
+  "accountEmptyCompleted": "Yakunlangan buyurtmalar yo‘q",
+  "accountEmptyCancelled": "Bekor qilingan buyurtmalar yo‘q",
+  "accountEmptyActiveText": "Dorilarni katalogdan tanlang — filialdan olib keting yoki uyga buyurtma qiling.",
+  "accountPrev": "Oldingi",
+  "accountNext": "Keyingi",
+  "accountEntrance": "{n}-podyezd",
+  "accountFloor": "{n}-qavat",
+  "accountApartmentN": "{n}-xonadon",
+  "accountIntercomN": "domofon {n}",
+  "accountCancelHint": "Filial yig‘ishni boshlaguncha buyurtmani bekor qilishingiz mumkin.",
+  "accountDeliveryTo": "Yetkazib berish: {address}",
+  "accountCourierFrom": "Kuryer DarmonGo {branch} filialidan olib keladi",
+  "accountOpen247": "Ochiq, 24/7",
+  "accountHandoverLine": "Kuryerga aytiladigan kod: {code}",
+  "accountPickupLineUntil": "Olish kodi: {code} — buyurtma {time} gacha saqlanadi",
+  "accountPickupLine": "Olish kodi: {code} — buyurtma {hours} soat saqlanadi",
+  "accountItems": "Buyurtmadagi mahsulotlar",
+  "accountLineMeta": "{mode}, {qty} dona",
+  "accountPayment": "To‘lov",
+  "accountGoods": "Tovarlar, {count} dona",
+  "accountPickup": "Olib ketish",
+  "accountMethod": "Usul",
+  "accountHelp": "Yordam",
+  "accountReceiptsLink": "Elektron cheklar",
+  "accountReceiptLater": "Elektron chek buyurtma topshirilgach shu yerda paydo bo‘ladi.",
+  "accountLabelHome": "Uy",
+  "accountLabelWork": "Ish",
+  "accountLabelOther": "Boshqa",
+  "accountDefault": "Asosiy",
+  "accountOutOfZone": "Hududdan tashqarida",
+  "accountEdit": "Tahrirlash",
+  "accountDelete": "O‘chirish",
+  "accountDeleteTitle": "Manzil o‘chirilsinmi?",
+  "accountDeleteYes": "Ha, o‘chirish",
+  "accountBack": "Ortga",
+  "accountLocating": "Joylashuv aniqlanmoqda…",
+  "accountLocateDenied": "Joylashuvga ruxsat berilmadi. Xaritada nuqtani bosing.",
+  "accountLocateUnavailable": "Joylashuvni aniqlab bo‘lmadi. Xaritada nuqtani bosing.",
+  "accountAddressRequired": "Manzilni kiriting",
+  "accountPinRequired": "Xaritada aniq joyni belgilang",
+  "accountLimitReached": "Ko‘pi bilan 10 ta manzil saqlash mumkin",
+  "accountAddressLabel": "Manzil",
+  "accountAddressPlaceholder": "Tuman, ko‘cha, uy",
+  "accountHere": "Shu yerda",
+  "accountMapLabel": "Manzilni xaritada belgilash",
+  "accountMyLocation": "Joylashuvim",
+  "accountPinMove": "Pinni surib aniq joyni belgilang",
+  "accountPinSet": "Xaritada uyingiz joylashgan nuqtani bosing",
+  "accountInZone": "Manzil yetkazish hududida. Eng yaqin filial — {branch}, {km}",
+  "accountNotInZone": "Bu manzil yetkazish hududidan tashqarida. Manzilni saqlash mumkin, buyurtmani esa filialdan olib ketasiz.",
+  "accountAddressName": "Manzil nomi",
+  "accountApartment": "Xonadon yoki ofis",
+  "accountEntranceL": "Podyezd",
+  "accountFloorL": "Qavat",
+  "accountIntercom": "Domofon kodi",
+  "accountMakeDefault": "Asosiy manzil qilish",
+  "accountSaveAddress": "Manzilni saqlash",
+  "accountAddAddress": "Yangi manzil qo‘shish",
+  "accountAddressCount": "{count} ta manzil",
+  "accountNoAddresses": "Saqlangan manzil yo‘q",
+  "accountNoAddressesText": "Manzilni saqlang — keyingi buyurtmada uni qayta kiritmaysiz.",
+  "accountNewAddress": "Yangi manzil",
+  "accountEditAddress": "Manzilni tahrirlash",
+  "accountAddAllToCart": "Hammasini savatga",
+  "accountAddedToCart": "{count} ta mahsulot savatga qo‘shildi.",
+  "accountToCart": "Savatga o‘tish",
+  "accountRxToCart": "Dorini savatga qo‘shish",
+  "accountRxWhere": "Qaysi filialda bor",
+  "accountProductCount": "{count} ta mahsulot",
+  "accountNoFavorites": "Sevimlilar ro‘yxati bo‘sh",
+  "accountNoFavoritesText": "Mahsulot kartasidagi yurakchani bosing — u shu yerda saqlanadi.",
+  "accountRxActive": "Faol — {date}gacha",
+  "accountRxUsed": "Ishlatilgan",
+  "accountRxExpired": "Muddati o‘tgan — {date}",
+  "accountRxCount": "{count} ta faol retsept",
+  "accountRxInfo": "Elektron retseptlar DMED tizimidan telefon raqamingiz bo‘yicha olinadi. Retseptli dori faqat filialda beriladi.",
+  "accountNoRx": "Elektron retseptlar yo‘q",
+  "accountNoRxText": "Shifokor retsept yozganda u shu yerda paydo bo‘ladi.",
+  "accountRxNo": "Retsept № {number}",
+  "accountRxMeta": "{date}. Shifokor: {doctor}",
+  "accountPacks": "{count} qadoq",
+  "accountOpenReceipt": "Chekni ochish",
+  "accountReceiptSoon": "Tez orada",
+  "accountReceiptCount": "{count} ta chek",
+  "accountNoReceipts": "Hozircha cheklar yo‘q",
+  "accountNoReceiptsText": "Chek buyurtma topshirilgach shu yerda paydo bo‘ladi.",
+  "accountColDate": "Sana",
+  "accountColOrder": "Buyurtma",
+  "accountColBranch": "Filial",
+  "accountColSum": "Summa",
+  "accountReceiptPendingNote": "Fiskal chek havolasi kassa dasturi ulangach paydo bo‘ladi.",
+  "accountReceiptNote": "Chek soliq tizimidagi fiskal chek sahifasida ochiladi.",
+  "accountReadAll": "Hammasini o‘qilgan deb belgilash",
+  "accountDayToday": "Bugun",
+  "accountDayYesterday": "Kecha",
+  "accountUnread": "O‘qilmagan",
+  "accountNewCount": "{count} ta yangi",
+  "accountNoNotifications": "Bildirishnomalar yo‘q",
+  "accountNoNotificationsText": "Buyurtma holati o‘zgarganda shu yerda xabar beramiz.",
+  "accountSetSms": "Buyurtma holati — SMS",
+  "accountSetSmsSub": "Qabul qilindi, tayyor, yo‘lda, yetkazildi",
+  "accountSetPush": "Buyurtma holati — push",
+  "accountSetPushSub": "Ilova va brauzer orqali",
+  "accountSetMarketing": "Aksiya va yangiliklar",
+  "accountSetMarketingSub": "Haftasiga ko‘pi bilan bir marta",
+  "branchesTitle": "Dorixonalar",
+  "branchesMetaDescription": "DarmonGo dorixonalari Toshkentda: manzillar, ish vaqti va xarita. Filialni tanlang — dorini olib keting yoki uyga buyurtma qiling.",
+  "branchesCount": "{count} ta filial",
+  "branchesCount247": "{count} ta filial, hammasi 24/7",
+  "branchesBranchMeta": "{name}: {address}. Ish vaqti, telefon va xarita.",
+  "branchesNearest": "Eng yaqin",
+  "branchesOpen247": "Ochiq, 24/7",
+  "branchesOpen": "Ochiq",
+  "branchesServices": "Olib ketish va yetkazish",
+  "branchesChosen": "Tanlangan",
+  "branchesPickHere": "Shu filialdan olish",
+  "branchesLocating": "Joylashuv aniqlanmoqda…",
+  "branchesLocateDenied": "Joylashuvga ruxsat berilmadi",
+  "branchesLocateUnavailable": "Joylashuvni aniqlab bo‘lmadi",
+  "branchesView": "Ko‘rinish",
+  "branchesList": "Ro‘yxat",
+  "branchesMap": "Xarita",
+  "branchesSearch": "Manzil, tuman yoki filial nomi",
+  "branchesNearestChip": "Eng yaqini",
+  "branchesDistrict": "Tuman",
+  "branchesNotFound": "Bunday filial topilmadi. Boshqa nom yoki tumanni kiriting.",
+  "branchesMore": "Yana {count} ta filial",
+  "branchesMapLabel": "Dorixonalar xaritasi",
+  "branchesChoose": "Shu filialni tanlash",
+  "branchesDirections": "Yo‘nalish olish",
+  "branchesNewTab": "(yangi oynada)",
+  "branchesHours247": "Har kuni, 24 soat",
+  "branchesAddress": "Manzil",
+  "branchesHours": "Ish vaqti",
+  "branchesPhone": "Telefon",
+  "branchesDelivery": "Yetkazish",
+  "branchesDeliveryText": "Atrofdagi manzillarga; narx va vaqt savatda hisoblanadi",
+  "branchesPickup": "Olib ketish",
+  "branchesDeliveryBadge": "Yetkazib berish",
+  "branchesInfo": "Filial haqida",
+  "branchesNearby": "Yaqin filiallar",
+  "appTabHome": "Bosh sahifa",
+  "appNotifications": "Bildirishnomalar",
+  "appNotificationsCount": "Bildirishnomalar: {count} ta yangi",
+  "appProfileTitle": "Profil",
+  "appGuestTitle": "Kirish yoki ro‘yxatdan o‘tish",
+  "appGuestText": "Buyurtmalar, manzillar va retseptlar bir joyda.",
+  "appGuestLogin": "Kirish",
+  "appHelpGroup": "Yordam",
+  "appPharmacies": "Dorixonalar",
+  "appHelpDocs": "Yordam va hujjatlar",
+  "appContactUs": "Biz bilan bog‘lanish",
+  "appLanguage": "Til",
+  "appLogout": "Chiqish",
+  "appVersion": "DarmonGo, versiya {version}",
+  "appOfflineTitle": "Internet aloqasi yo‘q",
+  "appOfflineText": "Aloqani tekshirib, qayta urinib ko‘ring. Savatdagi mahsulotlar saqlanib turadi.",
+  "appOfflineBanner": "Aloqa uzildi",
+  "appUpdateTitle": "Ilovani yangilang",
+  "appUpdateText": "Yangi versiyada xatolar tuzatilgan. Davom etish uchun ilovani yangilang.",
+  "appUpdateButton": "Yangilash",
+  "appLocationDeniedTitle": "Joylashuvga ruxsat berilmagan",
+  "appLocationDeniedText": "Eng yaqin filialni topish uchun ruxsat bering yoki filialni ro‘yxatdan tanlang.",
+  "appOpenSettings": "Sozlamalarni ochish",
+  "appComingSoon": "Bu bo‘lim keyingi bosqichda qo‘shiladi",
+  "appNotFoundTitle": "Topilmadi",
+  "appNotFoundText": "Sahifa o‘chirilgan yoki havola eskirgan.",
+  "appCallSupport": "Qo‘ng‘iroq qilish",
+  "appTopicChoose": "Mavzuni tanlang",
+  "@commonKm": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "@headerCartCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchChangeAria": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchInZoneText": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      },
+      "km": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchDeliveryFee": {
+    "placeholders": {
+      "fee": {
+        "type": "Object"
+      },
+      "threshold": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchSelectedDelivery": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@catalogMenuPhone24": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartAddedShort": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartInCart": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartUntilFree": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartLineInfo": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "@footerCopyright": {
+    "placeholders": {
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutHeaderHelp": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "@homeBenefitDeliveryText": {
+    "placeholders": {
+      "fee": {
+        "type": "Object"
+      },
+      "threshold": {
+        "type": "Object"
+      }
+    }
+  },
+  "@homeBenefitBranchesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeBenefitBranchesText": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@homeSlideOf": {
+    "placeholders": {
+      "i": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@homeSeoText2": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "Object"
+      },
+      "threshold": {
+        "type": "Object"
+      }
+    }
+  },
+  "@infoPageUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "@infoPageDocPicker": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "@contactsSentText": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "@productInBranch": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@productPerUnit": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@productAddAria": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersInBranch": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersInBranchShort": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersPriceFromChip": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersPriceToChip": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@filtersRemoveChip": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      }
+    }
+  },
+  "@listingProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@listingResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@listingShowCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@listingLoadMore": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@listingPageAria": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@catalogSectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogMoreSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogProductsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogCategoryDescription": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryBrandsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@directoryLetterNote": {
+    "placeholders": {
+      "letter": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directorySearchNote": {
+    "placeholders": {
+      "q": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@directoryCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directorySubstancesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@directoryFormsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@directoryFormItemDescription": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryBrandsItemDescription": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryManufacturersItemDescription": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directorySubstancesItemDescription": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryItemCardText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "forms": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directorySubstanceCard": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directorySubstanceCardText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "forms": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryLetterTitle": {
+    "placeholders": {
+      "letter": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryLetterNoteLong": {
+    "placeholders": {
+      "letter": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryNamesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@directoryLetterEmpty": {
+    "placeholders": {
+      "letter": {
+        "type": "Object"
+      }
+    }
+  },
+  "@directoryMoreNames": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@searchPageTitle": {
+    "placeholders": {
+      "q": {
+        "type": "Object"
+      }
+    }
+  },
+  "@searchPageResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@searchPageSubstanceCard": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@searchPageSubstanceCardText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@searchPageNothing": {
+    "placeholders": {
+      "q": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpMetaDescription": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpOne": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpWholePack": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpPackHas": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "price": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpInBranch": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpNotInBranch": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpStockSplit": {
+    "placeholders": {
+      "packs": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "units": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpStockPacks": {
+    "placeholders": {
+      "packs": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpPickupReady": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpDeliveryFee": {
+    "placeholders": {
+      "fee": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpDeliveryFree": {
+    "placeholders": {
+      "threshold": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpBranchesMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pdpStickySub": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpBadgeSplit": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@pdpFactPackValue": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@quickBuyPickupValue": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@quickBuySubmit": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "@quickBuyNote": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchStockMetaTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchStockTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@branchStockPrices": {
+    "placeholders": {
+      "pack": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "unitPrice": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchStockPackPrice": {
+    "placeholders": {
+      "pack": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchStockStock": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchStockMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutUntilFree": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutStepOf": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutStepsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutRxPickupNote": {
+    "placeholders": {
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutReadyIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutMoreBranches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkoutHoldHours": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutCollectsKm": {
+    "placeholders": {
+      "km": {
+        "type": "Object"
+      },
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutFeeLine": {
+    "placeholders": {
+      "fee": {
+        "type": "Object"
+      },
+      "threshold": {
+        "type": "Object"
+      }
+    }
+  },
+  "@checkoutPickupNote": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageInPlace": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageNotEnoughPlace": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPagePerUnit": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageQtyAria": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageSelectAria": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageRemoveAria": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageGoods": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageCollects": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageCollectsFallback": {
+    "placeholders": {
+      "place": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageRxText": {
+    "placeholders": {
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageColdTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageShortTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cartPageStickyDelivery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@cartPageStickyPickup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@loginCodeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "@loginDigit": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@loginResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@paymentErxText": {
+    "placeholders": {
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "@paymentPickupLine": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@paymentDeliveryLine": {
+    "placeholders": {
+      "address": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@paymentLineInfo": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "@paymentTtlNote": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderApprox": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderApartment": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderPaid": {
+    "placeholders": {
+      "method": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderUnpaid": {
+    "placeholders": {
+      "method": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderAcceptedText": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderPickupAt": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderReadyAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderArriveAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderHold": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderCollectsFrom": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderOrderNo": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderHeadMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderHeadArrive": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderHeadReadyAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderHoldUntil": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderCourier": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cancelText": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@cancelTextPaid": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountToday": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountCardDelivery": {
+    "placeholders": {
+      "address": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountCardPickup": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountCardPickupCode": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      },
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountEntrance": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountFloor": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountApartmentN": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountIntercomN": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountDeliveryTo": {
+    "placeholders": {
+      "address": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountCourierFrom": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountHandoverLine": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountPickupLineUntil": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountPickupLine": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "hours": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountLineMeta": {
+    "placeholders": {
+      "mode": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountGoods": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountInZone": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      },
+      "km": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountAddressCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountAddedToCart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountRxActive": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountRxExpired": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountRxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountRxNo": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountRxMeta": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "doctor": {
+        "type": "Object"
+      }
+    }
+  },
+  "@accountPacks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountReceiptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@accountNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@branchesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@branchesCount247": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@branchesBranchMeta": {
+    "placeholders": {
+      "address": {
+        "type": "Object"
+      },
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@branchesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@appNotificationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  }
+}
