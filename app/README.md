@@ -14,6 +14,8 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 - API manzili: `--dart-define=API_BASE_URL=…`. Berilmasa: Android emulyator — `http://10.0.2.2:8080`, iOS simulyator — `http://localhost:8080`.
 - Haqiqiy telefon / demo: `flutter run --dart-define=API_BASE_URL=https://darmongo.uz` (serverda `/api/v1` ochiq bo‘lishi kerak — BE-38).
 - APK: `flutter build apk --release --dart-define=API_BASE_URL=https://darmongo.uz`.
+- Android: `compileSdk = 37` va core library desugaring yoqilgan — `flutter_local_notifications` talabi
+  (SDK’da `platforms;android-37.0` bo‘lishi kerak). Emulyatorda debug yig‘ma 10–20 soniyada ochiladi (JIT), release — tez.
 
 ## Tekshiruv (`app/` ichida)
 | Buyruq | Nima |
@@ -27,6 +29,9 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 - Matnlar saytdan: `python3 tool/gen_l10n.py` → `lib/l10n/app_{uz,ru}.arb` (`web/messages`, «admin» va «meta»siz) + ilovaga xos `tool/app_strings.json`; so‘ng `flutter gen-l10n`.
 - Ikonkalar saytdan: `python3 tool/gen_icons.py` → `lib/core/widgets/icon_paths.dart`.
 - Shriftlar: Outfit va Onest (OFL), `assets/fonts/`.
+- Ilova ikonkasi va native ochilish ekrani: `bash tool/gen_brand.sh` — `assets/brand/` vektorlaridan PNG (`tool/gen_brand_png.mjs`, Playwright),
+  so‘ng `flutter_launcher_icons` va `flutter_native_splash` (sozlamasi `pubspec.yaml` da) va `tool/tag_srgb.py` (iOS rang profili yo‘q
+  PNG’ni Display P3 deb o‘qiydi — sRGB belgisi qo‘yiladi). Skript paketlar keraksiz qayta yozadigan manifest, Info.plist va pbxproj’ni qaytaradi.
 
 ## Tuzilma
 `lib/core` — API (dio, Bearer), sessiya, til, mavzu, umumiy vidjetlar; `lib/features/<nom>` — ekranlar va holat; `lib/router.dart` — 5 ta tab (har biri o‘z stekida).

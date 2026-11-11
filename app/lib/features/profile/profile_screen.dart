@@ -89,7 +89,7 @@ class HelpRows extends ConsumerWidget {
       MenuRow(icon: 'doc', label: l.appHelpDocs, onTap: () => context.push('/profile/help')),
       MenuRow(icon: 'edit', label: l.appContactUs, onTap: () => context.push('/profile/contacts')),
       if (phone.isNotEmpty)
-        MenuRow(icon: 'phone', label: phone, value: '24/7', onTap: () => launchUrl(Uri.parse(telHref(phone)))),
+        MenuRow(icon: 'phone', label: phone, value: l.branchOpen247, onTap: () => launchUrl(Uri.parse(telHref(phone)))),
       MenuRow(
         key: const ValueKey('lang-row'),
         icon: 'grid',
@@ -104,6 +104,7 @@ class HelpRows extends ConsumerWidget {
 Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     useSafeArea: true,
     builder: (ctx) {
       final l = L.of(ctx);

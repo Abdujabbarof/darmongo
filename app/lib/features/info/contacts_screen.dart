@@ -170,6 +170,7 @@ class _ContactFormState extends ConsumerState<ContactForm> {
     final l = L.of(context);
     final v = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       useSafeArea: true,
       builder: (ctx) => SafeArea(
         child: Padding(

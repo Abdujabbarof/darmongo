@@ -250,20 +250,28 @@ class MenuRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: DG.line))),
-          child: Row(
-            children: [
-              const SizedBox(width: 5),
-              DGIcon(icon, size: 18, color: danger ? DG.danger : DG.ink2),
-              const SizedBox(width: 17),
-              Expanded(child: Text(label, style: TextStyle(fontSize: 15, color: col))),
-              if (count != null && count! > 0) ...[CountBadge(count!, size: 22), const SizedBox(width: 12)],
-              if (value != null) ...[
-                Flexible(child: Text(value!, textAlign: TextAlign.end, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: DG.ink3))),
-                const SizedBox(width: 8),
+          // Yozuv qolgan joyni egallaydi; qiymat o‘z kengligida o‘ng chetda (ko‘pi bilan qatorning yarmi, so‘ng «…»).
+          child: LayoutBuilder(
+            builder: (context, c) => Row(
+              children: [
+                const SizedBox(width: 5),
+                DGIcon(icon, size: 18, color: danger ? DG.danger : DG.ink2),
+                const SizedBox(width: 17),
+                Expanded(child: Text(label, style: TextStyle(fontSize: 15, color: col))),
+                if (count != null && count! > 0) ...[CountBadge(count!, size: 22), const SizedBox(width: 12)],
+                if (value != null) ...[
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
+                    child: Text(value!,
+                        textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: DG.ink3)),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                if (!danger) const DGIcon('chev-r', size: 14, color: DG.ink3),
+                const SizedBox(width: 3),
               ],
-              if (!danger) const DGIcon('chev-r', size: 14, color: DG.ink3),
-              const SizedBox(width: 3),
-            ],
+            ),
           ),
         ),
       ),

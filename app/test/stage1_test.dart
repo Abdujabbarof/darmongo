@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:darmongo/core/geo.dart';
+import 'package:darmongo/core/widgets/ui.dart';
 
 import 'helpers.dart';
 
@@ -93,6 +94,22 @@ void main() {
     expect(find.text('Вход или регистрация'), findsOneWidget);
     expect(find.text('Профиль'), findsWidgets);
   });
+
+  // Har holat alohida test: bitta test ichida ProviderScope qayta yaratilmaydi (til saqlanib qoladi).
+  for (final (w, lang, value) in [(390.0, 'uz', 'O‘zbekcha'), (320.0, 'ru', 'Русский')]) {
+    testWidgets('I04b ${w.toInt()} $lang: menyu qatorlarida strelka bir chiziqda, qiymat strelka yonida', (tester) async {
+      setPhone(tester, width: w, height: 844);
+      await pumpApp(tester, initial: '/profile', locale: Locale(lang));
+      // const DGIcon’lar bitta nusxa — joyni har bir elementning o‘z RenderBox’idan olamiz.
+      final chevrons = find.byWidgetPredicate((x) => x is DGIcon && x.name == 'chev-r').evaluate().map((e) => e.renderObject! as RenderBox).toList();
+      expect(chevrons.length, 5);
+      final rights = chevrons.map((b) => b.localToGlobal(Offset(b.size.width, 0)).dx.roundToDouble()).toSet();
+      expect(rights.length, 1, reason: 'strelkalar bir xil x da: $rights');
+      final chevLeft = chevrons.last.localToGlobal(Offset.zero).dx;
+      expect(chevLeft - tester.getTopRight(find.text(value)).dx, moreOrLessEquals(8, epsilon: 0.5));
+      expect(chevLeft - tester.getTopRight(find.text('24/7')).dx, moreOrLessEquals(8, epsilon: 0.5));
+    });
+  }
 
   testWidgets('I05 → S37: ro‘yxat GET /pages dan, sahifa bo‘limlari va sotuvchi', (tester) async {
     setPhone(tester);

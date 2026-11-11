@@ -10,20 +10,29 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          DGLogo(height: 30),
-          SizedBox(height: 44),
-          SizedBox(
-            width: 120,
-            child: ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(2)),
-              child: LinearProgressIndicator(minHeight: 4, color: DG.primary, backgroundColor: DG.line),
+    // Dizayn (screens_app.i01): logotip markazi — ekran o‘rtasidan 20 px yuqorida, chiziq — 40 px pastda.
+    // Native ochilish ekrani (assets/launcher/splash.png) logotipni xuddi shu nuqtaga qo‘yadi — o‘tishda sakrash yo‘q.
+    return Scaffold(
+      body: LayoutBuilder(builder: (context, c) {
+        final cy = c.maxHeight / 2;
+        return Stack(children: [
+          Positioned(left: 0, right: 0, top: cy - 20 - 15, child: const Center(child: DGLogo(height: 30))),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: cy + 40,
+            child: const Center(
+              child: SizedBox(
+                width: 120,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                  child: LinearProgressIndicator(minHeight: 4, color: DG.primary, backgroundColor: DG.line),
+                ),
+              ),
             ),
           ),
-        ]),
-      ),
+        ]);
+      }),
     );
   }
 }

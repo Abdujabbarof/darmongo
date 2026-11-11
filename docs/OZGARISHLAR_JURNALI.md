@@ -315,4 +315,11 @@ Testlar: 78 (birlik, oqimlar, overflow — 320/360/390/430 × shrift 1,0/1,3 × 
 | A-03 | Tablar | Tab yozuvi tizim shriftiga qarab ko‘pi bilan 1,15 marta kattalashadi (boshqa matnlar — 1,3) | 320 px kenglikda 5 ta tab yozuvi sig‘ishi uchun |
 | A-04 | M2 / I08 | «Joylashuvimni aniqlash» va qidiruv ro‘yxat bilan birga aylanadi | 320×568 ekranda varaq sig‘maydi (overflow testi topdi) |
 | A-05 | S38 | Telegram, e-pochta, bosh ofis kartalari yo‘q — faqat aloqa markazi (saytdagidek) | Ma’lumot API’da yo‘q (dizaynda «[bot nomi]» kabi joy egallovchilar) |
+| A-06 | Ikonka, ochilish | Ilova ikonkasi — favicon kompozitsiyasi (siyoh fon, asosiy rangdagi belgi; Android — adaptiv + monoxrom). Native ochilish ekrani: iOS va Android 8–11 — oq fonda logotip I01 dagi joyida (Flutter I01 ga sakrashsiz o‘tadi); Android 12+ — oq fonda ilova ikonkasi | Dizaynda ilova ikonkasi yo‘q — brendning tayyor kichik belgisi (favicon) olindi; Android 12+ tizimi ochilish ekranida faqat doiradagi ikonkani ko‘rsatadi |
+
+Qurilmada tekshiruv (11.11): Android 16 emulyatori (Pixel, API 36) va iOS 27 simulyatori (iPhone 17) — ilova ochiladi, lokal API’ga ulanadi,
+filial (M2) va til (uz → ru) almashadi. Topilgan va tuzatilgan xatolar: varaqlar (M2, til, murojaat mavzusi) tab paneli ostida ochilardi —
+endi butun ekran ustida (dizayndagidek, `useRootNavigator`); profil menyusida qiymat («24/7», «O‘zbekcha») o‘ng chetga yopishmasdi
+(test qo‘shildi); I01 logotipi dizayndan 4–5 px siljigan edi; «24/7» i18n kalitiga o‘tkazildi. Android yig‘ishi uchun `compileSdk 37`
+va desugaring (`flutter_local_notifications`). Testlar: 80.
 

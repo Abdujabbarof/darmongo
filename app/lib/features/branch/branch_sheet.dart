@@ -20,6 +20,7 @@ final geoServiceProvider = Provider<GeoService>((ref) => const DeviceGeoService(
 Future<void> showBranchSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => const BranchSheet(),
