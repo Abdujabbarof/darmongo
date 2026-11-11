@@ -19,6 +19,10 @@ Maqsad: dizayn tugagach backend’ni yangilashda hech narsa unutilmasligi. Har b
 | P-02 | — | Och fondagi logotip rangi: A (#4DD0E1) amalda, B (#0097A7) tavsiya qilingan | Javob kutilmoqda |
 | D-60 | 09.11 | Birinchi tashrifdagi filial: joylashuv avtomatik so‘ralmaydi; sahifa DG-01 bilan ochiladi, panelda «Filialni tanlang». M2’da «Joylashuvimni aniqlash» bosilsa — eng yaqin faol filial belgilanadi. Foydalanuvchi tanlamaguncha `dg_branch` yozilmaydi (WEB_TZ §8.1) | Tasdiqlangan |
 | D-55 | 09.11 | «1 bosishda sotib olish» — faqat tanlangan filialdan olib ketish, to‘lov filialda, telefon profildan, buyurtma darhol yaratiladi; yetkazish bu oqimga kirmaydi | Tasdiqlangan |
+| D-61 | 10.11 | Mobil ilova — **mijoz ilovasi** (kuryer ilovasi keyin). Qamrov: saytning barcha mobil ekranlari, S05 (alifbo bo‘yicha dorilar) dan tashqari; D-56 dagi yashirin bo‘limlar ilovada ham yo‘q (APP_TZ §1) | Tasdiqlangan |
+| D-62 | 10.11 | Flutter, bitta kod — iOS va Android; faqat telefon, portret. API’ga to‘g‘ridan-to‘g‘ri `Authorization: Bearer` bilan; token — telefonning himoyalangan xotirasida (D-34, D-41 davomi) | Tasdiqlangan |
+| D-63 | 11.11 | Bildirishnomalar: ~~Android’da haqiqiy push (FCM)~~ — foydalanuvchi qarori (11.11): **ikkala platformada ham faqat ilova ichida** — S27b ro‘yxati, qo‘ng‘iroqchadagi son va lokal bildirishnoma (ilova ochiq bo‘lganda holat yangilansa). Firebase, BE-39 (FCM yuborish), BE-40 (`DELETE /devices`) va APP_TZ §11 dagi 5-bosqich hozircha qilinmaydi; keyin kerak bo‘lsa qo‘shiladi | Tasdiqlangan |
+| D-64 | 11.11 | Kod joylashuvi: bitta repozitoriy; ilova — alohida `app/` papkasida (`backend/` va `web/` yonida). Keyin kerak bo‘lsa, `app/` tarixi bilan alohida repozitoriyga ajratiladi | Tasdiqlangan |
 
 ## 2. Backend vazifalari
 | ID | Turi | Nima qilish kerak | Sabab | Ustuvorlik |
@@ -283,3 +287,12 @@ Xato (10.11, serverda topildi): xaritalar ko‘rinmasdi — faqat fon rangi. Sab
 
 Xarita belgilari (10.11, foydalanuvchi so‘rovi): `MapPin.kind` — `branch` (tomchi, ichida «+»), `home` (tomchi, ichida uy — yetkazish manzili: S16, S19, S20, S22c), `courier` (siyoh doira va oq skuter — dizayn `map_box` `courier`, boshqa belgilar ustida), `point` (oddiy nuqta — M2 joylashuv). Standart — `branch`.
 
+## 14. Mobil ilova — tayyorgarlik, 11.11.2026
+
+Foydalanuvchi: «ha, Caddyfile'ga qo'sh».
+
+| ID | Turi | Muammo | Holat |
+|---|---|---|---|
+| BE-38 | Joylash | Go API tashqariga ochiq emas edi (hamma so‘rov saytga ketardi, `/api/v1/*` → Next.js 404) — mobil ilova API’ga ulana olmaydi | Bajarildi: `deploy/Caddyfile` — `/api/v1/*` va `/healthz` → `api:8080`, qolgani → `web:3000`; Swagger yopiq. Sayt yo‘llari (`/api/proxy`, `/api/auth`) bilan to‘qnashmaydi. Server nginx’da bo‘lsa — `deploy/README.md` dagi `location` bloki. Go kodi o‘zgarmadi |
+
+Qarorlar: D-61…D-64 (§1). D-63 11.11 da o‘zgardi — bildirishnomalar faqat ilova ichida, push/Firebase (BE-39, BE-40, APP_TZ 5-bosqich) hozircha yo‘q.

@@ -15,5 +15,14 @@ www.{$DOMAIN} {
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	reverse_proxy web:3000
+	# BE-38: mobil ilova Go API’ga to‘g‘ridan-to‘g‘ri murojaat qiladi (Bearer token). Swagger tashqariga ochilmaydi.
+	handle /api/v1/* {
+		reverse_proxy api:8080
+	}
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+	handle {
+		reverse_proxy web:3000
+	}
 }

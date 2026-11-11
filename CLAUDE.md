@@ -16,6 +16,8 @@ Next.js’da yasash — tayyor dizayn (v3.2) va tayyor API (backend v0.2.1) asos
 |---|---|
 | `backend/` | Go API v0.2.1 (64 endpoint). Swagger: http://localhost:8080/swagger. **Faqat zarurat bo‘lsa va foydalanuvchi ruxsati bilan** o‘zgartiriladi |
 | `web/` | Siz yaratadigan Next.js loyihasi (sayt + `/admin`) |
+| `app/` | Flutter mobil ilova (mijoz) — `docs/APP_TZ.md` |
+| `design/app/` | Ilovaga xos ekranlar I01–I08 (390 px, PNG/SVG) |
 | `design/png/<o‘lcham>/` | Har bir ekranning ko‘rinishi — vizual namuna. O‘lchamlar: `1_Desktop_1440`, `2_Laptop_1280`, `3_Planshet_768`, `4_Mobil_390` |
 | `design/svg/<o‘lcham>/` | Xuddi shu ekranlar — vektor; aniq koordinata, rang, matn shu yerda |
 | `design/source/*.py` | Dizayn generatori: **o‘lchamlar, oraliqlar, ranglar va barcha matnlarning aniq manbasi** (`core.py` — tokenlar va komponentlar, `layout.py` — header/footer, `screens_*.py` — sayt ekranlari, `admin.py` — admin) |
@@ -42,6 +44,14 @@ Ekran kodlari: **S** — sayt sahifasi, **M** — oyna, **A** — admin. Fayl no
 - Tillar: **o‘zbek (standart) va rus** — barcha UI matnlari i18n kalitlari orqali; rus tarjimasini siz tayyorlaysiz.
 - Xarita: **Leaflet + OpenStreetMap** (kalitsiz). Push ruxsati oynasi (M9) saytda **ko‘rsatilmaydi**.
 - Mahsulot fotolari yo‘q — dizayndagi **joy egallovchi bloklar** qoladi (`image_url` bo‘lsa — rasm).
+
+## Mobil ilova (`app/`)
+- Topshiriq: **`docs/APP_TZ.md`** (D-61…D-64). Flutter, iOS + Android, faqat mijoz ilovasi; S05, admin va D-56 bo‘limlari yo‘q.
+- **Xatti-harakat manbai — tayyor sayt:** `web/` kodi, `web/tests/` va jurnaldagi W-01…W-41. Ilova mantiqan sayt bilan bir xil ishlaydi;
+  matnlar `web/messages/*.json` dan (ARB), ilovaga xos ekranlar I01–I08 — `design/app/` va `design/source/screens_app.py`.
+- API’ga to‘g‘ridan-to‘g‘ri (`Authorization: Bearer`, token — secure storage), manzil `--dart-define=API_BASE_URL=…`
+  (Android emulyator `http://10.0.2.2:8080`, iOS simulyator `http://localhost:8080`, demo — `https://darmongo.uz`).
+- Bildirishnomalar — faqat ilova ichida (S27b, lokal bildirishnoma), push/Firebase hozircha yo‘q (D-63, 11.11).
 
 ## Ish tartibi
 1. Avval `docs/WEB_TZ.md` va `docs/API_FIGMA.md` ni to‘liq o‘qing, `design/png/` dagi ekranlarni ko‘rib chiqing.

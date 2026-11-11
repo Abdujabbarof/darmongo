@@ -1,6 +1,6 @@
 # DarmonGo — server (darmongo.uz): PostgreSQL, API, sayt + admin va Caddy (HTTPS, Let’s Encrypt).
 # Serverda, /opt/darmongo papkasida:  docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-# Tashqariga faqat 80 va 443 ochiq; baza va API faqat ichki tarmoqda (API’ga sayt BFF orqali murojaat qiladi).
+# Tashqariga faqat 80 va 443 ochiq; baza ichki tarmoqda. API’ga sayt BFF orqali, mobil ilova esa Caddy orqali /api/v1/* da murojaat qiladi (BE-38).
 services:
   db:
     image: postgres:16-alpine
@@ -62,6 +62,7 @@ services:
       - caddy_config:/config
     depends_on:
       - web
+      - api
 
 volumes:
   dbdata:
