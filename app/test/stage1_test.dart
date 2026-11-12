@@ -142,7 +142,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Ismingiz'), 'Umar');
     await tester.enterText(find.widgetWithText(TextField, '90 123-45-67'), '901234567');
     await tester.enterText(find.widgetWithText(TextField, 'Xabaringiz'), 'Savol bor edi');
-    await tester.tap(find.text('Buyurtma, dori sifati, yetkazib berish…'));
+    await tester.tap(find.bySemanticsLabel('Mavzu: Buyurtma, dori sifati, yetkazib berish…'));
     await settle(tester);
     await tester.tap(find.text('Dori sifati'));
     await settle(tester);

@@ -172,8 +172,9 @@ class _ContactFormState extends ConsumerState<ContactForm> {
       context: context,
       useRootNavigator: true,
       useSafeArea: true,
+      isScrollControlled: true, // kichik ekranda 9/16 cheklovi 5 ta mavzuga yetmaydi — kontent balandligida, kerak bo‘lsa aylanadi
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(DG.pad + 4, 0, DG.pad + 4, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SheetHandle(),

@@ -323,3 +323,46 @@ endi butun ekran ustida (dizayndagidek, `useRootNavigator`); profil menyusida qi
 (test qo‘shildi); I01 logotipi dizayndan 4–5 px siljigan edi; «24/7» i18n kalitiga o‘tkazildi. Android yig‘ishi uchun `compileSdk 37`
 va desugaring (`flutter_local_notifications`). Testlar: 80.
 
+
+## 16. Mobil ilova — 2-bosqich (katalog), 12.11.2026
+
+Bajarildi (`app/lib/features/catalog`, `cart`, `home`):
+- **S01** — bosh sahifa: tezkor chiplar, banner slayderi, afzalliklar, «Maxsus toifalar» tablari, aksiya bannerlari, brendlar, SEO matni.
+- **Katalog sahifalari:**
+  - S02 — akkordeon;
+  - S03 — toifa: teg chiplari, qotib turuvchi «Filtrlar / saralash» paneli, «Yana 24 ta ko‘rsatish»;
+  - to‘plamlar (xitlar, yangilar, bo‘lib sotish) va S32 (chegirmalar);
+  - S06–S12 — brendlar, ishlab chiqaruvchilar, dori shakllari, moddalar va ularning sahifalari.
+- **S04** — qidiruv: tavsiyalar 250 ms dan keyin chiqadi, tablar, modda kartasi (W-12).
+- **M6** — filtrlar: qoralama, oldindan hisob «Ko‘rsatish — N ta», disjunktiv facet (saytdagidek).
+- **Savat** — `dg_cart`, saytdagi `cart.ts` formati; tab nishoni va M5 xabari.
+- **Sevimlilar** — mehmon kirish sahifasiga o‘tadi, mijoz uchun `PUT/DELETE /me/favorites/{id}` (optimistik).
+
+So‘rovlar saytdagi `apiProductQuery` va `parseFilters` bilan bir xil (birlik testlari bor). 401 bo‘lsa, katalog so‘rovi tokensiz qayta yuboriladi (sayt `getProducts`).
+S05 ilovada yo‘q (APP_TZ), D-56 bo‘limlari yashirin.
+
+**Testlar: 139.**
+- 2-bosqich oqimlari — 22 ta.
+- Overflow: 15 ta katalog yo‘li, M6, saralash varag‘i va S38 mavzu varag‘i × 320/360/390/430 × shrift 1,0/1,3 × uz/ru.
+- Golden: S02, S03, M6, S04, S06 (390×844).
+
+| ID | Ekran | Aniqlik (dizayn / topshiriqdan farq) | Sabab |
+|---|---|---|---|
+| A-07 | Katalog sahifalari | Non bo‘laklari yo‘q — I03 orqaga tugmasi; sarlavha app bar’da va sahifada (S37 kabi) | I03 — ichki sahifa shabloni; ilovada orqaga qaytish app bar orqali |
+| A-08 | S02 | App bar’da qidiruv ikonkasi; sahifa pastida 4 ta ma’lumotnoma qatori (Brendlar, Ishlab chiqaruvchilar, Dori shakllari, Moddalar) | Ilovada saytdagi sarlavha menyusi va footer yo‘q — ma’lumotnomalarga kirish yo‘li shu |
+| A-09 | Chiplar | Ko‘rinishi 34 px (dizayndagidek), bosiladigan joyi 44 px | Mobil qurilmada bosish maydoni kamida 44 px |
+| A-10 | S03, M6 | Saralash — pastki varaq (radio ro‘yxat); M6 — butun ekranli oyna, tab paneli ustida | Saytdagi ochiluvchi ro‘yxat o‘rniga mobil naqsh |
+| A-11 | S04 | Tepada qidiruv maydoni, yozish paytida tavsiyalar paneli; Enter bosilsa — natijalar. Ma’lumotnomalardagi qidiruv ham Enter bilan qo‘llanadi (saytdagidek) | Ilovada saytdagi sarlavha qidiruvi yo‘q |
+| A-12 | S01 | «Barchasi ›» havolasi sarlavhada, «Barchasini ko‘rish» tugmasi ro‘yxat ostida — ikkalasi ham bor | I02 va S01 dizayni |
+| A-13 | S01 | «Dorilar alifbo bo‘yicha» sarlavhasi yo‘q, uning ostidagi tugmalar qoldi: «Dori shakli bo‘yicha qidirish» → S10, «Katalogga o‘tish» → S02. SEO matni bor | S05 APP_TZ doirasidan tashqarida |
+| A-14 | Mahsulot kartalari | Sevimlilar holati sessiya bo‘yicha umumiy: mahsulotning barcha kartalarida birdaniga o‘zgaradi | Ilovada tablar o‘z stekini saqlaydi — bitta mahsulotning bir nechta kartasi bir vaqtda ochiq turadi |
+| A-15 | S13 | Karta `/product/:id` ga olib boradi — hozircha «keyingi bosqichda» ekrani | S13 — 3-bosqichda |
+| A-16 | S06 | Harf tanlanganda sahifa tepaga qaytadi | «Mashhur brendlar» bloki yashirinadi, aks holda ro‘yxatning o‘rtasi ko‘rinib qoladi; saytda havola sahifani tepadan ochadi |
+
+**Topilgan va tuzatilgan xatolar:**
+- 320×568 ekranda saralash varag‘i va S38 mavzu varag‘i sig‘masdi: standart varaq balandligi ekranning 9/16 qismi bilan cheklangan. Endi varaq kontent balandligida, kerak bo‘lsa aylanadi.
+- Mashhur brend va dori shakli plitkalari shrift 1,3 da 1–3 px ga toshardi. Endi qatordagi plitkalar teng balandlikda (saytdagi `h-full` kabi).
+- S04 qidiruv maydonida mavzudagi oq fon va chegara ko‘rinardi.
+- Test yordamchisi (`pumpApp`) bitta test ichida qayta chaqirilganda sahifa almashmasdi. Shu sabab 1-bosqich overflow testi aslida faqat bosh sahifani tekshirgan. Tuzatildi — endi barcha yo‘llar tekshiriladi va o‘tadi.
+
+Kuzatuv (backend seed, o‘zgartirilmadi): «Diklofenak gel 1% 40 g» uchun chegirma −1% (15 100 → 15 000 so‘m).

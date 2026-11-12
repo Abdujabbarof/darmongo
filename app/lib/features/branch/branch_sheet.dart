@@ -159,6 +159,7 @@ class _LocateState extends ConsumerState<_Locate> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DGButton(
+          key: const ValueKey('geo-locate'),
           label: busy ? l.branchLocating : l.branchLocate,
           icon: 'locate',
           kind: ButtonKind.outline,

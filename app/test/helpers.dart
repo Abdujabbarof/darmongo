@@ -31,14 +31,31 @@ class FakeApi implements HttpClientAdapter {
 
   Object? _route(RequestOptions o) {
     final p = o.uri.path.replaceFirst('/api/v1', '');
+    final q = o.uri.queryParameters;
     if (extra.containsKey('${o.method} $p')) return extra['${o.method} $p'];
     return switch ((o.method, p)) {
       ('GET', '/settings/public') => fixture('settings_public'),
-      ('GET', '/branches') => o.uri.queryParameters.containsKey('lat') ? fixture('branches_near') : fixture('branches'),
+      ('GET', '/branches') => q.containsKey('lat') ? fixture('branches_near') : fixture('branches'),
       ('GET', '/pages') => fixture('pages'),
       ('GET', '/pages/offer') => fixture('page_offer'),
       ('GET', '/geo/check') => fixture('geo_check'),
       ('POST', '/feedback') => '{"id": 42}',
+      // Katalog (2-bosqich): lokal backend javoblari
+      ('GET', '/home') => fixture('home'),
+      ('GET', '/categories') => fixture('categories'),
+      ('GET', '/products') => q.containsKey('q')
+          ? fixture('products_para')
+          : q['category'] == 'medicines'
+              ? fixture(q.containsKey('offset') ? 'products_medicines_p2' : 'products_medicines')
+              : fixture('products_pain'),
+      ('GET', '/search/suggest') => fixture('suggest_para'),
+      ('GET', '/brands') => q.containsKey('q') ? fixture('brands_para') : fixture('brands'),
+      ('GET', '/brands/Nurofen') => fixture('brand_nurofen'),
+      ('GET', '/manufacturers') => fixture('manufacturers'),
+      ('GET', '/forms') => fixture('forms'),
+      ('GET', '/substances') => q.containsKey('q') ? fixture('substances_para') : fixture('substances'),
+      ('GET', '/substances/paracetamol') => fixture('substance_paracetamol'),
+      ('PUT' || 'DELETE', _) when p.startsWith('/me/favorites/') => '{}',
       _ => null,
     };
   }
@@ -103,7 +120,9 @@ Future<void> pumpApp(WidgetTester tester,
   final dio = Dio(BaseOptions(baseUrl: 'http://test/api/v1', validateStatus: (_) => true))..httpClientAdapter = e.api;
   final router = buildRouter();
   if (initial != '/') router.go(initial);
+  // UniqueKey: bir testda qayta chaqirilsa — yangi daraxt va yangi ProviderContainer (DarmonGoApp routerni holatida saqlaydi).
   await tester.pumpWidget(ProviderScope(
+    key: UniqueKey(),
     overrides: [
       sharedPreferencesProvider.overrideWithValue(sp),
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(e.token)),

@@ -8,12 +8,15 @@ import 'icon_paths.dart';
 
 /// Chiziqli ikonka (24×24, chiziq 1,7) — web/components/ui/Icon.tsx dan.
 class DGIcon extends StatelessWidget {
-  const DGIcon(this.name, {super.key, this.size = 20, this.color, this.strokeWidth = 1.7});
+  const DGIcon(this.name, {super.key, this.size = 20, this.color, this.strokeWidth = 1.7, this.filled = false});
 
   final String name;
   final double size;
   final Color? color;
   final double strokeWidth;
+
+  /// Ichi bo‘yalgan (sevimlilardagi yurak — saytda `fill-danger`).
+  final bool filled;
 
   static const _mark =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 77.32 40.814" fill="#000000"><path d="M0 20.545c0-5.278 4.277-9.555 9.555-9.555h15.976L39.238 30.1H9.555C4.277 30.1 0 25.822 0 20.545z"/><path d="M57.047-.014C68.242-.014 77.32 9.205 77.32 20.4c0 11.195-9.078 20.414-20.273 20.414h-10.57L39.238 30.1h17.809a9.555 9.555 0 0 0 0-19.11H25.523L17.664-.014z"/></svg>';
@@ -26,7 +29,7 @@ class DGIcon extends StatelessWidget {
       return SizedBox(width: size, height: size, child: Center(child: SvgPicture.string(_mark, width: size, height: size * 0.53, colorFilter: filter)));
     }
     final body = iconPaths[name] ?? '';
-    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="$strokeWidth" '
+    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${filled ? '#000000' : 'none'}" stroke="#000000" stroke-width="$strokeWidth" '
         'stroke-linecap="round" stroke-linejoin="round">$body</svg>';
     return SvgPicture.string(svg, width: size, height: size, colorFilter: filter);
   }

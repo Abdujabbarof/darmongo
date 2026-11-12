@@ -18,6 +18,12 @@ const pairs = [
   ["I08", "design/app/png/I08_Joylashuv_ruxsati_yoq__App_390.png"],
   ["S37", "design/png/4_Mobil_390/S37_Malumot_sahifasi_shabloni__4_Mobil_390.png"],
   ["S38", "design/png/4_Mobil_390/S38_Kontaktlar__4_Mobil_390.png"],
+  // 2-bosqich — katalog
+  ["S02", "design/png/4_Mobil_390/S02_Katalog__4_Mobil_390.png"],
+  ["S03", "design/png/4_Mobil_390/S03_Toifa_sahifasi__4_Mobil_390.png"],
+  ["M6", "design/png/4_Mobil_390/M6_Mobil_filtrlar__4_Mobil_390.png"],
+  ["S04", "design/png/4_Mobil_390/S04_Qidiruv_natijalari__4_Mobil_390.png"],
+  ["S06", "design/png/4_Mobil_390/S06_Brendlar__4_Mobil_390.png"],
 ];
 const img = (p) => `data:image/png;base64,${fs.readFileSync(p).toString("base64")}`;
 const cells = pairs

@@ -5,10 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../cart/cart.dart';
 import 'connectivity.dart';
-
-/// Savatdagi pozitsiyalar soni — 3-bosqichda savat holatidan olinadi.
-final cartCountProvider = Provider<int>((ref) => 0);
 
 /// Ilova qobig‘i: pastki 5 ta tab, har biri o‘z stekini saqlaydi (APP_TZ §4, screens_app.py `tab_bar`).
 class AppShell extends ConsumerWidget {

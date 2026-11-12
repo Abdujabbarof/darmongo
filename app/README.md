@@ -21,7 +21,7 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 | Buyruq | Nima |
 |---|---|
 | `flutter analyze` | lint |
-| `flutter test` | birlik, vidjet, overflow (320–430 px, shrift 1,3, uz/ru) va golden testlar |
+| `flutter test` | birlik, vidjet, overflow (320–430 px, shrift 1,3, uz/ru) va golden testlar. API javoblari — `test/fixtures/*.json` (lokal API seed’idan olingan; `test/helpers.dart` → `FakeApi`) |
 | `flutter test --update-goldens test/golden_test.dart` | golden’larni yangilash |
 | `node tool/golden_report.mjs hisobot.png` | golden va dizaynni yonma-yon solishtirish |
 
@@ -35,3 +35,5 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 
 ## Tuzilma
 `lib/core` — API (dio, Bearer), sessiya, til, mavzu, umumiy vidjetlar; `lib/features/<nom>` — ekranlar va holat; `lib/router.dart` — 5 ta tab (har biri o‘z stekida).
+Katalog sahifalari (`catalogRoutes()`) har bir tab ildiziga qo‘shiladi — sahifa ochilgan tabda qoladi. `features/catalog`: `query.dart` — sayt `apiProductQuery`/`parseFilters`
+nusxasi, `catalog_data.dart` — so‘rovlar va provayderlar, `listing.dart` — ro‘yxat (filtrlar, saralash, «Yana…»), `filter_sheet.dart` — M6; `features/cart` — savat (`dg_cart`, sayt formati).

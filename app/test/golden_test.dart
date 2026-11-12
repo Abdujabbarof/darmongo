@@ -5,14 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:darmongo/core/geo.dart';
 import 'package:darmongo/core/theme/theme.dart';
-import 'package:darmongo/core/widgets/ui.dart';
 import 'package:darmongo/features/startup/startup_screens.dart';
 import 'package:darmongo/l10n/app_localizations.dart';
 
 import 'helpers.dart';
 
 /// Golden’lar — 390×844 (dizayn freymi bilan bir o‘lcham). Yangilash: `flutter test --update-goldens test/golden_test.dart`.
-/// Dizayn bilan yonma-yon hisobot: `python3 tool/golden_report.py`.
+/// Dizayn bilan yonma-yon hisobot: `node tool/golden_report.mjs`.
 void main() {
   Future<void> standalone(WidgetTester tester, Widget screen) async {
     setPhone(tester);
@@ -76,7 +75,7 @@ void main() {
     await pumpApp(tester, env: TestEnv(geo: FakeGeo(const GeoFail(GeoFailReason.denied))));
     await tester.tap(find.byKey(const ValueKey('branch-pill')));
     await settle(tester);
-    await tester.tap(find.byType(DGButton).first);
+    await tester.tap(find.byKey(const ValueKey('geo-locate')));
     await settle(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/I08.png'));
   });
@@ -91,6 +90,41 @@ void main() {
     setPhone(tester);
     await pumpApp(tester, initial: '/profile/contacts');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S38.png'));
+  });
+
+  // 2-bosqich — katalog (tanlangan filial: DG-01)
+  const branch = {'dg_branch': '{"id":1,"name":"DarmonGo — Yunusobod (DG-01)","is247":true,"mode":"pickup"}'};
+
+  testWidgets('S02', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/catalog', prefs: branch);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S02.png'));
+  });
+
+  testWidgets('S03', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/c/pain', prefs: branch);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S03.png'));
+  });
+
+  testWidgets('M6', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/c/pain', prefs: branch);
+    await tester.tap(find.byKey(const ValueKey('filters-open')));
+    await settle(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/M6.png'));
+  });
+
+  testWidgets('S04', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/search?q=para', prefs: branch);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S04.png'));
+  });
+
+  testWidgets('S06', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/brands', prefs: branch);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S06.png'));
   });
 
   testWidgets('I04b ru', (tester) async {
