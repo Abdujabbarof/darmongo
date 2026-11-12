@@ -1,0 +1,422 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:darmongo/core/api/api_client.dart';
+import 'package:darmongo/core/format.dart';
+import 'package:darmongo/core/session.dart';
+import 'package:darmongo/core/widgets/ui.dart';
+import 'package:darmongo/features/cart/cart.dart';
+import 'package:darmongo/features/checkout/checkout_data.dart';
+import 'package:darmongo/features/checkout/models.dart';
+import 'package:darmongo/features/checkout/parts.dart';
+import 'package:darmongo/features/order/order_track_screen.dart';
+import 'package:darmongo/l10n/app_localizations_ru.dart';
+import 'package:darmongo/l10n/app_localizations_uz.dart';
+
+import 'helpers.dart';
+
+/// Sahifaning vertikal aylanuvchi qismi.
+final _v = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+
+/// Element qurilguncha pastga aylantiradi va ekran o‘rtasiga olib keladi (stage2_test `reveal`).
+/// Aylantirish — dasturiy (`jumpTo`): sahifa o‘rtasidagi xarita barmoq harakatini o‘ziga oladi.
+Future<void> reveal(WidgetTester tester, Finder f) async {
+  for (var i = 0; i < 60 && f.evaluate().isEmpty; i++) {
+    final pos = tester.state<ScrollableState>(_v.first).position;
+    if (pos.pixels >= pos.maxScrollExtent) break;
+    pos.jumpTo((pos.pixels + 300).clamp(0, pos.maxScrollExtent));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await Scrollable.ensureVisible(f.evaluate().first, alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await reveal(tester, find.byKey(ValueKey(key)));
+  await tester.tap(find.byKey(ValueKey(key)));
+  await settle(tester);
+}
+
+/// Savat: Paratsetamol 2 qadoq + Omeprazol 2 blister (quote_pickup fixture’i bilan bir xil).
+String cartJson({bool rx = false}) => jsonEncode([
+      {'product_id': 1, 'mode': 'pack', 'qty': 2, 'selected': true},
+      {'product_id': 54, 'mode': 'unit', 'qty': 2, 'selected': true},
+      if (rx) {'product_id': 103, 'mode': 'pack', 'qty': 1, 'selected': true},
+    ]);
+
+TestEnv loggedIn({bool rx = false, FakeApi? api}) => TestEnv(api: api, token: 'test-token', prefs: {'dg_cart': cartJson(rx: rx)});
+
+List<RequestOptions> sent(FakeApi api, String method, String path) =>
+    api.requests.where((r) => r.method == method && r.uri.path == '/api/v1$path').toList();
+
+Map<String, dynamic> bodyOf(RequestOptions r) => FakeApi.body(r);
+
+final l = LUz();
+
+void main() {
+  group('birlik: savat va xatolar', () {
+    test('Shortage.fromError — insufficient_stock tafsilotlari', () {
+      final raw = jsonDecode(FakeApi.fixture('err_insufficient')) as Map<String, dynamic>;
+      final e = ApiException(409, 'insufficient_stock', '', raw['body']['details'] as Map<String, dynamic>);
+      final s = Shortage.fromError(e);
+      expect(s, hasLength(1));
+      expect(s.first.productId, 40);
+      expect(s.first.analogs, isNotEmpty);
+      expect(Shortage.fromError(const ApiException(422, 'delivery_out_of_zone')), isEmpty);
+    });
+
+    test('ru: ko‘plik shakllarida `#` qolmagan — son qo‘yiladi (gen_l10n `#` ni almashtirmaydi)', () {
+      final arb = jsonDecode(File('lib/l10n/app_ru.arb').readAsStringSync()) as Map<String, dynamic>;
+      expect([for (final e in arb.entries) if (!e.key.startsWith('@') && '${e.value}'.contains('#')) e.key], isEmpty);
+      final ru = LRu();
+      expect(ru.listingProductsCount(1), '1 товар');
+      expect(ru.listingProductsCount(2), '2 товара');
+      expect(ru.listingProductsCount(5), '5 товаров');
+      expect(ru.checkoutMoreBranches(21), 'Ещё 21 филиал');
+    });
+
+    test('orderErrorText: ma’lum kodlar va noma’lum', () {
+      expect(orderErrorText(l, const ApiException(422, 'rx_delivery_not_allowed')), l.orderErrorsRxDeliveryNotAllowed);
+      expect(orderErrorText(l, const ApiException(0, 'network_error')), l.orderErrorsNetworkError);
+      expect(orderErrorText(l, const ApiException(500, 'boom')), l.orderErrorsUnknown);
+      expect(orderErrorText(l, Exception('x')), l.orderErrorsNetworkError);
+    });
+
+    test('PhoneFormatter: +998 bilan va usiz', () {
+      TextEditingValue f(PhoneFormatter p, String t) => p.formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: t));
+      expect(f(PhoneFormatter(), '901234567').text, '90 123-45-67');
+      expect(f(PhoneFormatter(), '998901234567').text, '90 123-45-67');
+      expect(f(PhoneFormatter(withCode: true), '+998 9').text, '+998 9');
+      expect(f(PhoneFormatter(withCode: true), '+998 90 123-45-678').text, '+998 90 123-45-67');
+      expect(f(PhoneFormatter(withCode: true), '901').text, '+998 90 1');
+      expect(f(PhoneFormatter(withCode: true), '+998 ').text, '');
+      expect(isValidPhone('+998 90 123-45-67'), isTrue);
+      expect(isValidPhone('90 123-45'), isFalse);
+    });
+
+    test('Order: holat, kod, yakuniy holat', () {
+      final o = Order.fromJson(jsonDecode(FakeApi.fixture('order_transit')) as Map<String, dynamic>);
+      expect(o.status, OrderStatus.inTransit);
+      expect(o.isDelivery, isTrue);
+      expect(o.code, o.handoverCode);
+      expect(o.courier, isNotNull);
+      expect(o.status.isFinal, isFalse);
+      final c = Order.fromJson(jsonDecode(FakeApi.fixture('order_cancelled')) as Map<String, dynamic>);
+      expect(c.status.isFinal, isTrue);
+      expect(orderHead(l, c), l.orderHeadCancelled);
+    });
+
+    test('Quote: to‘lov usullari va qatorlar', () {
+      final q = Quote.fromJson(jsonDecode(FakeApi.fixture('quote_delivery')) as Map<String, dynamic>);
+      expect(q.fulfillment, Fulfillment.delivery);
+      expect(q.paymentMethods, [PaymentMethod.payme, PaymentMethod.click, PaymentMethod.card]);
+      expect(q.lines.map((x) => x.key), ['1:pack', '54:unit']);
+    });
+  });
+
+  group('S13, S14, M4', () {
+    testWidgets('S13: narx, rejim, savatga qo‘shish, pastki panel; tablar yashirin', (tester) async {
+      setPhone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env: env, initial: '/product/1');
+      expect(find.text('Paratsetamol 500 mg №20'), findsWidgets);
+      expect(find.text(l.pdpBadgeOtc), findsOneWidget);
+      expect(find.text(l.bottomNavCatalog), findsNothing, reason: 'S13 — tablarsiz (I03)');
+      expect(find.byKey(const ValueKey('sticky-add')), findsOneWidget);
+      // Bo‘lib sotiladi: blister rejimi — narx blister bo‘yicha
+      await reveal(tester, find.byKey(const ValueKey('mode-segment')));
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('mode-segment')), matching: find.text('Blister')));
+      await settle(tester);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('pdp-price'))).data, formatPrice(1800, 'uz'));
+      await tester.tap(find.byKey(const ValueKey('sticky-add')));
+      await settle(tester);
+      final c = providerOf(tester, cartProvider);
+      expect(c.single.productId, 1);
+      expect(c.single.mode, CartMode.unit);
+      expect(find.byType(SnackBar), findsOneWidget, reason: 'M5');
+      expect(tester.getRect(find.byType(SnackBar)).bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const ValueKey('sticky-add'))).top),
+          reason: 'M5 pastki panel ustida — uni yopmaydi');
+    });
+
+    testWidgets('S14: filiallar ro‘yxati, 24/7, «Shu filialdan olish» → S13 ga qaytadi', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, initial: '/product/1');
+      await reveal(tester, find.textContaining(l.pdpTabBranches));
+      await tester.tap(find.textContaining(l.pdpTabBranches).first);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('branch-stock-list')), findsOneWidget);
+      expect(find.text(l.bottomNavCatalog), findsOneWidget, reason: 'S14 — tablar ko‘rinadi');
+      await tester.tap(find.byKey(const ValueKey('branch-stock-view')).first);
+      await tester.tap(find.text(l.branchStockMap));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('branch-stock-map')), findsOneWidget);
+      await tester.tap(find.text(l.branchStockList));
+      await settle(tester);
+      await tester.tap(find.text(l.branchStockPickHere).first);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('buy-box')), findsOneWidget);
+    });
+
+    testWidgets('M4: mehmon → kirish → oyna → buyurtma → S19', (tester) async {
+      setPhone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env: env, initial: '/product/1');
+      await tapKey(tester, 'quick-buy-open');
+      expect(find.byKey(const ValueKey('login-phone')), findsOneWidget, reason: 'mehmon — S21');
+      await login(tester);
+      expect(find.byKey(const ValueKey('quick-buy')), findsOneWidget);
+      expect(find.text(l.quickBuyPayAtBranch), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('quick-buy-submit')));
+      await settle(tester);
+      final order = sent(env.api, 'POST', '/orders').single;
+      expect(bodyOf(order), containsPair('source', 'quick'));
+      expect(bodyOf(order), containsPair('payment_method', 'cash'));
+      expect(order.headers['Idempotency-Key'], isNotEmpty);
+      expect(find.byKey(const ValueKey('order-accepted')), findsOneWidget);
+      expect(find.byKey(const ValueKey('order-code')), findsOneWidget);
+    });
+  });
+
+  group('S15', () {
+    testWidgets('savat: narx quote’dan, filial kartasi, tanlash va o‘chirish', (tester) async {
+      setPhone(tester);
+      final env = loggedIn();
+      await pumpApp(tester, env: env, initial: '/cart');
+      expect(find.byKey(const ValueKey('cart-branch')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('cart-sticky-total'))).data, formatPrice(15000, 'uz'));
+      expect(find.text(l.bottomNavCatalog), findsOneWidget, reason: 'S15 — tab ildizi');
+      final q = sent(env.api, 'POST', '/checkout/quote').last;
+      expect(bodyOf(q)['items'], [
+        {'product_id': 1, 'mode': 'pack', 'qty': 2},
+        {'product_id': 54, 'mode': 'unit', 'qty': 2},
+      ]);
+      // Hammasini tanlashdan olib tashlash — tugma nofaol, narx so‘ralmaydi
+      await tester.tap(find.byKey(const ValueKey('select-all')));
+      await settle(tester);
+      expect(tester.widget<DGButton>(find.byKey(const ValueKey('cart-go'))).onPressed, isNull);
+    });
+
+    testWidgets('Rx: yetkazishda ogohlantirish, «Olib ketishni tanlash»', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: loggedIn(rx: true), initial: '/cart');
+      await tester.tap(find.text(l.checkoutDelivery).first);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('delivery-blocked')), findsOneWidget);
+      await tapKey(tester, 'delivery-blocked');
+      await tester.tap(find.text(l.cartPageChoosePickup));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('delivery-blocked')), findsNothing);
+    });
+
+    testWidgets('yetishmovchilik: analog bilan almashtirish', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester,
+          env: TestEnv(token: 'test-token', prefs: {
+            'dg_cart': jsonEncode([
+              {'product_id': 40, 'mode': 'pack', 'qty': 1, 'selected': true},
+            ]),
+          }),
+          initial: '/cart');
+      expect(find.byKey(const ValueKey('shortage-40')), findsOneWidget);
+      await reveal(tester, find.text(l.cartPageReplace));
+      await tester.tap(find.text(l.cartPageReplace).first);
+      await settle(tester);
+      expect(providerOf(tester, cartProvider).single.productId, isNot(40));
+    });
+  });
+
+  group('rasmiylashtirish', () {
+    testWidgets('olib ketish: S15 → S16 → S18 (naqd) → S19 — olish kodi, savatdan o‘chadi', (tester) async {
+      setPhone(tester);
+      final env = loggedIn();
+      await pumpApp(tester, env: env, initial: '/cart');
+      await tester.tap(find.byKey(const ValueKey('cart-go')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('checkout-method')), findsOneWidget);
+      expect(find.text(l.bottomNavCatalog), findsNothing, reason: 'S16 — tablarsiz');
+      await reveal(tester, find.byKey(const ValueKey('chosen-branch')));
+      await tapKey(tester, 'summary-submit');
+      expect(find.byKey(const ValueKey('payment')), findsOneWidget);
+      await tapKey(tester, 'pay-cash');
+      await tapKey(tester, 'summary-submit');
+      final order = sent(env.api, 'POST', '/orders').single;
+      expect(bodyOf(order), containsPair('payment_method', 'cash'));
+      expect(bodyOf(order), containsPair('fulfillment', 'pickup'));
+      expect(bodyOf(order)['branch_id'], isNotNull);
+      expect(find.byKey(const ValueKey('order-accepted')), findsOneWidget);
+      expect(find.byKey(const ValueKey('order-code')), findsOneWidget);
+      expect(providerOf(tester, cartProvider), isEmpty);
+      expect(providerOf(tester, checkoutDraftProvider), isNull);
+      await tapKey(tester, 'track-order');
+      expect(find.byKey(const ValueKey('order-track')), findsOneWidget);
+    });
+
+    testWidgets('yetkazish: saqlangan manzil → S18 (Payme) → S19 → kuzatish', (tester) async {
+      setPhone(tester);
+      final env = loggedIn();
+      await pumpApp(tester, env: env, initial: '/cart');
+      await tester.tap(find.text(l.checkoutDelivery).first);
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('cart-go')));
+      await settle(tester);
+      await reveal(tester, find.text(l.accountLabelHome));
+      await tester.tap(find.text(l.accountLabelHome));
+      await settle(tester);
+      await reveal(tester, find.byKey(const ValueKey('delivery-info')));
+      await tapKey(tester, 'summary-submit');
+      expect(find.byKey(const ValueKey('pay-cash')), findsOneWidget);
+      await tapKey(tester, 'summary-submit');
+      final order = bodyOf(sent(env.api, 'POST', '/orders').single);
+      expect(order['fulfillment'], 'delivery');
+      expect(order['payment_method'], 'payme');
+      expect(order['address_id'], 28);
+      expect(find.byKey(const ValueKey('order-accepted')), findsOneWidget);
+    });
+
+    testWidgets('mehmon: «Rasmiylashtirish» → S21 → S16', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: TestEnv(prefs: {'dg_cart': cartJson()}), initial: '/cart');
+      await tester.tap(find.byKey(const ValueKey('cart-go')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('login-phone')), findsOneWidget);
+      await login(tester);
+      expect(find.byKey(const ValueKey('checkout-method')), findsOneWidget);
+    });
+
+    testWidgets('S18: aloqa uzilsa — qayta urinishda o‘sha Idempotency-Key', (tester) async {
+      setPhone(tester);
+      var calls = 0;
+      final api = FakeApi(extra: {
+        'POST /orders': (RequestOptions o) {
+          calls++;
+          if (calls == 1) throw DioException.connectionError(requestOptions: o, reason: 'offline');
+          return FakeApi.fx('order_pickup');
+        },
+      });
+      await pumpApp(tester, env: loggedIn(api: api), initial: '/cart');
+      await tester.tap(find.byKey(const ValueKey('cart-go')));
+      await settle(tester);
+      await tapKey(tester, 'summary-submit');
+      await tapKey(tester, 'summary-submit');
+      await reveal(tester, find.byKey(const ValueKey('submit-error')));
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('submit-error')), matching: find.text(l.checkoutRetry)));
+      await settle(tester);
+      final keys = sent(api, 'POST', '/orders').map((r) => r.headers['Idempotency-Key']).toList();
+      expect(keys, hasLength(2));
+      expect(keys[0], keys[1]);
+      expect(find.byKey(const ValueKey('order-accepted')), findsOneWidget);
+    });
+  });
+
+  group('S20 va M7', () {
+    testWidgets('kuzatish: 10 soniyada yangilanadi, kuryer kartasi', (tester) async {
+      setPhone(tester);
+      var n = 0;
+      final api = FakeApi(extra: {'GET /orders/347': (RequestOptions o) => FakeApi.fx(++n == 1 ? 'order_delivery' : 'order_transit')});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/347');
+      expect(find.byKey(const ValueKey('order-head')), findsOneWidget);
+      expect(find.byKey(const ValueKey('courier')), findsNothing);
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      await reveal(tester, find.byKey(const ValueKey('courier')));
+      await reveal(tester, find.byKey(const ValueKey('track-code')));
+    });
+
+    testWidgets('M7: bekor qilish → holat «Bekor qilindi»', (tester) async {
+      setPhone(tester);
+      final env = TestEnv(token: 'test-token');
+      await pumpApp(tester, env: env, initial: '/profile/order/346');
+      await tapKey(tester, 'cancel-open');
+      expect(find.byKey(const ValueKey('cancel-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('cancel-confirm')));
+      await settle(tester);
+      expect(sent(env.api, 'POST', '/orders/346/cancel'), hasLength(1));
+      expect(find.byKey(const ValueKey('cancel-open')), findsNothing);
+      tester.state<ScrollableState>(_v.first).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusCancelled)), findsOneWidget);
+    });
+
+    testWidgets('M7: kech qolindi → ma’lumot kartasi', (tester) async {
+      setPhone(tester);
+      final api = FakeApi(extra: {'POST /orders/346/cancel': FakeApi.fx('err_cancel_late')});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/346');
+      await tapKey(tester, 'cancel-open');
+      await tester.tap(find.byKey(const ValueKey('cancel-confirm')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('cancel-error')), findsOneWidget);
+      expect(find.text(l.cancelLateTitle), findsOneWidget);
+    });
+
+    testWidgets('S20: sessiya yo‘q (401) — kirish taklifi', (tester) async {
+      setPhone(tester);
+      final api = FakeApi(extra: {'GET /orders/346': (401, '{"error":"unauthorized"}')});
+      await pumpApp(tester, env: TestEnv(api: api), initial: '/profile/order/346');
+      expect(find.text(l.loginGetCode), findsOneWidget);
+    });
+  });
+
+  group('S21', () {
+    testWidgets('telefon → noto‘g‘ri kod → to‘g‘ri kod → «Tanishib olaylik» → profil saqlanadi', (tester) async {
+      setPhone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env: env, initial: '/profile');
+      await tester.tap(find.text(l.appGuestLogin));
+      await settle(tester);
+      await tester.enterText(find.byKey(const ValueKey('login-phone')), '901234567');
+      await settle(tester);
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('login-phone'))).controller!.text, '90 123-45-67');
+      await tester.tap(find.byKey(const ValueKey('login-request')));
+      await settle(tester);
+      expect(bodyOf(sent(env.api, 'POST', '/auth/otp/request').single), {'phone': '+998901234567'});
+      await tester.enterText(find.byKey(const ValueKey('login-code')), '1112');
+      await settle(tester);
+      expect(find.text(l.loginCodeWrong), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('login-code')), '1111');
+      await settle(tester);
+      expect(bodyOf(sent(env.api, 'POST', '/auth/otp/verify').last), containsPair('accept_terms', true));
+      expect(find.text(l.loginProfileTitle), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('login-name')), 'Umar');
+      await tester.tap(find.byKey(const ValueKey('login-profile-save')));
+      await settle(tester);
+      expect(bodyOf(sent(env.api, 'PATCH', '/me').single), {'name': 'Umar', 'lang': 'uz'});
+      expect(providerOf(tester, sessionProvider).loggedIn, isTrue);
+      expect(find.byKey(const ValueKey('login-phone')), findsNothing);
+    });
+
+    testWidgets('telefon to‘liq emas va shartlarga rozilik yo‘q — xato matni', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, initial: '/login');
+      await tester.enterText(find.byKey(const ValueKey('login-phone')), '90123');
+      await tester.tap(find.byKey(const ValueKey('login-request')));
+      await settle(tester);
+      expect(find.text(l.loginPhoneInvalid), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('login-phone')), '901234567');
+      await tester.tap(find.byKey(const ValueKey('login-terms')));
+      await tester.tap(find.byKey(const ValueKey('login-request')));
+      await settle(tester);
+      expect(find.text(l.loginTermsRequired), findsOneWidget);
+    });
+  });
+}
+
+/// S21: telefon + kod 1111; yangi raqam — ism kiritiladi.
+Future<void> login(WidgetTester tester) async {
+  await tester.enterText(find.byKey(const ValueKey('login-phone')), '901234567');
+  await tester.tap(find.byKey(const ValueKey('login-request')));
+  await settle(tester);
+  await tester.enterText(find.byKey(const ValueKey('login-code')), '1111');
+  await settle(tester);
+  await tester.enterText(find.byKey(const ValueKey('login-name')), 'Umar');
+  await tester.tap(find.byKey(const ValueKey('login-profile-save')));
+  await settle(tester);
+}
+
+T providerOf<T>(WidgetTester tester, ProviderListenable<T> p) =>
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(p);

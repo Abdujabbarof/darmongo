@@ -1,0 +1,708 @@
+{
+ "count": 10,
+ "facets": {
+  "brands": [
+   {
+    "value": "Akvamaris",
+    "count": 2
+   },
+   {
+    "value": "Nurofen",
+    "count": 2
+   },
+   {
+    "value": "Panadol",
+    "count": 2
+   },
+   {
+    "value": "ATS",
+    "count": 1
+   },
+   {
+    "value": "Akvadetrim",
+    "count": 1
+   },
+   {
+    "value": "Amoksiklav",
+    "count": 1
+   },
+   {
+    "value": "Aspirin",
+    "count": 1
+   },
+   {
+    "value": "Diabeton",
+    "count": 1
+   },
+   {
+    "value": "Duspatalin",
+    "count": 1
+   },
+   {
+    "value": "Efferalgan",
+    "count": 1
+   },
+   {
+    "value": "Espumizan",
+    "count": 1
+   },
+   {
+    "value": "Fenistil",
+    "count": 1
+   },
+   {
+    "value": "Ferveks",
+    "count": 1
+   },
+   {
+    "value": "Gerbion",
+    "count": 1
+   },
+   {
+    "value": "Glyukofaj",
+    "count": 1
+   },
+   {
+    "value": "Ibuklin",
+    "count": 1
+   },
+   {
+    "value": "Kardiomagnil",
+    "count": 1
+   },
+   {
+    "value": "Ketorol",
+    "count": 1
+   },
+   {
+    "value": "Klaritin",
+    "count": 1
+   },
+   {
+    "value": "Komplivit",
+    "count": 1
+   },
+   {
+    "value": "Linex",
+    "count": 1
+   },
+   {
+    "value": "Lizobakt",
+    "count": 1
+   },
+   {
+    "value": "Magne",
+    "count": 1
+   },
+   {
+    "value": "Mezim",
+    "count": 1
+   },
+   {
+    "value": "Neyromultivit",
+    "count": 1
+   },
+   {
+    "value": "No-shpa",
+    "count": 1
+   },
+   {
+    "value": "Omez",
+    "count": 1
+   },
+   {
+    "value": "Panangin",
+    "count": 1
+   },
+   {
+    "value": "Regidron",
+    "count": 1
+   },
+   {
+    "value": "Smekta",
+    "count": 1
+   },
+   {
+    "value": "Strepsils",
+    "count": 1
+   },
+   {
+    "value": "Sumamed",
+    "count": 1
+   },
+   {
+    "value": "Supradin",
+    "count": 1
+   },
+   {
+    "value": "Suprastin",
+    "count": 1
+   },
+   {
+    "value": "Teraflu",
+    "count": 1
+   },
+   {
+    "value": "Vitrum",
+    "count": 1
+   },
+   {
+    "value": "Zirtek",
+    "count": 1
+   }
+  ],
+  "countries": [
+   {
+    "value": "Buyuk Britaniya",
+    "count": 7
+   },
+   {
+    "value": "Fransiya",
+    "count": 6
+   },
+   {
+    "value": "Germaniya",
+    "count": 6
+   },
+   {
+    "value": "Hindiston",
+    "count": 3
+   },
+   {
+    "value": "Shveytsariya",
+    "count": 3
+   },
+   {
+    "value": "Vengriya",
+    "count": 2
+   },
+   {
+    "value": "Xorvatiya",
+    "count": 2
+   },
+   {
+    "value": "AQSh",
+    "count": 1
+   },
+   {
+    "value": "Avstriya",
+    "count": 1
+   },
+   {
+    "value": "Belgiya",
+    "count": 1
+   },
+   {
+    "value": "Bosniya va Gertsegovina",
+    "count": 1
+   },
+   {
+    "value": "Finlyandiya",
+    "count": 1
+   },
+   {
+    "value": "Isroil",
+    "count": 1
+   },
+   {
+    "value": "Polsha",
+    "count": 1
+   },
+   {
+    "value": "Rossiya",
+    "count": 1
+   },
+   {
+    "value": "Sloveniya",
+    "count": 1
+   },
+   {
+    "value": "Yaponiya",
+    "count": 1
+   }
+  ],
+  "delivery_allowed": 105,
+  "forms": [
+   {
+    "value": "tabletka",
+    "count": 60
+   },
+   {
+    "value": "kapsula",
+    "count": 12
+   },
+   {
+    "value": "tibbiy buyum",
+    "count": 12
+   },
+   {
+    "value": "gigiyena",
+    "count": 8
+   },
+   {
+    "value": "kukun",
+    "count": 5
+   },
+   {
+    "value": "tomchi",
+    "count": 5
+   },
+   {
+    "value": "eritma",
+    "count": 4
+   },
+   {
+    "value": "shipuchi tabletka",
+    "count": 4
+   },
+   {
+    "value": "gel",
+    "count": 3
+   },
+   {
+    "value": "pastilka",
+    "count": 3
+   },
+   {
+    "value": "sirop",
+    "count": 3
+   },
+   {
+    "value": "sprey",
+    "count": 3
+   },
+   {
+    "value": "suspenziya",
+    "count": 3
+   },
+   {
+    "value": "draje",
+    "count": 2
+   },
+   {
+    "value": "in’eksiya",
+    "count": 2
+   },
+   {
+    "value": "chaynaladigan tabletka",
+    "count": 1
+   },
+   {
+    "value": "pasta",
+    "count": 1
+   },
+   {
+    "value": "shamcha",
+    "count": 1
+   }
+  ],
+  "partial_sale": 23,
+  "price": {
+   "max": 450000,
+   "min": 1000
+  },
+  "rx": {
+   "otc": 105,
+   "rx": 27
+  },
+  "tags": [
+   {
+    "slug": "pain",
+    "name_uz": "Og‘riq",
+    "name_ru": "Боль",
+    "count": 22
+   },
+   {
+    "slug": "fever",
+    "name_uz": "Isitma",
+    "name_ru": "Температура",
+    "count": 14
+   },
+   {
+    "slug": "headache",
+    "name_uz": "Bosh og‘rig‘i",
+    "name_ru": "Головная боль",
+    "count": 13
+   },
+   {
+    "slug": "allergy",
+    "name_uz": "Allergiya",
+    "name_ru": "Аллергия",
+    "count": 9
+   },
+   {
+    "slug": "immunity",
+    "name_uz": "Immunitet",
+    "name_ru": "Иммунитет",
+    "count": 7
+   },
+   {
+    "slug": "pressure",
+    "name_uz": "Qon bosimi",
+    "name_ru": "Давление",
+    "count": 7
+   },
+   {
+    "slug": "bloating",
+    "name_uz": "Qorin dam bo‘lishi",
+    "name_ru": "Вздутие",
+    "count": 6
+   },
+   {
+    "slug": "diarrhea",
+    "name_uz": "Ich ketishi",
+    "name_ru": "Диарея",
+    "count": 5
+   },
+   {
+    "slug": "heartburn",
+    "name_uz": "Jig‘ildon qaynashi",
+    "name_ru": "Изжога",
+    "count": 4
+   },
+   {
+    "slug": "runny-nose",
+    "name_uz": "Tumov",
+    "name_ru": "Насморк",
+    "count": 4
+   },
+   {
+    "slug": "sore-throat",
+    "name_uz": "Tomoq og‘rig‘i",
+    "name_ru": "Боль в горле",
+    "count": 3
+   },
+   {
+    "slug": "cough",
+    "name_uz": "Yo‘tal",
+    "name_ru": "Кашель",
+    "count": 3
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": 94,
+   "sku": "DG0094",
+   "barcode": "",
+   "name": "Akvamaris bebi tomchilari 10 ml",
+   "name_ru": "Аквамарис бэби капли 10 мл",
+   "inn": "sea water",
+   "form": "tomchi",
+   "manufacturer": "Jadran",
+   "category_id": 7,
+   "category_slug": "kids",
+   "is_rx": false,
+   "pack_price": 35000,
+   "units_per_pack": 1,
+   "unit_price": 35000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 242,
+   "in_stock": true,
+   "brand": "Akvamaris",
+   "country": "Xorvatiya",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 0
+  },
+  {
+   "id": 32,
+   "sku": "DG0032",
+   "barcode": "",
+   "name": "Akvamaris sprey 30 ml",
+   "name_ru": "Аквамарис спрей 30 мл",
+   "inn": "sea water",
+   "form": "sprey",
+   "manufacturer": "Jadran",
+   "category_id": 2,
+   "category_slug": "cold",
+   "is_rx": false,
+   "pack_price": 40000,
+   "units_per_pack": 1,
+   "unit_price": 40000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 214,
+   "in_stock": true,
+   "brand": "Akvamaris",
+   "country": "Xorvatiya",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 0
+  },
+  {
+   "id": 56,
+   "sku": "DG0056",
+   "barcode": "",
+   "name": "Almagel suspenziya 170 ml",
+   "name_ru": "Алмагель суспензия 170 мл",
+   "inn": "algeldrate+magnesium hydroxide",
+   "form": "suspenziya",
+   "manufacturer": "",
+   "category_id": 4,
+   "category_slug": "digestive",
+   "is_rx": false,
+   "pack_price": 40000,
+   "units_per_pack": 1,
+   "unit_price": 40000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 242,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 9
+  },
+  {
+   "id": 35,
+   "sku": "DG0035",
+   "barcode": "",
+   "name": "Askorbin kislotasi 50 mg №200",
+   "name_ru": "Аскорбиновая кислота 50 мг №200",
+   "inn": "ascorbic acid",
+   "form": "draje",
+   "manufacturer": "",
+   "category_id": 3,
+   "category_slug": "vitamins",
+   "is_rx": true,
+   "pack_price": 6000,
+   "units_per_pack": 1,
+   "unit_price": 6000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 238,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": false,
+   "available_in_branch": 12
+  },
+  {
+   "id": 105,
+   "sku": "DG0105",
+   "barcode": "",
+   "name": "Azitromitsin 500 mg №3",
+   "name_ru": "Азитромицин 500 мг №3",
+   "inn": "azithromycin",
+   "form": "tabletka",
+   "manufacturer": "",
+   "category_id": 9,
+   "category_slug": "antibiotics",
+   "is_rx": true,
+   "pack_price": 15000,
+   "units_per_pack": 1,
+   "unit_price": 15000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 248,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": false,
+   "available_in_branch": 17
+  },
+  {
+   "id": 126,
+   "sku": "DG0126",
+   "barcode": "",
+   "name": "Bakteritsid plastir №20",
+   "name_ru": "Бактерицидный пластырь №20",
+   "inn": "",
+   "form": "tibbiy buyum",
+   "manufacturer": "",
+   "category_id": 11,
+   "category_slug": "medical",
+   "is_rx": false,
+   "pack_price": 15000,
+   "units_per_pack": 1,
+   "unit_price": 15000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 222,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": true,
+   "old_price": 17700,
+   "discount_percent": 15,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 0
+  },
+  {
+   "id": 119,
+   "sku": "DG0119",
+   "barcode": "",
+   "name": "Bolalar kremi 75 ml",
+   "name_ru": "Детский крем 75 мл",
+   "inn": "",
+   "form": "gigiyena",
+   "manufacturer": "",
+   "category_id": 10,
+   "category_slug": "hygiene",
+   "is_rx": false,
+   "pack_price": 15000,
+   "units_per_pack": 1,
+   "unit_price": 15000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 271,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 16
+  },
+  {
+   "id": 98,
+   "sku": "DG0098",
+   "barcode": "",
+   "name": "Diabeton MV 60 mg №30",
+   "name_ru": "Диабетон МВ 60 мг №30",
+   "inn": "gliclazide",
+   "form": "tabletka",
+   "manufacturer": "Servier",
+   "category_id": 8,
+   "category_slug": "diabetes",
+   "is_rx": true,
+   "pack_price": 60000,
+   "units_per_pack": 2,
+   "unit_price": 30000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 418,
+   "in_stock": true,
+   "brand": "Diabeton",
+   "country": "Fransiya",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": false,
+   "available_in_branch": 4
+  },
+  {
+   "id": 14,
+   "sku": "DG0014",
+   "barcode": "",
+   "name": "Diklofenak gel 1% 40 g",
+   "name_ru": "Диклофенак гель 1% 40 г",
+   "inn": "diclofenac",
+   "form": "gel",
+   "manufacturer": "",
+   "category_id": 1,
+   "category_slug": "pain",
+   "is_rx": false,
+   "pack_price": 15000,
+   "units_per_pack": 1,
+   "unit_price": 15000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 253,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": 15100,
+   "discount_percent": 1,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 15
+  },
+  {
+   "id": 28,
+   "sku": "DG0028",
+   "barcode": "",
+   "name": "Gerbion zubturum siropi 150 ml",
+   "name_ru": "Гербион сироп подорожника 150 мл",
+   "inn": "",
+   "form": "sirop",
+   "manufacturer": "KRKA",
+   "category_id": 2,
+   "category_slug": "cold",
+   "is_rx": false,
+   "pack_price": 50000,
+   "units_per_pack": 1,
+   "unit_price": 50000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": false,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 273,
+   "in_stock": true,
+   "brand": "Gerbion",
+   "country": "Sloveniya",
+   "is_hit": true,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 19
+  }
+ ],
+ "limit": 10,
+ "offset": 0,
+ "total": 132
+}

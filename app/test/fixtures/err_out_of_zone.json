@@ -1,0 +1,7 @@
+{
+ "status": 422,
+ "body": {
+  "error": "delivery_out_of_zone",
+  "message": "Manzil yetkazish hududidan tashqarida (Toshkent shahri)"
+ }
+}

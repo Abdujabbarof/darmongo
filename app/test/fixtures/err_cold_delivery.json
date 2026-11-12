@@ -1,0 +1,10 @@
+{
+ "status": 422,
+ "body": {
+  "details": {
+   "product_id": 99
+  },
+  "error": "cold_chain_pickup_only",
+  "message": "Sovuq zanjir talab qiladigan dori faqat filialdan olib ketiladi"
+ }
+}

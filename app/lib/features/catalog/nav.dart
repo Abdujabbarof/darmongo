@@ -17,8 +17,13 @@ String tabPrefix(BuildContext context) {
 /// Katalog sahifasini joriy tab stekiga qo‘shish. `location` — '/c/pain', '/brands/Bayer' va h.k.
 Future<T?> pushIn<T extends Object?>(BuildContext context, String location) => context.push<T>('${tabPrefix(context)}$location');
 
-/// Mahsulot sahifasi (S13) — tablarsiz (I03, amal paneli bor), 3-bosqich.
-void openProduct(BuildContext context, int id) => context.push('/product/$id');
+/// Mahsulot sahifasi (S13) — joriy tab stekida; amal paneli bor, shuning uchun pastki tablar yashiriladi (I03, AppShell).
+void openProduct(BuildContext context, int id) => pushIn(context, '/product/$id');
+
+/// Pastki tablar ko‘rinmaydigan sahifalar (APP_TZ §4: amal paneli bor S13, S16–S18 va S19). S15 — tab ildizi, tablar qoladi.
+final _noTabs = RegExp(r'(^|/)(product/\d+|checkout(/pay)?|order/\d+/accepted)$');
+
+bool hidesTabs(String path) => _noTabs.hasMatch(path);
 
 /// Banner havolasi (GET /home: link_type → ilova marshruti) — sayt `bannerHref`.
 String bannerLocation(String linkType, String linkValue) {

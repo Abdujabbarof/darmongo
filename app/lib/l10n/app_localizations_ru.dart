@@ -394,10 +394,10 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# филиала',
-      many: '# филиалов',
-      few: '# филиала',
-      one: '# филиал',
+      other: '$count филиала',
+      many: '$count филиалов',
+      few: '$count филиала',
+      one: '$count филиал',
     );
     return '$_temp0, 24/7';
   }
@@ -511,9 +511,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# аптек работают',
-      few: '# аптеки работают',
-      one: '# аптека работает',
+      other: '$count аптек работают',
+      few: '$count аптеки работают',
+      one: '$count аптека работает',
     );
     return '$_temp0 круглосуточно, заказ собирают за $minutes минут. Доставка бесплатна при заказе от $threshold. Цена одинакова во всех аптеках и не меняется после оформления заказа.';
   }
@@ -837,9 +837,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0';
   }
@@ -956,9 +956,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# разделов',
-      few: '# раздела',
-      one: '# раздел',
+      other: '$count разделов',
+      few: '$count раздела',
+      one: '$count раздел',
     );
     return '$_temp0';
   }
@@ -968,9 +968,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# разделов',
-      few: '# раздела',
-      one: '# раздел',
+      other: '$count разделов',
+      few: '$count раздела',
+      one: '$count раздел',
     );
     return 'Ещё $_temp0';
   }
@@ -980,9 +980,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0';
   }
@@ -1023,9 +1023,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# брендов',
-      few: '# бренда',
-      one: '# бренд',
+      other: '$count брендов',
+      few: '$count бренда',
+      one: '$count бренд',
     );
     return '$_temp0';
   }
@@ -1057,9 +1057,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0';
   }
@@ -1100,9 +1100,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# веществ',
-      few: '# вещества',
-      one: '# вещество',
+      other: '$count веществ',
+      few: '$count вещества',
+      one: '$count вещество',
     );
     return '$_temp0';
   }
@@ -1127,9 +1127,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# форм',
-      few: '# формы',
-      one: '# форма',
+      other: '$count форм',
+      few: '$count формы',
+      one: '$count форма',
     );
     return '$_temp0';
   }
@@ -1159,9 +1159,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return 'Формы: $forms. В DarmonGo — $_temp0, $price';
   }
@@ -1176,9 +1176,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# препаратов',
-      few: '# препарата',
-      one: '# препарат',
+      other: '$count препаратов',
+      few: '$count препарата',
+      one: '$count препарат',
     );
     return '$_temp0, от дешёвых к дорогим. Формы: $forms. Перед выбором проконсультируйтесь с врачом';
   }
@@ -1201,9 +1201,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# наименований',
-      few: '# наименования',
-      one: '# наименование',
+      other: '$count наименований',
+      few: '$count наименования',
+      one: '$count наименование',
     );
     return '$_temp0';
   }
@@ -1237,9 +1237,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# результатов',
-      few: '# результата',
-      one: '# результат',
+      other: '$count результатов',
+      few: '$count результата',
+      one: '$count результат',
     );
     return '$_temp0';
   }
@@ -1276,9 +1276,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# препаратов содержат',
-      few: '# препарата содержат',
-      one: '# препарат содержит',
+      other: '$count препаратов содержат',
+      few: '$count препарата содержат',
+      one: '$count препарат содержит',
     );
     return '$_temp0 это вещество — сравните цены и выберите аналог';
   }
@@ -1398,8 +1398,8 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# филиалах',
-      one: '# филиале',
+      other: '$count филиалах',
+      one: '$count филиале',
     );
     return 'Есть в $_temp0 — смотреть на карте';
   }
@@ -1617,8 +1617,8 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# филиалах',
-      one: '# филиале',
+      other: '$count филиалах',
+      one: '$count филиале',
     );
     return 'Есть в $_temp0';
   }
@@ -1670,9 +1670,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# филиалов',
-      few: '# филиала',
-      one: '# филиал',
+      other: '$count филиалов',
+      few: '$count филиала',
+      one: '$count филиал',
     );
     return 'Ещё $_temp0';
   }
@@ -1784,8 +1784,8 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      one: '# товара',
+      other: '$count товаров',
+      one: '$count товара',
     );
     return 'Нет $_temp0';
   }
@@ -1800,9 +1800,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# филиалов',
-      few: '# филиала',
-      one: '# филиал',
+      other: '$count филиалов',
+      few: '$count филиала',
+      one: '$count филиал',
     );
     return 'Ещё $_temp0';
   }
@@ -2072,9 +2072,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0, с доставкой';
   }
@@ -2084,9 +2084,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0, самовывоз';
   }
@@ -2955,9 +2955,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# адресов',
-      few: '# адреса',
-      one: '# адрес',
+      other: '$count адресов',
+      few: '$count адреса',
+      one: '$count адрес',
     );
     return '$_temp0';
   }
@@ -2983,9 +2983,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров добавлено',
-      few: '# товара добавлено',
-      one: '# товар добавлен',
+      other: '$count товаров добавлено',
+      few: '$count товара добавлено',
+      one: '$count товар добавлен',
     );
     return '$_temp0 в корзину.';
   }
@@ -3004,9 +3004,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# товаров',
-      few: '# товара',
-      one: '# товар',
+      other: '$count товаров',
+      few: '$count товара',
+      one: '$count товар',
     );
     return '$_temp0';
   }
@@ -3036,9 +3036,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# действующих рецептов',
-      few: '# действующих рецепта',
-      one: '# действующий рецепт',
+      other: '$count действующих рецептов',
+      few: '$count действующих рецепта',
+      one: '$count действующий рецепт',
     );
     return '$_temp0';
   }
@@ -3068,9 +3068,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# упаковок',
-      few: '# упаковки',
-      one: '# упаковка',
+      other: '$count упаковок',
+      few: '$count упаковки',
+      one: '$count упаковка',
     );
     return '$_temp0';
   }
@@ -3086,9 +3086,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# чеков',
-      few: '# чека',
-      one: '# чек',
+      other: '$count чеков',
+      few: '$count чека',
+      one: '$count чек',
     );
     return '$_temp0';
   }
@@ -3136,9 +3136,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# новых',
-      few: '# новых',
-      one: '# новое',
+      other: '$count новых',
+      few: '$count новых',
+      one: '$count новое',
     );
     return '$_temp0';
   }
@@ -3180,9 +3180,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# аптек',
-      few: '# аптеки',
-      one: '# аптека',
+      other: '$count аптек',
+      few: '$count аптеки',
+      one: '$count аптека',
     );
     return '$_temp0';
   }
@@ -3192,9 +3192,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# аптек',
-      few: '# аптеки',
-      one: '# аптека',
+      other: '$count аптек',
+      few: '$count аптеки',
+      one: '$count аптека',
     );
     return '$_temp0, все 24/7';
   }
@@ -3259,9 +3259,9 @@ class LRu extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# аптек',
-      few: '# аптеки',
-      one: '# аптека',
+      other: '$count аптек',
+      few: '$count аптеки',
+      one: '$count аптека',
     );
     return 'Ещё $_temp0';
   }
@@ -3399,4 +3399,7 @@ class LRu extends L {
 
   @override
   String get appTopicChoose => 'Выберите тему';
+
+  @override
+  String get appProductTitle => 'Товар';
 }

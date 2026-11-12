@@ -21,6 +21,7 @@ class Product {
     this.unitNameUz = '',
     this.unitNameRu = '',
     this.partialSaleAllowed = false,
+    this.coldChain = false,
     this.inStock = true,
     this.brand = '',
     this.country = '',
@@ -48,6 +49,9 @@ class Product {
   final String unitNameUz;
   final String unitNameRu;
   final bool partialSaleAllowed;
+
+  /// Sovuq zanjir — faqat filialdan olib ketish (S13 belgisi).
+  final bool coldChain;
   final bool inStock;
   final String brand;
   final String country;
@@ -77,6 +81,7 @@ class Product {
         unitNameUz: _str(j['unit_name_uz']),
         unitNameRu: _str(j['unit_name_ru']),
         partialSaleAllowed: _bool(j['partial_sale_allowed']),
+        coldChain: _bool(j['cold_chain']),
         inStock: j['in_stock'] != false,
         brand: _str(j['brand']),
         country: _str(j['country']),

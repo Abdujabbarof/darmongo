@@ -29,11 +29,93 @@ class FakeApi implements HttpClientAdapter {
 
   static String fixture(String name) => File('test/fixtures/$name.json').readAsStringSync();
 
+  /// Fixture: oddiy javob yoki xato (`{"status": 422, "body": {...}}` → `(422, body)`).
+  static Object fx(String name) {
+    final raw = fixture(name);
+    final v = jsonDecode(raw);
+    if (v is Map && v.length == 2 && v['status'] is int && v['body'] is Map) return (v['status'] as int, jsonEncode(v['body']));
+    return raw;
+  }
+
+  static bool _exists(String name) => File('test/fixtures/$name.json').existsSync();
+
+  /// So‘rov tanasi (POST/PATCH) — Map.
+  static Map<String, dynamic> body(RequestOptions o) {
+    final d = o.data;
+    if (d is Map<String, dynamic>) return d;
+    if (d is String && d.isNotEmpty) return jsonDecode(d) as Map<String, dynamic>;
+    return const {};
+  }
+
+  /// POST /checkout/quote — tanaga qarab (3-bosqich fixture’lari, lokal backend javoblari).
+  static Object _quote(RequestOptions o) {
+    final b = body(o);
+    final ids = [for (final x in (b['items'] as List? ?? const [])) (x as Map)['product_id']];
+    final delivery = b['fulfillment'] == 'delivery';
+    if (delivery && ids.contains(103)) return fx('err_rx_delivery');
+    if (delivery && ids.contains(99)) return fx('err_cold_delivery');
+    if (ids.contains(40)) return fx('err_insufficient');
+    if (b['source'] == 'quick') return fx('quote_quick');
+    if (delivery) return fx('quote_delivery');
+    if (ids.contains(103)) return fx('quote_rx_pickup');
+    return fx(b['branch_id'] == null ? 'quote_pickup_auto' : 'quote_pickup');
+  }
+
+  /// POST /orders — tanaga qarab.
+  static Object _order(RequestOptions o) {
+    final b = body(o);
+    final ids = [for (final x in (b['items'] as List? ?? const [])) (x as Map)['product_id']];
+    if (b['source'] == 'quick') return fx('order_quick');
+    if (b['fulfillment'] == 'delivery') return fx('order_delivery');
+    if (ids.contains(103)) return fx('order_rx');
+    return fx('order_pickup');
+  }
+
+  /// GET /products?ids= — so‘ralgan mahsulotlar: products_cart dan, bo‘lmasa `product_<id>` fixture’idan.
+  static String _byIds(String raw) {
+    final ids = raw.split(',').map(int.tryParse).whereType<int>().toList();
+    final base = {for (final x in (jsonDecode(fixture('products_cart')) as Map)['items'] as List) (x as Map)['id']: x};
+    final items = [
+      for (final id in ids)
+        if (base[id] != null) base[id] else if (_exists('product_$id')) (jsonDecode(fixture('product_$id')) as Map)['product'],
+    ];
+    return jsonEncode({'items': items, 'total': items.length, 'count': items.length, 'limit': items.length, 'offset': 0});
+  }
+
+  static const _orders = {346: 'order_pickup', 347: 'order_delivery', 348: 'order_rx', 349: 'order_quick'};
+
   Object? _route(RequestOptions o) {
     final p = o.uri.path.replaceFirst('/api/v1', '');
     final q = o.uri.queryParameters;
-    if (extra.containsKey('${o.method} $p')) return extra['${o.method} $p'];
+    if (extra.containsKey('${o.method} $p')) {
+      final v = extra['${o.method} $p'];
+      return v is Object Function(RequestOptions) ? v(o) : v;
+    }
+    final seg = p.split('/');
+    // 3-bosqich: mahsulot, savat, rasmiylashtirish, buyurtma, kirish
+    if (o.method == 'GET' && seg.length == 3 && seg[1] == 'products' && int.tryParse(seg[2]) != null) {
+      return _exists('product_${seg[2]}') ? fx('product_${seg[2]}') : null;
+    }
+    if (o.method == 'GET' && seg.length == 4 && seg[1] == 'products' && seg[3] == 'availability') {
+      final near = q.containsKey('lat') && _exists('availability_${seg[2]}_near');
+      return _exists('availability_${seg[2]}') ? fx(near ? 'availability_${seg[2]}_near' : 'availability_${seg[2]}') : '{"items":[]}';
+    }
+    if (seg.length >= 3 && seg[1] == 'orders' && int.tryParse(seg[2]) != null) {
+      final id = int.parse(seg[2]);
+      if (o.method == 'GET' && seg.length == 3) return _orders[id] == null ? null : fx(_orders[id]!);
+      if (o.method == 'POST' && seg.length == 4 && seg[3] == 'cancel') return fx('order_cancelled');
+    }
+    if (o.method == 'GET' && p == '/products' && q.containsKey('ids')) return _byIds(q['ids']!);
+    if (o.method == 'GET' && p == '/products' && q['sort'] == 'popular' && q['limit'] == '10' && !q.containsKey('category')) return fx('products_popular');
     return switch ((o.method, p)) {
+      ('POST', '/checkout/quote') => _quote(o),
+      ('POST', '/orders') => _order(o),
+      ('POST', '/auth/otp/request') => fx('otp_request'),
+      ('POST', '/auth/otp/verify') => body(o)['code'] == '1111' ? fx('otp_verify_new') : fx('err_otp_invalid'),
+      ('GET', '/me') => fx('me'),
+      ('PATCH', '/me') => fx('me'),
+      ('PATCH', '/me/settings') => '{}',
+      ('GET', '/me/addresses') => fx('me_addresses'),
       ('GET', '/settings/public') => fixture('settings_public'),
       ('GET', '/branches') => q.containsKey('lat') ? fixture('branches_near') : fixture('branches'),
       ('GET', '/pages') => fixture('pages'),

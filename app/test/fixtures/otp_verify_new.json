@@ -1,0 +1,12 @@
+{
+ "access_token": "test-token",
+ "customer": {
+  "id": 4366,
+  "lang": "uz",
+  "name": "",
+  "phone": "+998901234567"
+ },
+ "is_new": true,
+ "profile_complete": false,
+ "token_type": "Bearer"
+}

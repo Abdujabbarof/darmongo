@@ -1,0 +1,154 @@
+{
+ "count": 3,
+ "facets": {
+  "brands": [],
+  "countries": [],
+  "delivery_allowed": 2,
+  "forms": [
+   {
+    "value": "kapsula",
+    "count": 2
+   },
+   {
+    "value": "tabletka",
+    "count": 1
+   }
+  ],
+  "partial_sale": 3,
+  "price": {
+   "max": 12000,
+   "min": 3500
+  },
+  "rx": {
+   "otc": 2,
+   "rx": 1
+  },
+  "tags": [
+   {
+    "slug": "headache",
+    "name_uz": "Bosh og‘rig‘i",
+    "name_ru": "Головная боль",
+    "count": 1
+   },
+   {
+    "slug": "fever",
+    "name_uz": "Isitma",
+    "name_ru": "Температура",
+    "count": 1
+   },
+   {
+    "slug": "heartburn",
+    "name_uz": "Jig‘ildon qaynashi",
+    "name_ru": "Изжога",
+    "count": 1
+   },
+   {
+    "slug": "pain",
+    "name_uz": "Og‘riq",
+    "name_ru": "Боль",
+    "count": 1
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": 103,
+   "sku": "DG0103",
+   "barcode": "",
+   "name": "Amoksitsillin 500 mg №20",
+   "name_ru": "Амоксициллин 500 мг №20",
+   "inn": "amoxicillin",
+   "form": "kapsula",
+   "manufacturer": "",
+   "category_id": 9,
+   "category_slug": "antibiotics",
+   "is_rx": true,
+   "pack_price": 12000,
+   "units_per_pack": 2,
+   "unit_price": 6000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": true,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 574,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": false,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": false,
+   "available_in_branch": 38
+  },
+  {
+   "id": 54,
+   "sku": "DG0054",
+   "barcode": "",
+   "name": "Omeprazol 20 mg №30",
+   "name_ru": "Омепразол 20 мг №30",
+   "inn": "omeprazole",
+   "form": "kapsula",
+   "manufacturer": "",
+   "category_id": 4,
+   "category_slug": "digestive",
+   "is_rx": false,
+   "pack_price": 12000,
+   "units_per_pack": 3,
+   "unit_price": 4000,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": true,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 819,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": false,
+   "is_new": true,
+   "old_price": 14200,
+   "discount_percent": 15,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 51
+  },
+  {
+   "id": 1,
+   "sku": "DG0001",
+   "barcode": "",
+   "name": "Paratsetamol 500 mg №20",
+   "name_ru": "Парацетамол 500 мг №20",
+   "inn": "paracetamol",
+   "form": "tabletka",
+   "manufacturer": "",
+   "category_id": 1,
+   "category_slug": "pain",
+   "is_rx": false,
+   "pack_price": 3500,
+   "units_per_pack": 2,
+   "unit_price": 1800,
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "partial_sale_allowed": true,
+   "cold_chain": false,
+   "active": true,
+   "available_units": 210,
+   "in_stock": true,
+   "brand": "",
+   "country": "",
+   "is_hit": false,
+   "is_new": false,
+   "old_price": null,
+   "discount_percent": 0,
+   "image_url": "",
+   "delivery_allowed": true,
+   "available_in_branch": 102
+  }
+ ],
+ "limit": 200,
+ "offset": 0,
+ "total": 3
+}

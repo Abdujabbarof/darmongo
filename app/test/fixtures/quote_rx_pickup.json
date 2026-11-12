@@ -1,0 +1,62 @@
+{
+ "fulfillment": "pickup",
+ "branch": {
+  "id": 1,
+  "code": "DG-01",
+  "name": "DarmonGo — Yunusobod (DG-01)",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.37545,
+  "lng": 69.24078,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": ""
+ },
+ "lines": [
+  {
+   "product_id": 103,
+   "name": "Amoksitsillin 500 mg №20",
+   "mode": "pack",
+   "qty": 1,
+   "units": 2,
+   "unit_price": 12000,
+   "line_total": 12000,
+   "is_rx": true
+  },
+  {
+   "product_id": 1,
+   "name": "Paratsetamol 500 mg №20",
+   "mode": "pack",
+   "qty": 2,
+   "units": 4,
+   "unit_price": 3500,
+   "line_total": 7000,
+   "is_rx": false
+  },
+  {
+   "product_id": 54,
+   "name": "Omeprazol 20 mg №30",
+   "mode": "unit",
+   "qty": 2,
+   "units": 2,
+   "unit_price": 4000,
+   "line_total": 8000,
+   "is_rx": false
+  }
+ ],
+ "subtotal": 27000,
+ "delivery_fee": 0,
+ "free_delivery_threshold": 150000,
+ "total": 27000,
+ "distance_km": 0,
+ "eta_minutes": 10,
+ "requires_erx": true,
+ "payment_methods": [
+  "payme",
+  "click",
+  "card",
+  "cash"
+ ],
+ "pickup_hold_hours": 24
+}

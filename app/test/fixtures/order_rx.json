@@ -1,0 +1,73 @@
+{
+ "id": 348,
+ "number": "DG-001348",
+ "customer_id": 4366,
+ "status": "confirmed",
+ "fulfillment": "pickup",
+ "payment_method": "cash",
+ "payment_status": "cash_on_delivery",
+ "subtotal": 12000,
+ "delivery_fee": 0,
+ "total": 12000,
+ "address": "",
+ "dest_lat": null,
+ "dest_lng": null,
+ "distance_km": 0,
+ "eta_minutes": 10,
+ "erx_id": "2611-0045-7781",
+ "pickup_code": "3310",
+ "auto_demo": true,
+ "created_at": "2026-11-12T19:53:24.866261+05:00",
+ "ready_at": null,
+ "in_transit_at": null,
+ "delivered_at": null,
+ "cancelled_at": null,
+ "branch": {
+  "id": 1,
+  "code": "DG-01",
+  "name": "DarmonGo — Yunusobod (DG-01)",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.37545,
+  "lng": 69.24078,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": ""
+ },
+ "items": [
+  {
+   "product_id": 103,
+   "name": "Amoksitsillin 500 mg №20",
+   "mode": "pack",
+   "qty": 1,
+   "units": 2,
+   "unit_price": 12000,
+   "line_total": 12000,
+   "is_rx": true,
+   "form": "kapsula",
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "units_per_pack": 2
+  }
+ ],
+ "events": [
+  {
+   "status": "confirmed",
+   "note": "Buyurtma qabul qilindi (naqd to'lov)",
+   "created_at": "2026-11-12T19:53:24.866261+05:00"
+  }
+ ],
+ "erx_verified_at": null,
+ "apartment": "",
+ "entrance": "",
+ "floor": "",
+ "intercom": "",
+ "courier_comment": "",
+ "recipient_name": "",
+ "recipient_phone": "",
+ "source": "checkout",
+ "has_rx": true,
+ "can_cancel": true,
+ "pickup_deadline": null
+}

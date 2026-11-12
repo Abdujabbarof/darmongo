@@ -51,6 +51,32 @@ class DGLogo extends StatelessWidget {
 enum ButtonKind { primary, dark, outline, soft, ghost, danger }
 
 /// Tugma: to‘liq yumaloq, yozuv qalin. Balandlik kamida 44 px (CLAUDE.md tayyorlik mezoni).
+/// Matnning bir qatordagi kengligi (tizim shrift o‘lchami bilan) — «yonma-yon sig‘adimi» qarori uchun.
+double textWidth(BuildContext context, String text, TextStyle style) {
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final w = tp.width;
+  tp.dispose();
+  return w;
+}
+
+/// Bir qatorli matn (narx, jami summa): sig‘masa — kichrayadi, so‘z o‘rtasidan bo‘linmaydi va «…» bilan qisqarmaydi.
+class OneLine extends StatelessWidget {
+  const OneLine(this.child, {super.key, this.alignment = AlignmentDirectional.centerStart});
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: alignment,
+        child: FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: child),
+      );
+}
+
 class DGButton extends StatelessWidget {
   const DGButton({
     super.key,
@@ -72,6 +98,10 @@ class DGButton extends StatelessWidget {
   final String? icon;
   final bool expand;
   final bool busy;
+
+  /// Yozuv bir qatorga sig‘adigan kenglik (ichki chekinish 2 × 20, ikonka 18 + 8).
+  static double naturalWidth(BuildContext context, String label, {double fontSize = 15, bool icon = false}) =>
+      textWidth(context, label, TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, height: 1.15)) + 40 + (icon ? 26 : 0) + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +141,7 @@ class DGButton extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: enabled ? onPressed : null,
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10), child: Center(widthFactor: 1, child: child)),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10), child: Center(widthFactor: 1, heightFactor: 1, child: child)),
             ),
           ),
         ),
@@ -174,14 +204,26 @@ class DGSegmented<T> extends StatelessWidget {
 
 /// Radio belgisi (core.py `radio`): 20 px doira, tanlangani — ichida asosiy rangli nuqta.
 class DGRadioDot extends StatelessWidget {
-  const DGRadioDot({super.key, required this.on});
+  const DGRadioDot({super.key, required this.on, this.disabled = false});
   final bool on;
+
+  /// Tanlab bo‘lmaydigan variant (S16 — dorisi yetmaydigan filial, S18 — ruxsat etilmagan to‘lov): och chegara.
+  final bool disabled;
 
   @override
   Widget build(BuildContext context) => Container(
         width: 20,
         height: 20,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: DG.white, border: Border.all(color: on ? DG.primary : DG.line2, width: 1.6)),
+        decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: DG.white,
+            border: Border.all(
+                color: on
+                    ? DG.primary
+                    : disabled
+                        ? DG.line
+                        : DG.line2,
+                width: 1.6)),
         alignment: Alignment.center,
         child: on ? Container(width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: DG.primary)) : null,
       );

@@ -1,0 +1,53 @@
+{
+ "fulfillment": "pickup",
+ "branch": {
+  "id": 11,
+  "code": "DG-11",
+  "name": "DarmonGo — Yashnobod (DG-11)",
+  "district": "Yashnobod",
+  "address": "Namunaviy manzil, Yashnobod tumani (taxminiy joylashuv)",
+  "lat": 41.30365,
+  "lng": 69.36832,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": "",
+  "distance_km": 7.4
+ },
+ "lines": [
+  {
+   "product_id": 1,
+   "name": "Paratsetamol 500 mg №20",
+   "mode": "pack",
+   "qty": 2,
+   "units": 4,
+   "unit_price": 3500,
+   "line_total": 7000,
+   "is_rx": false
+  },
+  {
+   "product_id": 54,
+   "name": "Omeprazol 20 mg №30",
+   "mode": "unit",
+   "qty": 2,
+   "units": 2,
+   "unit_price": 4000,
+   "line_total": 8000,
+   "is_rx": false
+  }
+ ],
+ "subtotal": 15000,
+ "delivery_fee": 0,
+ "free_delivery_threshold": 150000,
+ "total": 15000,
+ "distance_km": 0,
+ "eta_minutes": 10,
+ "requires_erx": false,
+ "payment_methods": [
+  "payme",
+  "click",
+  "card",
+  "cash"
+ ],
+ "pickup_hold_hours": 24
+}

@@ -1,0 +1,51 @@
+{
+ "status": 409,
+ "body": {
+  "details": {
+   "items": [
+    {
+     "product_id": 40,
+     "name": "Magne B6 №50",
+     "required_units": 495,
+     "best_branch_id": 9,
+     "best_branch_units": 95,
+     "analogs": [
+      {
+       "id": 39,
+       "sku": "DG0039",
+       "barcode": "",
+       "name": "Magniy B6 №50",
+       "name_ru": "Магний B6 №50",
+       "inn": "magnesium+pyridoxine",
+       "form": "tabletka",
+       "manufacturer": "",
+       "category_id": 3,
+       "category_slug": "vitamins",
+       "is_rx": false,
+       "pack_price": 40000,
+       "units_per_pack": 5,
+       "unit_price": 8000,
+       "unit_name_uz": "blister",
+       "unit_name_ru": "блистер",
+       "partial_sale_allowed": true,
+       "cold_chain": false,
+       "active": true,
+       "available_units": 1590,
+       "in_stock": true,
+       "brand": "",
+       "country": "",
+       "is_hit": false,
+       "is_new": false,
+       "old_price": null,
+       "discount_percent": 0,
+       "image_url": "",
+       "delivery_allowed": true
+      }
+     ]
+    }
+   ]
+  },
+  "error": "insufficient_stock",
+  "message": "Barcha dorilar bitta filialda yo'q — savatni o'zgartiring yoki analog tanlang"
+ }
+}

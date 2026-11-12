@@ -12,6 +12,7 @@ import '../../core/widgets/app_bars.dart';
 import '../../core/widgets/app_map.dart';
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../checkout/parts.dart';
 import '../branch/branch_state.dart';
 import '../startup/startup.dart';
 
@@ -266,7 +267,7 @@ class _ContactFormState extends ConsumerState<ContactForm> {
           focusNode: _focus['phone'],
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumberNational],
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, _PhoneFormatter()],
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, PhoneFormatter()],
           textInputAction: TextInputAction.next,
           decoration: deco('90 123-45-67', 'phone').copyWith(
             prefixIcon: const Padding(padding: EdgeInsets.only(left: 16, right: 6), child: Text('+998', style: TextStyle(fontSize: 14))),
@@ -355,17 +356,5 @@ class _ContactFormState extends ConsumerState<ContactForm> {
         ),
       ]),
     );
-  }
-}
-
-/// Raqamlar → «90 123-45-67» (9 ta raqamgacha; 998 bilan boshlansa — olib tashlanadi).
-class _PhoneFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    var d = newValue.text.replaceAll(RegExp(r'\D'), '');
-    if (d.length > 9 && d.startsWith('998')) d = d.substring(3);
-    if (d.length > 9) d = d.substring(0, 9);
-    final t = formatPhoneLocal(d);
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
   }
 }

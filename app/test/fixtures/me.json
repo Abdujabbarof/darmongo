@@ -1,0 +1,19 @@
+{
+ "id": 4366,
+ "phone": "+998901234567",
+ "name": "Umar",
+ "lang": "uz",
+ "terms_accepted_at": "2026-11-12T19:53:24.666538+05:00",
+ "settings": {
+  "marketing_opt_in": false,
+  "notify_push": true,
+  "notify_sms": true
+ },
+ "counts": {
+  "active_orders": 0,
+  "active_prescriptions": 0,
+  "favorites": 0,
+  "unread_notifications": 0
+ },
+ "profile_complete": true
+}

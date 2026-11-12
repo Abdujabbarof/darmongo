@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,6 +127,90 @@ void main() {
     setPhone(tester);
     await pumpApp(tester, initial: '/brands', prefs: branch);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S06.png'));
+  });
+
+  // 3-bosqich — xarid yo‘li: kirgan mijoz, savatda Paratsetamol 2 qadoq + Omeprazol 2 blister.
+  final cart = {
+    ...branch,
+    'dg_cart': jsonEncode([
+      {'product_id': 1, 'mode': 'pack', 'qty': 2, 'selected': true},
+      {'product_id': 54, 'mode': 'unit', 'qty': 2, 'selected': true},
+    ]),
+  };
+  TestEnv buyer({FakeApi? api}) => TestEnv(api: api, token: 'test-token', prefs: cart);
+
+  /// Pastdagi tugmani ko‘rinadigan qilib bosadi (sahifa dangasa quriladi; xarita barmoq harakatini oladi — `jumpTo`).
+  Future<void> press(WidgetTester tester, String key) async {
+    final f = find.byKey(ValueKey(key));
+    final v = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    for (var i = 0; i < 60 && f.evaluate().isEmpty; i++) {
+      final pos = tester.state<ScrollableState>(v.first).position;
+      pos.jumpTo((pos.pixels + 300).clamp(0, pos.maxScrollExtent));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await Scrollable.ensureVisible(f.evaluate().first, alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(f);
+    await settle(tester);
+  }
+
+  testWidgets('S13', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/product/1', prefs: branch);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S13.png'));
+  });
+
+  testWidgets('M4', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/product/1');
+    await press(tester, 'quick-buy-open');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/M4.png'));
+  });
+
+  testWidgets('S15', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/cart');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S15.png'));
+  });
+
+  testWidgets('S16', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/cart');
+    await press(tester, 'cart-go');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S16.png'));
+  });
+
+  testWidgets('S18', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/cart');
+    await press(tester, 'cart-go');
+    await press(tester, 'summary-submit');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S18.png'));
+  });
+
+  testWidgets('S19', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/cart/order/346/accepted');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S19.png'));
+  });
+
+  testWidgets('S20', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(api: FakeApi(extra: {'GET /orders/347': FakeApi.fx('order_transit')})), initial: '/cart/order/347');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S20.png'));
+  });
+
+  testWidgets('M7', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: buyer(), initial: '/cart/order/346');
+    await press(tester, 'cancel-open');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/M7.png'));
+  });
+
+  testWidgets('S21', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, initial: '/login');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S21.png'));
   });
 
   testWidgets('I04b ru', (tester) async {

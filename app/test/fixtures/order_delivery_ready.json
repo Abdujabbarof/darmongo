@@ -1,0 +1,96 @@
+{
+ "id": 347,
+ "number": "DG-001347",
+ "customer_id": 4366,
+ "status": "ready",
+ "fulfillment": "delivery",
+ "payment_method": "payme",
+ "payment_status": "paid",
+ "subtotal": 15000,
+ "delivery_fee": 15000,
+ "total": 30000,
+ "address": "Yunusobod tumani, Amir Temur ko‘chasi, 108",
+ "dest_lat": 41.3611,
+ "dest_lng": 69.2851,
+ "distance_km": 2.7,
+ "eta_minutes": 19,
+ "auto_demo": true,
+ "created_at": "2026-11-12T19:53:24.855028+05:00",
+ "ready_at": "2026-11-12T19:53:24.918993+05:00",
+ "in_transit_at": null,
+ "delivered_at": null,
+ "cancelled_at": null,
+ "branch": {
+  "id": 2,
+  "code": "DG-02",
+  "name": "DarmonGo — Yunusobod 19-mavze",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.379,
+  "lng": 69.278,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": ""
+ },
+ "items": [
+  {
+   "product_id": 1,
+   "name": "Paratsetamol 500 mg №20",
+   "mode": "pack",
+   "qty": 2,
+   "units": 4,
+   "unit_price": 3500,
+   "line_total": 7000,
+   "is_rx": false,
+   "form": "tabletka",
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "units_per_pack": 2
+  },
+  {
+   "product_id": 54,
+   "name": "Omeprazol 20 mg №30",
+   "mode": "unit",
+   "qty": 2,
+   "units": 2,
+   "unit_price": 4000,
+   "line_total": 8000,
+   "is_rx": false,
+   "form": "kapsula",
+   "unit_name_uz": "blister",
+   "unit_name_ru": "блистер",
+   "units_per_pack": 3
+  }
+ ],
+ "events": [
+  {
+   "status": "confirmed",
+   "note": "To'lov qabul qilindi (DEMO imitatsiya)",
+   "created_at": "2026-11-12T19:53:24.855028+05:00"
+  },
+  {
+   "status": "picking",
+   "note": "Xodim tomonidan o'zgartirildi",
+   "created_at": "2026-11-12T19:53:24.915503+05:00"
+  },
+  {
+   "status": "ready",
+   "note": "Xodim tomonidan o'zgartirildi",
+   "created_at": "2026-11-12T19:53:24.918993+05:00"
+  }
+ ],
+ "handover_code": "6304",
+ "erx_verified_at": null,
+ "apartment": "45",
+ "entrance": "2",
+ "floor": "7",
+ "intercom": "45K",
+ "courier_comment": "",
+ "recipient_name": "",
+ "recipient_phone": "",
+ "source": "checkout",
+ "has_rx": false,
+ "can_cancel": false,
+ "pickup_deadline": null
+}

@@ -1,0 +1,42 @@
+{
+ "fulfillment": "pickup",
+ "branch": {
+  "id": 1,
+  "code": "DG-01",
+  "name": "DarmonGo — Yunusobod (DG-01)",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.37545,
+  "lng": 69.24078,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": ""
+ },
+ "lines": [
+  {
+   "product_id": 1,
+   "name": "Paratsetamol 500 mg №20",
+   "mode": "pack",
+   "qty": 1,
+   "units": 2,
+   "unit_price": 3500,
+   "line_total": 3500,
+   "is_rx": false
+  }
+ ],
+ "subtotal": 3500,
+ "delivery_fee": 0,
+ "free_delivery_threshold": 150000,
+ "total": 3500,
+ "distance_km": 0,
+ "eta_minutes": 10,
+ "requires_erx": false,
+ "payment_methods": [
+  "payme",
+  "click",
+  "card",
+  "cash"
+ ],
+ "pickup_hold_hours": 24
+}

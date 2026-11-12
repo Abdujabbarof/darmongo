@@ -27,5 +27,6 @@
   "appNotFoundTitle": ["Topilmadi", "Не найдено"],
   "appNotFoundText": ["Sahifa o‘chirilgan yoki havola eskirgan.", "Страница удалена или ссылка устарела."],
   "appCallSupport": ["Qo‘ng‘iroq qilish", "Позвонить"],
-  "appTopicChoose": ["Mavzuni tanlang", "Выберите тему"]
+  "appTopicChoose": ["Mavzuni tanlang", "Выберите тему"],
+  "appProductTitle": ["Mahsulot", "Товар"]
 }

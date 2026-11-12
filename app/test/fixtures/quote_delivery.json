@@ -1,0 +1,52 @@
+{
+ "fulfillment": "delivery",
+ "branch": {
+  "id": 2,
+  "code": "DG-02",
+  "name": "DarmonGo — Yunusobod 19-mavze",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.379,
+  "lng": 69.278,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": "",
+  "distance_km": 2.1
+ },
+ "lines": [
+  {
+   "product_id": 1,
+   "name": "Paratsetamol 500 mg №20",
+   "mode": "pack",
+   "qty": 2,
+   "units": 4,
+   "unit_price": 3500,
+   "line_total": 7000,
+   "is_rx": false
+  },
+  {
+   "product_id": 54,
+   "name": "Omeprazol 20 mg №30",
+   "mode": "unit",
+   "qty": 2,
+   "units": 2,
+   "unit_price": 4000,
+   "line_total": 8000,
+   "is_rx": false
+  }
+ ],
+ "subtotal": 15000,
+ "delivery_fee": 15000,
+ "free_delivery_threshold": 150000,
+ "total": 30000,
+ "distance_km": 2.7,
+ "eta_minutes": 19,
+ "requires_erx": false,
+ "payment_methods": [
+  "payme",
+  "click",
+  "card"
+ ],
+ "pickup_hold_hours": 24
+}

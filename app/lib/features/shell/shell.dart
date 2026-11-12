@@ -6,6 +6,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/cart.dart';
+import '../catalog/nav.dart';
 import 'connectivity.dart';
 
 /// Ilova qobig‘i: pastki 5 ta tab, har biri o‘z stekini saqlaydi (APP_TZ §4, screens_app.py `tab_bar`).
@@ -25,36 +26,47 @@ class AppShell extends ConsumerWidget {
       ('heart', l.bottomNavFavorites),
       ('user', l.bottomNavProfile),
     ];
-    return Scaffold(
-      body: Column(
-        children: [
-          const OfflineBanner(),
-          Expanded(child: shell),
-        ],
+    final router = GoRouter.of(context);
+    return ListenableBuilder(
+      listenable: router.routerDelegate,
+      builder: (context, _) => Scaffold(
+        body: Column(
+          children: [
+            const OfflineBanner(),
+            Expanded(child: shell),
+          ],
+        ),
+        bottomNavigationBar: hidesTabs(router.state.uri.path) ? null : _bar(l, items, cart),
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(color: DG.white, border: Border(top: BorderSide(color: DG.line))),
-        child: SafeArea(
-          top: false,
-          child: Semantics(
-            label: l.bottomNavLabel,
-            container: true,
-            child: SizedBox(
-              height: 60,
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(
-                      child: _Tab(
-                        icon: items[i].$1,
-                        label: items[i].$2,
-                        active: shell.currentIndex == i,
-                        badge: i == 2 ? cart : 0,
-                        onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-                      ),
+    );
+  }
+
+  Widget _bar(L l, List<(String, String)> items, int cart) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: DG.white,
+        border: Border(top: BorderSide(color: DG.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Semantics(
+          label: l.bottomNavLabel,
+          container: true,
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _Tab(
+                      icon: items[i].$1,
+                      label: items[i].$2,
+                      active: shell.currentIndex == i,
+                      badge: i == 2 ? cart : 0,
+                      onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),

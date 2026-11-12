@@ -126,14 +126,14 @@ final catalogRepoProvider = Provider<CatalogRepo>((ref) => CatalogRepo(ref.watch
 final branchIdProvider = Provider<int?>((ref) => ref.watch(branchProvider.select((b) => b?.id)));
 
 /// Kirish holati o‘zgarsa (`is_favorite`) ro‘yxatlar qayta so‘raladi.
-final _loggedInProvider = Provider<bool>((ref) => ref.watch(sessionProvider.select((s) => s.loggedIn)));
+final loggedInProvider = Provider<bool>((ref) => ref.watch(sessionProvider.select((s) => s.loggedIn)));
 
 /// `GET /categories` — ilova ochiq turganda kesh; pastga tortib yangilashda qayta so‘raladi.
 final categoriesProvider = FutureProvider<List<Category>>((ref) => ref.watch(catalogRepoProvider).categories());
 
 /// `GET /home?lang&branch_id` — S01.
 final homeProvider = FutureProvider.autoDispose<HomeData>((ref) {
-  ref.watch(_loggedInProvider);
+  ref.watch(loggedInProvider);
   return ref.watch(catalogRepoProvider).home(ref.watch(localeProvider).languageCode, ref.watch(branchIdProvider));
 });
 
@@ -148,7 +148,7 @@ final suggestProvider = FutureProvider.autoDispose.family<SearchSuggest, String>
 class FavoriteOverrides extends Notifier<Map<int, bool>> {
   @override
   Map<int, bool> build() {
-    ref.watch(_loggedInProvider);
+    ref.watch(loggedInProvider);
     return const {};
   }
 

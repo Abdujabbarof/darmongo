@@ -5580,6 +5580,12 @@ abstract class L {
   /// In uz, this message translates to:
   /// **'Mavzuni tanlang'**
   String get appTopicChoose;
+
+  /// No description provided for @appProductTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mahsulot'**
+  String get appProductTitle;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

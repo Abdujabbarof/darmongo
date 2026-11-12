@@ -25,6 +25,29 @@ def placeholders(msg):
     return sorted(set(re.findall(r"\{(\w+)\}", msg)))
 
 
+_PLURAL = re.compile(r"\{(\w+),\s*plural,")
+
+
+def expand_hash(msg):
+    """ICU plural ichidagi `#` → `{var}`: Flutter gen_l10n `#` ni songa almashtirmaydi (sayt next-intl almashtiradi)."""
+    out, i = [], 0
+    while i < len(msg):
+        m = _PLURAL.match(msg, i)
+        if not m:
+            out.append(msg[i])
+            i += 1
+            continue
+        depth, j = 0, i
+        while j < len(msg):
+            depth += {"{": 1, "}": -1}.get(msg[j], 0)
+            if depth == 0:
+                break
+            j += 1
+        out.append(msg[i : j + 1].replace("#", "{" + m.group(1) + "}"))
+        i = j + 1
+    return "".join(out)
+
+
 def plural_vars(lang="ru"):
     """Rus tilida plural ishlatilgan o‘zgaruvchilar — shablonda int bo‘lishi shart."""
     src = json.load(open(os.path.join(WEB, f"{lang}.json"), encoding="utf-8"))
@@ -48,7 +71,7 @@ def build(lang, idx):
             if key in seen and seen[key] != msg:
                 sys.exit(f"kalit to‘qnashuvi: {key}")
             seen[key] = msg
-            out[key] = msg
+            out[key] = expand_hash(msg)
     extra = json.load(open(os.path.join(APP, "tool", "app_strings.json"), encoding="utf-8"))
     for key, pair in extra.items():
         if key.startswith("_"):

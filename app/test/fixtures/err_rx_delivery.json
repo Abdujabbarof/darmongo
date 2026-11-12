@@ -1,0 +1,12 @@
+{
+ "status": 422,
+ "body": {
+  "details": {
+   "rx_product_ids": [
+    103
+   ]
+  },
+  "error": "rx_delivery_not_allowed",
+  "message": "Savatda retseptli dori bor — bu buyurtmani faqat filialdan olib ketish mumkin"
+ }
+}

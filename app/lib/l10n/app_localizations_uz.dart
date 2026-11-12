@@ -3183,4 +3183,7 @@ class LUz extends L {
 
   @override
   String get appTopicChoose => 'Mavzuni tanlang';
+
+  @override
+  String get appProductTitle => 'Mahsulot';
 }

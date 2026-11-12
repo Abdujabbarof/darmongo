@@ -122,33 +122,40 @@ class FavoriteButton extends ConsumerStatefulWidget {
   ConsumerState<FavoriteButton> createState() => _FavoriteButtonState();
 }
 
+/// Sevimli holati: shu sessiyada bosilgan bo‘lsa — o‘sha, aks holda API javobidagi `is_favorite`.
+bool watchFavorite(WidgetRef ref, Product p) => ref.watch(favoriteOverridesProvider.select((m) => m[p.id])) ?? p.isFavorite;
+
+/// Yurakni bosish (sayt `useFavorite`): mehmon → kirish; kirgan mijoz → `PUT/DELETE /me/favorites/{id}` (optimistik, xato — qaytariladi).
+Future<void> toggleFavorite(BuildContext context, WidgetRef ref, Product p, bool fav) async {
+  if (!ref.read(sessionProvider).loggedIn) {
+    context.push('/login');
+    return;
+  }
+  final next = !fav;
+  final overrides = ref.read(favoriteOverridesProvider.notifier);
+  overrides.set(p.id, next);
+  try {
+    final api = ref.read(apiProvider);
+    next ? await api.put('/me/favorites/${p.id}') : await api.delete('/me/favorites/${p.id}');
+  } on ApiException catch (e) {
+    overrides.set(p.id, !next);
+    if (e.isUnauthorized && context.mounted) context.push('/login');
+  }
+}
+
 class _FavoriteButtonState extends ConsumerState<FavoriteButton> {
   bool busy = false;
 
   Future<void> _toggle(bool fav) async {
-    if (!ref.read(sessionProvider).loggedIn) {
-      context.push('/login');
-      return;
-    }
-    final next = !fav;
-    final overrides = ref.read(favoriteOverridesProvider.notifier);
-    overrides.set(widget.p.id, next);
     setState(() => busy = true);
-    try {
-      final api = ref.read(apiProvider);
-      next ? await api.put('/me/favorites/${widget.p.id}') : await api.delete('/me/favorites/${widget.p.id}');
-    } on ApiException catch (e) {
-      overrides.set(widget.p.id, !next);
-      if (e.isUnauthorized && mounted) context.push('/login');
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    await toggleFavorite(context, ref, widget.p, fav);
+    if (mounted) setState(() => busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final fav = ref.watch(favoriteOverridesProvider.select((m) => m[widget.p.id])) ?? widget.p.isFavorite;
+    final fav = watchFavorite(ref, widget.p);
     return Semantics(
       button: true,
       toggled: fav,
@@ -439,6 +446,34 @@ class ProductGrid extends StatelessWidget {
             ),
           ],
         ],
+      );
+    },
+  );
+}
+
+/// Mahsulotlar karuseli (S13 «Analoglar», S15 «Siz uchun»): ekranda ikkita karta, qolgani — gorizontal aylantirish.
+class ProductCarousel extends StatelessWidget {
+  const ProductCarousel({super.key, required this.items});
+  final List<Product> items;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = (c.maxWidth - DG.pad * 2 - 12) / 2;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: DG.pad),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: 12),
+                SizedBox(width: w, child: ProductCard(p: items[i], m: ProductCard.wide(w))),
+              ],
+            ],
+          ),
+        ),
       );
     },
   );

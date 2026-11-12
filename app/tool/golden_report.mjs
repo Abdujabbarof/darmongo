@@ -24,9 +24,22 @@ const pairs = [
   ["M6", "design/png/4_Mobil_390/M6_Mobil_filtrlar__4_Mobil_390.png"],
   ["S04", "design/png/4_Mobil_390/S04_Qidiruv_natijalari__4_Mobil_390.png"],
   ["S06", "design/png/4_Mobil_390/S06_Brendlar__4_Mobil_390.png"],
+  // 3-bosqich — xarid yo‘li
+  ["S13", "design/png/4_Mobil_390/S13_Mahsulot_sahifasi__4_Mobil_390.png"],
+  ["M4", "design/png/4_Mobil_390/M4_Bir_bosishda_sotib_olish__4_Mobil_390.png"],
+  ["S15", "design/png/4_Mobil_390/S15_Savat__4_Mobil_390.png"],
+  ["S16", "design/png/4_Mobil_390/S16_Rasmiylashtirish_olib_ketish__4_Mobil_390.png"],
+  ["S18", "design/png/4_Mobil_390/S18_Tolov_va_tasdiqlash__4_Mobil_390.png"],
+  ["S19", "design/png/4_Mobil_390/S19_Buyurtma_qabul_qilindi__4_Mobil_390.png"],
+  ["S20", "design/png/4_Mobil_390/S20_Buyurtmani_kuzatish__4_Mobil_390.png"],
+  ["M7", "design/png/4_Mobil_390/M7_Buyurtmani_bekor_qilish__4_Mobil_390.png"],
+  ["S21", "design/png/4_Mobil_390/S21_Kirish_telefon__4_Mobil_390.png"],
 ];
+// Faqat berilgan ekranlar: node tool/golden_report.mjs out.png S13 S15
+const only = process.argv.slice(3);
 const img = (p) => `data:image/png;base64,${fs.readFileSync(p).toString("base64")}`;
 const cells = pairs
+  .filter(([id]) => only.length === 0 || only.includes(id))
   .map(([id, d]) => `<div class="pair"><h2>${id}</h2><div class="row">
     <figure><img src="${img(path.join(root, d))}"><figcaption>dizayn</figcaption></figure>
     <figure><img src="${img(`test/goldens/${id}.png`)}"><figcaption>ilova (golden)</figcaption></figure></div></div>`)

@@ -1,0 +1,7 @@
+{
+ "status": 409,
+ "body": {
+  "error": "invalid_status_transition",
+  "message": "Buyurtma yig'ila boshlangan — bekor qilish uchun qo'llab-quvvatlashga murojaat qiling"
+ }
+}

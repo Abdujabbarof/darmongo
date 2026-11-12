@@ -17,11 +17,12 @@ class LocaleNotifier extends Notifier<Locale> {
   static String deviceLang(List<Locale> locales) => locales.isNotEmpty && locales.first.languageCode == 'ru' ? 'ru' : 'uz';
 
   /// Til almashtirish: ilova va (kirgan bo‘lsa) `PATCH /me {lang}` birga (APP_TZ §6).
-  Future<void> set(String lang) async {
+  /// [sync] = false — server allaqachon yangilangan (S21c `PATCH /me {name, lang}`).
+  Future<void> set(String lang, {bool sync = true}) async {
     if (lang != 'uz' && lang != 'ru') return;
     state = Locale(lang);
     await ref.read(sharedPreferencesProvider).setString(StorageKeys.lang, lang);
-    if (ref.read(sessionProvider).loggedIn) {
+    if (sync && ref.read(sessionProvider).loggedIn) {
       try {
         await ref.read(apiProvider).patch('/me', body: {'lang': lang});
       } catch (_) {

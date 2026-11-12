@@ -914,6 +914,7 @@
   "appNotFoundText": "Sahifa o‘chirilgan yoki havola eskirgan.",
   "appCallSupport": "Qo‘ng‘iroq qilish",
   "appTopicChoose": "Mavzuni tanlang",
+  "appProductTitle": "Mahsulot",
   "@commonKm": {
     "placeholders": {
       "value": {

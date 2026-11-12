@@ -69,7 +69,50 @@ class CartNotifier extends Notifier<List<CartItem>> {
   /// Miqdor (1…99).
   void setQty(int productId, CartMode mode, int qty) =>
       _write([for (final x in state) x.productId == productId && x.mode == mode ? x.copyWith(qty: qty.clamp(1, 99)) : x]);
+
+  /// Qadoq ↔ blister: shu rejimdagi qator bo‘lsa — miqdorlar qo‘shiladi (sayt `cart.setMode`).
+  void setMode(int productId, CartMode from, CartMode to) {
+    if (from == to) return;
+    final src = state.where((x) => x.productId == productId && x.mode == from).firstOrNull;
+    if (src == null) return;
+    final dst = state.where((x) => x.productId == productId && x.mode == to).firstOrNull;
+    _write(dst != null
+        ? [
+            for (final x in state)
+              if (!identical(x, src)) identical(x, dst) ? x.copyWith(qty: (x.qty + src.qty).clamp(1, 99)) : x,
+          ]
+        : [for (final x in state) identical(x, src) ? x.copyWith(mode: to) : x]);
+  }
+
+  void setSelected(int productId, CartMode mode, bool selected) =>
+      _write([for (final x in state) x.productId == productId && x.mode == mode ? x.copyWith(selected: selected) : x]);
+
+  void selectAll(bool selected) => _write([for (final x in state) x.copyWith(selected: selected)]);
+
+  /// «Tanlanganlarni o‘chirish».
+  void removeSelected() => _write(state.where((x) => !x.selected).toList());
+
+  /// Mahsulotning ikkala rejimdagi qatorlari (S15 — yetishmagan dori).
+  void removeProduct(int productId) => _write(state.where((x) => x.productId != productId).toList());
+
+  /// Yetishmagan dorini analog bilan almashtirish: eski qatorlar o‘chiriladi, analog — 1 qadoq.
+  void replace(int productId, int analogId) {
+    removeProduct(productId);
+    add(analogId);
+  }
+
+  /// Buyurtma berilgach: buyurtmaga kirgan qatorlarni olib tashlash (sayt `cart.removeLines`).
+  void removeLines(List<CartItem> lines) =>
+      _write(state.where((x) => !lines.any((l) => l.productId == x.productId && l.mode == x.mode)).toList());
 }
+
+/// Buyurtmaga ketadigan qatorlar — belgilanganlari (sayt `selectedItems`).
+List<CartItem> selectedLines(List<CartItem> items) => items.where((x) => x.selected).toList();
+
+/// `POST /checkout/quote` va `POST /orders` uchun qatorlar.
+List<Map<String, Object>> quoteItems(List<CartItem> lines) => [
+      for (final x in lines) {'product_id': x.productId, 'mode': x.mode.name, 'qty': x.qty},
+    ];
 
 final cartProvider = NotifierProvider<CartNotifier, List<CartItem>>(CartNotifier.new);
 

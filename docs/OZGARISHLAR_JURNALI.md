@@ -366,3 +366,53 @@ S05 ilovada yo‘q (APP_TZ), D-56 bo‘limlari yashirin.
 - Test yordamchisi (`pumpApp`) bitta test ichida qayta chaqirilganda sahifa almashmasdi. Shu sabab 1-bosqich overflow testi aslida faqat bosh sahifani tekshirgan. Tuzatildi — endi barcha yo‘llar tekshiriladi va o‘tadi.
 
 Kuzatuv (backend seed, o‘zgartirilmadi): «Diklofenak gel 1% 40 g» uchun chegirma −1% (15 100 → 15 000 so‘m).
+
+## 17. Mobil ilova — 3-bosqich (xarid yo‘li), 12.11.2026
+
+Bajarildi (`app/lib/features/product`, `cart`, `checkout`, `order`, `auth`):
+- **S13** — mahsulot sahifasi: galereya, belgilar, faktlar, qadoq/blister rejimi, xarid bloki (filialdagi qoldiq, olib ketish va yetkazish), akkordeonlar, analoglar, pastki panel.
+- **S14** — filiallarda mavjudlik: ro‘yxat yoki xarita (≥ 600 px — yonma-yon), 24/7, qidiruv, «Shu filialdan olish».
+- **M4** — 1 bosishda sotib olish (D-55), **M5** — «Savatga qo‘shildi».
+- **S15** — savat: narx faqat `POST /checkout/quote` dan; olish usuli, yig‘uvchi filial, S40b kartalari (Rx va sovuq zanjir yetkazishda, hududdan tashqari, yetishmovchilik → analog, aloqa yo‘q), «Siz uchun».
+- **S16/S17** — filiallar (hammasi borlari avval), saqlangan manzillar, xaritada nuqta, «Joylashuvim», qo‘shimcha maydonlar, boshqa qabul qiluvchi.
+- **S18** — to‘lov (D-54, D-57), tekshirish, `POST /orders` + `Idempotency-Key` (qayta urinishda o‘sha kalit).
+- **S19**, **S20** (har 10 soniyada va ilova qayta ochilganda yangilanadi, yakuniy holatda to‘xtaydi), **M7** (kech qolinsa — ma’lumot kartasi).
+- **S21–S21c** — telefon, SMS kod (avtomatik tekshirish, 60 soniyada qayta yuborish), «Tanishib olaylik».
+- S21 va M7 rejada 4-bosqichda edi — xarid yo‘li (integratsiya 1) ularsiz yopilmaydi, shu bosqichga olindi.
+
+**Testlar: 278 + integratsiya 3.**
+- 3-bosqich oqimlari va birlik testlari — 23 ta.
+- Overflow: S13–S21, M4, M5, M7, S40b kartalari va xato holatlari; har sahifa boshidan oxirigacha aylantiriladi × 320/360/390/430 × shrift 1,0/1,3 × uz/ru + planshet 768 (108 ta).
+- Golden: S13, M4, S15, S16, S18, S19, S20, M7, S21 (390×844).
+- Integratsiya — Android emulyator va lokal backend: 1) mehmon → savat → kirish → olib ketish → olish kodi → S20; 2) yetkazish → xaritada nuqta → Payme (demo) → kuzatish; 3) Rx → yetkazish taqiqlangan → olib ketish, e-retsept → olish kodi.
+
+| ID | Ekran | Aniqlik (dizayn / topshiriqdan farq) | Sabab |
+|---|---|---|---|
+| A-17 | S13, S14, S19, S20 | Mahsulot va buyurtma sahifalari ochilgan tab ichida qoladi (`/cart/product/1`, `/profile/order/5`) | Tab o‘z stekini saqlaydi (A-07 kabi) |
+| A-18 | S15 | Savat — tab ildizi: tablar ko‘rinadi, pastki panel («Jami», «Rasmiylashtirish») tab paneli ustida | APP_TZ §4 da xarid ekranlari tablarsiz; tab ildizida tablarni yashirsak, foydalanuvchi savatdan chiqa olmaydi |
+| A-19 | S13, S16–S19 | Tablar yashirin; S14 va S20 da tablar bor | I03 va APP_TZ §4 |
+| A-20 | S21 | Kirish — tablarsiz alohida ekran; kirilsa chaqirgan joyga qaytadi (savat → S16, M4 → oyna qayta ochiladi, S20 → buyurtma qayta so‘raladi). Oferta havolasi — `/doc/offer` | Saytda `?next=` |
+| A-21 | S16–S18 | Qoralama xotirada (saytda sessionStorage), kirish va savat tekshiruvi — `CheckoutGuard` (saytda middleware) | Ilova yopilsa qoralama tozalanadi |
+| A-22 | S14 | «Shu filialdan olish» — filial tanlanadi va S13 ga qaytiladi | Stekda S13 takrorlanmasin |
+| A-23 | S19 | «Ilovani yuklab oling» bloki yo‘q; M9 — 4-bosqichda | Ilovaning o‘zi |
+| A-24 | S14 | Qoldiq so‘rovi xato bersa — «Qayta urinish» (sayt jim o‘tkazib yuboradi) | Mobil tarmoq uzilishi tez-tez |
+| A-25 | S40b | 2 tugma yonma-yon; yozuv yarmiga sig‘masa — ustma-ust, to‘liq kenglikda | Tor ekran va katta shrift |
+| A-26 | S20 | Rus tilida mahsulot nomlari `GET /products?ids=` dan | Buyurtma qatorida `name_ru` yo‘q |
+| A-27 | S21b | SMS kod — 4 katak ko‘rinishidagi bitta maydon (SMS’dan avtomatik to‘ldirish, iOS `oneTimeCode`) | Mobil klaviatura |
+| A-28 | M4 | Mehmon bossa — S21, kirgach oyna o‘zi ochiladi | Saytda kirish sahifasidan qaytish |
+| A-29 | S15 | Telefonda analog qatori ikki qavatli (nom; narx va «Almashtirish»). Narx miqdor yoniga sig‘masa — uning ostida, o‘ngda; qaror savatdagi eng uzun narx bo‘yicha (barcha qatorlar bir xil). Miqdor va narx orasi 8 px — 390 px da 5 xonali narx yonida sig‘adi | Miqdor tanlagichi 112 px (tugmalar 44 px), dizaynda 100 px; aks holda narx so‘z o‘rtasidan bo‘linardi |
+| A-30 | S13 | «Savatga» miqdor yoniga sig‘masa — uning ostida, to‘liq kenglikda | 320 px, shrift 1,3 |
+| A-31 | S13, S15 | M5 xabari sahifa pastki paneli ustida (sahifaning o‘z `ScaffoldMessenger`i) | Dizayn: «mobilda pastki menyu ustida»; avval panelni 4 soniya yopardi |
+| A-32 | S13, S15, M4 | Narx va jami summa doim bir qatorda: sig‘masa — biroz kichrayadi, «…» bilan qisqarmaydi | 320 px, shrift 1,3 |
+| A-33 | S17 | Xarita sahifa ichida barmoq harakatini oladi | Saytdagi Leaflet bilan bir xil |
+
+**Topilgan va tuzatilgan xatolar:**
+- Rus tilida ko‘plik shakllarida `#` son bilan almashmasdi («# товара», «Ещё # филиалов»): Flutter gen_l10n ICU `#` ni qo‘llamaydi. `tool/gen_l10n.py` endi `#` ni `{count}` ga o‘giradi. 1–2-bosqich ekranlariga ham tegishli edi (katalog, bosh sahifa). Test qo‘shildi.
+- `DGButton` `bottomNavigationBar` ichida butun balandlikka cho‘zilib, S13 tanasini yopardi.
+- S15: yetishmovchilik kartasi 320–360 px da 12–57 px toshardi; savat qatorida narx so‘z o‘rtasidan bo‘linardi («8 000 so‘» / «m»), 390 px da ham.
+- S13: «В корзину» 320 px da so‘z o‘rtasidan bo‘linardi. Pastki panel summasi «27 000 …» bo‘lib qisqarardi.
+- M5 xabari S13 va S15 pastki panelini yopardi — integratsiya testida «Rasmiylashtirish» bosilmadi.
+- Test soxta API’si `GET /products?ids=` ga doim bir xil ro‘yxat qaytarardi — sovuq zanjir holati sinalmasdi. Endi so‘ralgan id’lar bo‘yicha.
+
+Kuzatuv (backend ma’lumoti, o‘zgartirilmadi): yo‘riqnoma (`instruction`) API’da bitta tilda — rus tilida ham o‘zbekcha ko‘rinadi (saytda ham shunday).
+
