@@ -177,7 +177,7 @@ export function Field({
   const id = rest.id ?? genId;
   const errId = `${id}-err`;
   const base = cn(
-    "w-full rounded-[14px] border bg-white px-4 text-[15px] placeholder:text-ink3 focus:border-primary-d focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-d disabled:bg-neutral disabled:text-ink2",
+    "w-full rounded-[14px] border bg-white px-4 text-[15px] placeholder:text-ink3 focus:border-primary-d focus:outline-none disabled:bg-neutral disabled:text-ink2",
     error ? "border-danger" : "border-line2",
     icon && "pl-11",
     inputClassName,

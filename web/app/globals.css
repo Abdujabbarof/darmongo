@@ -70,9 +70,24 @@ body {
   overflow-x: clip;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-primary-d);
-  outline-offset: 2px;
+/* Umumiy fokus halqasi — `base` qatlamida: komponent o‘z ko‘rinishini (outline-none + ramka rangi) bera oladi.
+   Qatlamsiz bo‘lsa, Tailwind utilitalarini bosib ketadi — yumaloq maydon ichida to‘rtburchak ramka chiqadi. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary-d);
+    outline-offset: 2px;
+  }
+  /* Qidiruv maydonidagi brauzer «×» tugmasi — sarlavha qidiruvidagi kabi ikonka (ink3), ko‘k standart belgi o‘rniga. */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fa1a7' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+  }
 }
 
 @utility container-dg {

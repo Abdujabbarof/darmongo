@@ -28,7 +28,7 @@ export function BranchPicker({ testId }: { testId?: string }) {
   return (
     <label className="relative flex h-11 w-full max-w-[320px] items-center rounded-full border border-line2 bg-white">
       <span className="sr-only">{t("colBranch")}</span>
-      <select defaultValue="" onChange={(e) => e.target.value && setBranchId(Number(e.target.value))} className="h-full w-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm outline-none" data-testid={testId}>
+      <select defaultValue="" onChange={(e) => e.target.value && setBranchId(Number(e.target.value))} className="h-full w-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm" data-testid={testId}>
         <option value="">{t("chooseBranch")}</option>
         {branches
           .filter((b) => b.status !== "archived")

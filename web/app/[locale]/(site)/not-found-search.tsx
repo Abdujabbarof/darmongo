@@ -14,7 +14,7 @@ export function NotFoundSearch({ placeholder }: { placeholder: string }) {
         e.preventDefault();
         if (q.trim()) router.push(`/qidiruv?q=${encodeURIComponent(q.trim())}`);
       }}
-      className="flex h-[50px] items-center rounded-full bg-neutral px-5"
+      className="flex h-[50px] items-center rounded-full bg-neutral px-5 has-[input:focus]:shadow-[inset_0_0_0_1.5px_var(--color-primary-d)]"
     >
       <Icon name="search" size={18} className="shrink-0 text-ink2" />
       <input

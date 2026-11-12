@@ -202,3 +202,22 @@ test("xarita: barcha sahifalarda balandligi bor (0 px emas)", async ({ page }) =
     expect(h, `${path} @${w}`).toBeGreaterThan(150);
   }
 });
+
+// Umumiy fokus halqasi `@layer base` da: yumaloq maydon ichidagi input to‘rtburchak ramka olmaydi, chegara — formaning o‘zida
+test("qidiruv: fokusda ichki to‘rtburchak ramka yo‘q, chegara — tabletka shaklida", async ({ page }) => {
+  for (const w of [1440, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    const input = page.locator("header input[type=search]:visible").first();
+    await input.click();
+    await input.pressSequentially("pa");
+    const s = await input.evaluate((el) => ({ outline: getComputedStyle(el).outlineStyle, ring: getComputedStyle(el.closest("form")!).boxShadow }));
+    expect(s.outline, `input @${w}`).toBe("none");
+    expect(s.ring, `forma @${w}`).toContain("inset");
+  }
+  // Klaviatura fokusi boshqa elementlarda saqlanadi
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe("solid");
+});

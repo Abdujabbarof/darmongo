@@ -28,7 +28,7 @@ function BranchChip() {
       <select
         value={branchId}
         onChange={(e) => setBranchId(Number(e.target.value))}
-        className="h-full w-full min-w-0 tab:max-w-[220px] cursor-pointer appearance-none truncate rounded-full bg-transparent pl-4 pr-9 outline-none focus-visible:outline-2 focus-visible:outline-primary-d"
+        className="h-full w-full min-w-0 tab:max-w-[220px] cursor-pointer appearance-none truncate rounded-full bg-transparent pl-4 pr-9"
         data-testid="branch-chip"
       >
         <option value={0}>{t("allBranches")}</option>

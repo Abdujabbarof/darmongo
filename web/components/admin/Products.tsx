@@ -105,7 +105,7 @@ export function ProductsList() {
               <select
                 value={category}
                 onChange={(e) => reset(setCategory)(e.target.value)}
-                className={cn("h-full max-w-[220px] cursor-pointer appearance-none truncate rounded-full bg-transparent pl-[15px] pr-8 text-[13px] outline-none", category && "font-semibold")}
+                className={cn("h-full max-w-[220px] cursor-pointer appearance-none truncate rounded-full bg-transparent pl-[15px] pr-8 text-[13px]", category && "font-semibold")}
                 data-testid="product-category"
               >
                 <option value="">{t("category")}</option>

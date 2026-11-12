@@ -416,3 +416,25 @@ Bajarildi (`app/lib/features/product`, `cart`, `checkout`, `order`, `auth`):
 
 Kuzatuv (backend ma’lumoti, o‘zgartirilmadi): yo‘riqnoma (`instruction`) API’da bitta tilda — rus tilida ham o‘zbekcha ko‘rinadi (saytda ham shunday).
 
+
+## 18. Veb-sayt — tuzatishlar, 12.11.2026
+
+Foydalanuvchi: «saytda headerda search input bor, ushanga yozaman deganda borderi active holatda to‘rtburchak bo‘lib paydo bo‘lyapti»; «saytni tekshirib tuzat» (savat qatori 360 px da).
+
+**Topilgan va tuzatilgan xatolar:**
+- Qidiruv maydoniga yozganda yumaloq forma ichida to‘rtburchak ramka chiqardi. Sabab: `globals.css` dagi umumiy `:focus-visible` qoidasi qatlamsiz edi. Tailwind v4 utilitalari `@layer utilities` ichida, shuning uchun qatlamsiz qoidani bosib keta olmaydi — `outline-none` ishlamasdi. Qoida `@layer base` ga ko‘chirildi. Xuddi shu xato boshqa joylarda ham bor edi: S39 qidiruvi, M2 filial qidiruvi, S14 qidiruvi, S16 manzil qidiruvi, S21 telefon maydoni, S38 forma maydonlari, S03 filtri. Oynalar va `main` ham dasturiy fokusda butun blok atrofida ramka olardi.
+- Sarlavha va S39 qidiruvida fokus endi formaning o‘zida: 1,5 px `primary-d` chegara, tabletka shaklida. Tozalash «×» tugmasining fokus halqasi — doira.
+- Qatlam o‘zgargach fokus halqasini yo‘qotadigan joylar tuzatildi:
+  - admin select’lari (sarlavhadagi filial tanlovi, A07 filial tanlovi, A03 toifa filtri) — `outline-none` olib tashlandi: select’ning o‘zi `rounded-full`, halqa tabletka shaklida chiziladi;
+  - S28 «Tuman» chipi — halqa chipning o‘zida;
+  - `Field` — fokus ramka rangi bilan, boshqa maydonlar kabi; ishlamaydigan `focus-visible:outline-*` olib tashlandi.
+- Qidiruv maydonlaridagi brauzer «×» tugmasi ko‘k standart belgi edi — endi sarlavhadagi kabi `ink3` ikonka.
+- S15: telefonda savat qatorining narxi 360–389 px da (o‘zbekcha «so‘m» bilan) qator chegarasidan 7–31 px chiqib ketardi. 360 px da 6 xonali summa bilan gorizontal aylantirish paydo bo‘lardi. `responsive.spec` namunaviy savatida summa 5 xonali, shuning uchun sezilmagan. Endi narx miqdor yoniga sig‘masa — uning ostida, o‘ngda (ilovadagi A-29 kabi). Miqdor bilan narx orasidagi eng kichik oraliq 8 px — 390 px da 6 xonali narx ham yonida sig‘adi.
+- Qo‘shimcha tekshiruv: xarid yo‘li va kabinetning 12 ta sahifasi 360/375/390 px da, uz/ru, 6 xonali summalar bilan ochildi — boshqa toshib chiqish yo‘q.
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-42 | S15 (< 600 px) | Narx miqdor yoniga sig‘masa — miqdor ostida, o‘ngda | Dizayn 390 px va 5 xonali narx uchun; 360 px va 6 xonali summa sig‘maydi |
+| W-43 | Header, S39 | Qidiruv fokusida forma chegarasi 1,5 px `primary-d`; dizaynda fokus holati yo‘q | Fokus ko‘rinishi kerak (WEB_TZ §11) |
+
+Testlar: `shell.spec.ts` — «qidiruv: fokusda ichki to‘rtburchak ramka yo‘q»; `checkout.spec.ts` — «S15: 360–390 px da 6 xonali narx qatordan chiqmaydi».

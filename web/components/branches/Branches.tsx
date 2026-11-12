@@ -151,7 +151,7 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
             <Icon name="locate" size={14} />
             {t("nearestChip")}
           </button>
-          <label className={cn(chip(!!district), "relative pr-9")}>
+          <label className={cn(chip(!!district), "relative pr-9 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-primary-d")}>
             <span className="sr-only">{t("district")}</span>
             <select value={district} onChange={(e) => setDistrict(e.target.value)} className="cursor-pointer appearance-none bg-transparent outline-none" data-testid="chip-district">
               <option value="">{t("district")}</option>

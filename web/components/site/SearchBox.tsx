@@ -80,7 +80,10 @@ export function SearchBox({ variant }: { variant: "desktop" | "tablet" | "mobile
 
   return (
     <div ref={box} className="relative w-full">
-      <form role="search" onSubmit={submit} className={cn("flex items-center rounded-full bg-neutral", variant === "mobile" ? "h-11" : "h-[46px]")}>
+      <form role="search" onSubmit={submit} className={cn(
+          "flex items-center rounded-full bg-neutral has-[input:focus]:shadow-[inset_0_0_0_1.5px_var(--color-primary-d)]",
+          variant === "mobile" ? "h-11" : "h-[46px]",
+        )}>
         {variant === "mobile" && <Icon name="search" size={18} className="ml-4 shrink-0 text-ink2" />}
         <input
           type="search"
@@ -113,7 +116,7 @@ export function SearchBox({ variant }: { variant: "desktop" | "tablet" | "mobile
               setActive(-1);
             }}
             aria-label={t("clear")}
-            className="flex size-11 shrink-0 items-center justify-center text-ink3 hover:text-ink"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink3 hover:text-ink"
           >
             <Icon name="close" size={14} strokeWidth={2} />
           </button>

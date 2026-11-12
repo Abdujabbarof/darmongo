@@ -117,7 +117,7 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
             ) : null}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-3 tab:flex-col tab:items-end tab:justify-start">
+        <div className="flex items-center justify-between gap-3 max-tab:flex-wrap max-tab:gap-x-2 max-tab:gap-y-2 tab:flex-col tab:items-end tab:justify-start">
           <div className="flex items-center gap-4">
             <QtyStepper value={it.qty} onChange={(q) => cart.setQty(it.product_id, it.mode, q)} label={t("qtyAria", { name })} size="sm" className="w-[112px]" />
             <div className="hidden min-w-[110px] text-right tab:block">
@@ -125,7 +125,7 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
               {it.mode === "unit" && p && <p className="text-xs text-ink2">{t("perUnit", { price: formatPrice(p.unit_price, locale), unit })}</p>}
             </div>
           </div>
-          <p className="text-base font-bold tab:hidden">{price === null ? "…" : formatPrice(price, locale)}</p>
+          <p className="ml-auto whitespace-nowrap text-base font-bold tab:hidden" data-testid="cart-row-price">{price === null ? "…" : formatPrice(price, locale)}</p>
           <div className="hidden items-center tab:flex">
             {p && <FavIcon p={p} />}
             {remove}

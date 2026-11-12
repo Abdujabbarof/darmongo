@@ -249,3 +249,28 @@ test("S15: savat — miqdor, tanlash, o‘chirish, bo‘sh holat", async ({ page
   await page.getByRole("button", { name: "Tanlanganlarni o‘chirish" }).click();
   await expect(page.getByTestId("empty-state")).toContainText("Savat bo‘sh");
 });
+
+// Tor ekranda katta summa: narx qator ichida (sig‘masa — miqdor ostida, o‘ngda), gorizontal aylantirish yo‘q
+test("S15: 360–390 px da 6 xonali narx qatordan chiqmaydi", async ({ page }) => {
+  await seedCart(page, [
+    { product_id: 1, mode: "pack", qty: 30, selected: true },
+    { product_id: 10, mode: "unit", qty: 2, selected: true },
+  ]);
+  for (const w of [360, 375, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/savat");
+    const prices = page.getByTestId("cart-row-price");
+    await expect(prices).toHaveCount(2);
+    await expect(prices.first()).not.toHaveText("…");
+    const r = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-testid=cart-row]")].map((li) => {
+        const row = li.getBoundingClientRect();
+        const p = li.querySelector("[data-testid=cart-row-price]")!.getBoundingClientRect();
+        const st = li.querySelector("[aria-label*='miqdor'], .w-\\[112px\\]")!.getBoundingClientRect();
+        return { inside: p.right <= row.right - 1 && p.left >= row.left, apart: p.left >= st.right || p.top >= st.bottom - 1, oneLine: p.height < 30 };
+      }),
+    );
+    for (const x of r) expect(x, `@${w}`).toEqual({ inside: true, apart: true, oneLine: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `@${w} gorizontal aylantirish`).toBe(true);
+  }
+});
