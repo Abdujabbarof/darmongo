@@ -838,6 +838,10 @@
   "accountReceiptPendingNote": "Fiskal chek havolasi kassa dasturi ulangach paydo bo‘ladi.",
   "accountReceiptNote": "Chek soliq tizimidagi fiskal chek sahifasida ochiladi.",
   "accountReadAll": "Hammasini o‘qilgan deb belgilash",
+  "accountReadAllTitle": "Hammasini o‘qilgan deb belgilaysizmi?",
+  "accountReadAllText": "Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.",
+  "accountReadAllYes": "Ha, belgilash",
+  "accountReadAllFailed": "Belgilab bo‘lmadi. Qayta urinib ko‘ring.",
   "accountDayToday": "Bugun",
   "accountDayYesterday": "Kecha",
   "accountUnread": "O‘qilmagan",
@@ -922,10 +926,6 @@
   "appNotifyLater": "Keyinroq",
   "appNotifyChannel": "Buyurtma holati",
   "appFavoritesGuestText": "Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.",
-  "appReadAllTitle": "Hammasini o‘qilgan deb belgilaysizmi?",
-  "appReadAllText": "Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.",
-  "appReadAllYes": "Ha, belgilash",
-  "appReadAllFailed": "Belgilab bo‘lmadi. Qayta urinib ko‘ring.",
   "@commonKm": {
     "placeholders": {
       "value": {

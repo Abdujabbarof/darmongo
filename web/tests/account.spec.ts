@@ -156,12 +156,28 @@ test("S26: retseptdagi dori savatga, e-retsept raqami eslab qolinadi", async ({ 
   await expect(page.getByTestId("cart-row").first()).toBeVisible();
 });
 
-test("S27b/S27c: bildirishnomalar, sozlamalar, chiqish", async ({ page, context, baseURL }) => {
+/** O‘qilmagan bildirishnoma (avto-demo vaqtiga bog‘liq emas): yangi buyurtma — «qabul qilindi», bekor qilish — «bekor qilindi». */
+async function unreadNotifications(req: APIRequestContext, token: string) {
+  const id = await createOrder(req, token, { auto_demo: false });
+  const r = await req.post(`${API}/orders/${id}/cancel`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(r.status(), await r.text()).toBe(200);
+}
+
+const READ_ALL_TITLE = "Hammasini o‘qilgan deb belgilaysizmi?";
+
+test("S27b/S27c: bildirishnomalar (tasdiq oynasi), sozlamalar, chiqish", async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await login(context, baseURL!, PHONE);
+  const token = await login(context, baseURL!, PHONE);
+  await unreadNotifications(page.request, token);
   await page.goto("/profil/bildirishnomalar");
   await expect(page.getByTestId("notif-unread").first()).toBeVisible();
+  await expect(page.getByTestId("read-all-icon")).toBeHidden(); // ✓✓ — faqat mobilda
+  // Dizayndagi havola → tasdiq oynasi (foydalanuvchi talabi, jurnal §27)
   await page.getByTestId("read-all").click();
+  const dlg = page.getByRole("dialog", { name: READ_ALL_TITLE });
+  await expect(dlg).toBeVisible();
+  await dlg.getByTestId("read-all-confirm").click();
+  await expect(dlg).toBeHidden();
   await expect(page.getByTestId("notif-unread")).toHaveCount(0);
   await expect(page.getByTestId("count-notifications")).toHaveCount(0);
 
@@ -178,6 +194,56 @@ test("S27b/S27c: bildirishnomalar, sozlamalar, chiqish", async ({ page, context,
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/profil");
   await expect(page).toHaveURL(/\/kirish\?next=%2Fprofil/);
+});
+
+test("S27b mobil: ✓✓ sarlavha yonida, «Ortga» yubormaydi, xatoda qayta urinish", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const token = await login(context, baseURL!, `+99894${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`);
+  await unreadNotifications(page.request, token);
+  const posts: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/notifications/read-all")) posts.push(r.url());
+  });
+  await page.goto("/profil/bildirishnomalar");
+  await expect(page.getByTestId("notif-unread").first()).toBeVisible();
+
+  // Pastdagi katta tugma yo‘q: shu nomdagi yagona ko‘rinadigan tugma — sarlavha yonidagi ✓✓ (44 px, o‘ng chetda, sarlavha bilan bir qatorda)
+  const icon = page.getByTestId("read-all-icon");
+  await expect(page.getByRole("button", { name: "Hammasini o‘qilgan deb belgilash" })).toHaveCount(1);
+  await expect(icon).toBeVisible();
+  await expect(icon).toHaveAccessibleName("Hammasini o‘qilgan deb belgilash");
+  await expect(page.getByTestId("read-all")).toBeHidden();
+  const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  const ib = (await icon.boundingBox())!;
+  expect(ib.width).toBeGreaterThanOrEqual(44);
+  expect(Math.abs(ib.y + ib.height / 2 - (h1.y + h1.height / 2))).toBeLessThan(6);
+  expect(ib.x).toBeGreaterThan(h1.x + h1.width);
+  expect(ib.x + ib.width).toBeLessThanOrEqual(390);
+
+  // «Ortga» — hech narsa yubormaydi
+  await icon.click();
+  const dlg = page.getByRole("dialog", { name: READ_ALL_TITLE });
+  await expect(dlg).toBeVisible();
+  await dlg.getByRole("button", { name: "Ortga" }).click();
+  await expect(dlg).toBeHidden();
+  expect(posts).toHaveLength(0);
+
+  // Xato — oyna ochiq qoladi, xabar; qayta urinish — hammasi o‘qilgan, ✓✓ yo‘qoladi
+  let fail = true;
+  await page.route("**/api/proxy/notifications/read-all", (r) => {
+    if (!fail) return r.continue();
+    fail = false;
+    return r.fulfill({ status: 500, json: { error: "internal_error", message: "test" } });
+  });
+  await icon.click();
+  await dlg.getByTestId("read-all-confirm").click();
+  await expect(dlg.getByRole("alert")).toHaveText("Belgilab bo‘lmadi. Qayta urinib ko‘ring.");
+  await expect(dlg).toBeVisible();
+  await dlg.getByTestId("read-all-confirm").click();
+  await expect(dlg).toBeHidden();
+  await expect(page.getByTestId("notif-unread")).toHaveCount(0);
+  await expect(icon).toHaveCount(0);
+  expect(posts).toHaveLength(2);
 });
 
 test("S28/S29: dorixonalar — qidiruv, tuman, filial sahifasi va tanlash", async ({ page }) => {

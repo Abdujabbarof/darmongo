@@ -310,7 +310,7 @@ void main() {
       // «Ortga» — hech narsa yuborilmaydi
       await tapKey(tester, 'read-all');
       expect(_key('read-all-sheet'), findsOneWidget);
-      expect(find.text(l.appReadAllTitle), findsOneWidget);
+      expect(find.text(l.accountReadAllTitle), findsOneWidget);
       await tester.tap(find.widgetWithText(DGButton, l.accountBack));
       await settle(tester);
       expect(_key('read-all-sheet'), findsNothing);
@@ -341,7 +341,7 @@ void main() {
       await tapKey(tester, 'read-all');
       await tapKey(tester, 'read-all-confirm');
       expect(_key('read-all-sheet'), findsOneWidget);
-      expect(find.text(l.appReadAllFailed), findsOneWidget);
+      expect(find.text(l.accountReadAllFailed), findsOneWidget);
       await tapKey(tester, 'read-all-confirm');
       expect(_key('read-all-sheet'), findsNothing);
       expect(sent(api, 'POST', '/notifications/read-all'), hasLength(2));

@@ -2936,6 +2936,19 @@ class LUz extends L {
   String get accountReadAll => 'Hammasini o‘qilgan deb belgilash';
 
   @override
+  String get accountReadAllTitle => 'Hammasini o‘qilgan deb belgilaysizmi?';
+
+  @override
+  String get accountReadAllText =>
+      'Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.';
+
+  @override
+  String get accountReadAllYes => 'Ha, belgilash';
+
+  @override
+  String get accountReadAllFailed => 'Belgilab bo‘lmadi. Qayta urinib ko‘ring.';
+
+  @override
   String get accountDayToday => 'Bugun';
 
   @override
@@ -3209,17 +3222,4 @@ class LUz extends L {
   @override
   String get appFavoritesGuestText =>
       'Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.';
-
-  @override
-  String get appReadAllTitle => 'Hammasini o‘qilgan deb belgilaysizmi?';
-
-  @override
-  String get appReadAllText =>
-      'Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.';
-
-  @override
-  String get appReadAllYes => 'Ha, belgilash';
-
-  @override
-  String get appReadAllFailed => 'Belgilab bo‘lmadi. Qayta urinib ko‘ring.';
 }

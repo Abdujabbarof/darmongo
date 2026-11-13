@@ -45,6 +45,7 @@ export async function AccountFrame({
   note,
   crumbs = [],
   actions,
+  titleAction,
   children,
   testId,
 }: {
@@ -55,6 +56,8 @@ export async function AccountFrame({
   /** Profil va sahifa nomi orasidagi qo‘shimcha bo‘g‘inlar (masalan, «Buyurtmalarim»). */
   crumbs?: Crumb[];
   actions?: ReactNode;
+  /** Faqat mobilda (< 600 px): sarlavha qatorining o‘ngida (S27b — ✓✓ tugma). Planshet va desktopda — `actions`. */
+  titleAction?: ReactNode;
   children: ReactNode;
   testId?: string;
 }) {
@@ -76,9 +79,12 @@ export async function AccountFrame({
           {back.label}
         </Link>
         <div className="flex flex-col gap-3 tab:mt-5 tab:flex-row tab:items-end tab:justify-between">
-          <div className="flex flex-col gap-1 tab:flex-row tab:items-baseline tab:gap-3.5">
-            <h1 className="title-page">{title}</h1>
-            {note && <p className="text-sm text-ink3 tab:text-[15px]">{note}</p>}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-1 tab:flex-row tab:items-baseline tab:gap-3.5">
+              <h1 className="title-page">{title}</h1>
+              {note && <p className="text-sm text-ink3 tab:text-[15px]">{note}</p>}
+            </div>
+            {titleAction && <div className="-mr-2.5 -mt-2 shrink-0 tab:hidden">{titleAction}</div>}
           </div>
           {actions}
         </div>

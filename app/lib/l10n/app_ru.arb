@@ -838,6 +838,10 @@
   "accountReceiptPendingNote": "Ссылка на фискальный чек появится после подключения кассовой программы.",
   "accountReceiptNote": "Чек открывается на странице фискального чека налоговой системы.",
   "accountReadAll": "Отметить все прочитанными",
+  "accountReadAllTitle": "Отметить все как прочитанные?",
+  "accountReadAllText": "Все новые уведомления станут прочитанными.",
+  "accountReadAllYes": "Да, отметить",
+  "accountReadAllFailed": "Не удалось отметить. Попробуйте ещё раз.",
   "accountDayToday": "Сегодня",
   "accountDayYesterday": "Вчера",
   "accountUnread": "Не прочитано",
@@ -921,9 +925,5 @@
   "appNotifyAllow": "Разрешить",
   "appNotifyLater": "Позже",
   "appNotifyChannel": "Статус заказа",
-  "appFavoritesGuestText": "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве.",
-  "appReadAllTitle": "Отметить все как прочитанные?",
-  "appReadAllText": "Все новые уведомления станут прочитанными.",
-  "appReadAllYes": "Да, отметить",
-  "appReadAllFailed": "Не удалось отметить. Попробуйте ещё раз."
+  "appFavoritesGuestText": "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве."
 }

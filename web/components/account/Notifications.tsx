@@ -8,31 +8,77 @@ import type { AppNotification } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime, relDay } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { useMarkRead } from "./CabinetActions";
 
-/** «Hammasini o‘qilgan deb belgilash» — POST /notifications/read-all. */
-export function ReadAllButton({ variant }: { variant: "link" | "button" }) {
+/**
+ * «Hammasini o‘qilgan deb belgilash» — tasdiq oynasidan keyin POST /notifications/read-all (foydalanuvchi talabi, jurnal §27; ilova bilan bir xil).
+ * link — planshet va desktopda sarlavha o‘ngidagi havola (dizayn); icon — mobilda sarlavha yonidagi ✓✓ tugma (dizayndagi pastki katta tugma o‘rniga).
+ * Xato bo‘lsa oyna yopilmaydi — xabar va qayta urinish.
+ */
+export function ReadAll({ variant }: { variant: "link" | "icon" }) {
   const t = useTranslations("account");
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const titleId = `read-all-title-${variant}`;
+  function show() {
+    setErr(false);
+    setOpen(true);
+  }
   async function run() {
     setBusy(true);
+    setErr(false);
     try {
       await apiFetch("/notifications/read-all", { method: "POST" });
+      setOpen(false);
       router.refresh();
+    } catch {
+      setErr(true);
     } finally {
       setBusy(false);
     }
   }
-  return variant === "link" ? (
-    <button type="button" onClick={run} disabled={busy} className="min-h-11 text-[13px] font-semibold text-primary-d hover:underline max-tab:hidden" data-testid="read-all">
-      {t("readAll")}
-    </button>
-  ) : (
-    <Button kind="outline" className="mt-2 w-full tab:hidden" onClick={run} disabled={busy}>
-      {t("readAll")}
-    </Button>
+  return (
+    <>
+      {variant === "link" ? (
+        <button type="button" onClick={show} className="min-h-11 text-[13px] font-semibold text-primary-d hover:underline max-tab:hidden" data-testid="read-all">
+          {t("readAll")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={show}
+          aria-label={t("readAll")}
+          title={t("readAll")}
+          className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-neutral tab:hidden"
+          data-testid="read-all-icon"
+        >
+          <Icon name="check-double" size={24} />
+        </button>
+      )}
+      <Dialog open={open} onClose={() => setOpen(false)} labelledBy={titleId} width={480}>
+        <h2 id={titleId} className="text-[22px] font-extrabold leading-7">
+          {t("readAllTitle")}
+        </h2>
+        <p className="mt-2 text-sm text-ink2">{t("readAllText")}</p>
+        {err && (
+          <p role="alert" className="mt-3 text-[13px] text-danger">
+            {t("readAllFailed")}
+          </p>
+        )}
+        <div className="mt-5 flex flex-col gap-3 tab:flex-row">
+          <Button size="lg" className="flex-1" onClick={run} disabled={busy} data-testid="read-all-confirm">
+            {t("readAllYes")}
+          </Button>
+          <Button kind="outline" size="lg" className="flex-1" onClick={() => setOpen(false)}>
+            {t("back")}
+          </Button>
+        </div>
+      </Dialog>
+    </>
   );
 }
 

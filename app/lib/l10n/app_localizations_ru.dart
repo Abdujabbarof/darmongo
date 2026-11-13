@@ -3123,6 +3123,18 @@ class LRu extends L {
   String get accountReadAll => 'Отметить все прочитанными';
 
   @override
+  String get accountReadAllTitle => 'Отметить все как прочитанные?';
+
+  @override
+  String get accountReadAllText => 'Все новые уведомления станут прочитанными.';
+
+  @override
+  String get accountReadAllYes => 'Да, отметить';
+
+  @override
+  String get accountReadAllFailed => 'Не удалось отметить. Попробуйте ещё раз.';
+
+  @override
   String get accountDayToday => 'Сегодня';
 
   @override
@@ -3425,16 +3437,4 @@ class LRu extends L {
   @override
   String get appFavoritesGuestText =>
       'Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве.';
-
-  @override
-  String get appReadAllTitle => 'Отметить все как прочитанные?';
-
-  @override
-  String get appReadAllText => 'Все новые уведомления станут прочитанными.';
-
-  @override
-  String get appReadAllYes => 'Да, отметить';
-
-  @override
-  String get appReadAllFailed => 'Не удалось отметить. Попробуйте ещё раз.';
 }

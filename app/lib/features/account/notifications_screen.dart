@@ -1,6 +1,6 @@
 // S27b — Bildirishnomalar: `GET /notifications` (oxirgi 50 ta), kunlar bo‘yicha guruhlar; bosilganda o‘qilgan bo‘ladi va
 // buyurtma (S24) ochiladi; «Hammasini o‘qilgan deb belgilash» — sarlavhadagi ✓✓ tugma va tasdiq oynasi (foydalanuvchi talabi,
-// mobil dizayndagi pastki katta tugma o‘rniga; jurnal §25). Sayt `components/account/Notifications.tsx`.
+// mobil dizayndagi pastki katta tugma o‘rniga; jurnal §25, §27). Sayt `components/account/Notifications.tsx` — xuddi shunday.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -141,15 +141,15 @@ class _ReadAllSheetState extends ConsumerState<_ReadAllSheet> {
         child: Column(key: const ValueKey('read-all-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const SheetHandle(),
           const SizedBox(height: 12),
-          Semantics(header: true, child: Text(l.appReadAllTitle, style: DGText.sheetTitle())),
+          Semantics(header: true, child: Text(l.accountReadAllTitle, style: DGText.sheetTitle())),
           const SizedBox(height: 8),
-          Text(l.appReadAllText, style: const TextStyle(fontSize: 14, color: DG.ink2, height: 20 / 14)),
+          Text(l.accountReadAllText, style: const TextStyle(fontSize: 14, color: DG.ink2, height: 20 / 14)),
           if (err) ...[
             const SizedBox(height: 12),
-            Semantics(liveRegion: true, child: Text(l.appReadAllFailed, style: const TextStyle(fontSize: 13, color: DG.danger))),
+            Semantics(liveRegion: true, child: Text(l.accountReadAllFailed, style: const TextStyle(fontSize: 13, color: DG.danger))),
           ],
           const SizedBox(height: 20),
-          DGButton(key: const ValueKey('read-all-confirm'), label: l.appReadAllYes, height: 52, expand: true, busy: busy, onPressed: _readAll),
+          DGButton(key: const ValueKey('read-all-confirm'), label: l.accountReadAllYes, height: 52, expand: true, busy: busy, onPressed: _readAll),
           const SizedBox(height: 12),
           DGButton(label: l.accountBack, kind: ButtonKind.outline, height: 52, expand: true, onPressed: () => Navigator.of(context).pop()),
         ]),

@@ -642,3 +642,26 @@ ko‘rinadi. To‘liq to‘plam: 1183 o‘tdi; Avto-demo 120 soniyada turgani uc
 sozlama 10 ga qaytgach qayta ishga tushiriladi; checkout va account’dagi qolgan testlar alohida 9/9 va 6/6. Lint, typecheck, build toza.
 Flutter 453/453 (yangi: `routeFromOsrm`/`pointAlong`; S20 — chiziq nuqtalari, kuryer `pointAlong(route, 0.5)` da, 10 soniyalik yangilanishda
 qayta so‘ralmaydi; xizmat javob bermasa — chiziqsiz; golden `S20_route`), analyze toza. Haqiqiy OSRM bilan skrinshotlar olindi; LAN APK yangilandi.
+
+## 27. Sayt — S27b «Hammasini o‘qilgan deb belgilash»: tasdiq oynasi, mobilda ✓✓, 14.11.2026
+
+Foydalanuvchi: «ha» — §25 dagi savolga (saytning mobil ko‘rinishi ham ilovadagidek bo‘lsinmi; tavsiya: planshet va desktopdagi havolaga ham
+tasdiq oynasi).
+
+- Sayt S27b, mobil (< 600 px): pastdagi katta outline tugma olib tashlandi; sarlavha qatorining o‘ngida ✓✓ tugma (44×44, ekran o‘quvchi nomi —
+  «Hammasini o‘qilgan deb belgilash»). Planshet va desktopda — dizayndagi matnli havola (joyi o‘zgarmadi). Ikkalasi faqat o‘qilmagan
+  bildirishnoma bo‘lsa ko‘rinadi.
+- Ikkalasi ham tasdiq oynasini ochadi (umumiy `Dialog`: mobilda pastdan varaq, ≥ 600 px — markazda; uslub — manzilni o‘chirish oynasi):
+  «Hammasini o‘qilgan deb belgilaysizmi?», «Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.», «Ha, belgilash» / «Ortga». Xato bo‘lsa oyna ochiq
+  qoladi — «Belgilab bo‘lmadi. Qayta urinib ko‘ring.»; «Ortga», Esc va fon hech narsa yubormaydi.
+- `AccountFrame` ga `titleAction` qo‘shildi (faqat mobilda, sarlavha o‘ngida); boshqa kabinet sahifalarining ko‘rinishi o‘zgarmadi.
+- Matnlar endi umumiy: `account.readAllTitle`, `readAllText`, `readAllYes`, `readAllFailed` (`web/messages`, uz/ru). Ilova ham shulardan
+  foydalanadi (ARB qayta yaratildi), ilovaga xos `appReadAll*` kalitlari olib tashlandi — matnlar o‘zgarmadi.
+- Dizayn aniqligi (foydalanuvchi talabi): mobil dizayndagi pastki tugma o‘rniga sarlavha yonida ✓✓; tasdiq oynasi dizaynda yo‘q (§25 bilan bir xil).
+- Test mustahkamlandi: saytdagi S27b testi endi o‘qilmagan bildirishnomani o‘zi yaratadi (yangi buyurtma `auto_demo: false` va bekor qilish) —
+  S23 testiga va Avto-demo vaqtiga bog‘liq emas (§24 dagi vaqtga bog‘liq 4 ta testdan biri).
+
+Testlar: Playwright — S27b (1440: havola → tasdiq oynasi → hammasi o‘qilgan, ✓✓ ko‘rinmaydi); yangi «S27b mobil» (390: ✓✓ sarlavha qatorida va
+o‘ng chetda, 44 px, pastki tugma yo‘q; «Ortga» — so‘rov yo‘q; birinchi so‘rov 500 → xabar, oyna ochiq; qayta urinish → hammasi o‘qilgan, ✓✓
+yo‘qoladi, jami 2 ta POST); account 8/8 (S23 dan tashqari — Avto-demo 120 soniyada), S27b a11y, moslashuvchanlik va skrinshotlar 18/18;
+lint, typecheck, build toza. Flutter 453/453 (S27b goldenlari o‘zgarmadi), analyze toza.

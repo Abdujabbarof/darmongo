@@ -34,9 +34,5 @@
   "appNotifyAllow": ["Ruxsat berish", "Разрешить"],
   "appNotifyLater": ["Keyinroq", "Позже"],
   "appNotifyChannel": ["Buyurtma holati", "Статус заказа"],
-  "appFavoritesGuestText": ["Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.", "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве."],
-  "appReadAllTitle": ["Hammasini o‘qilgan deb belgilaysizmi?", "Отметить все как прочитанные?"],
-  "appReadAllText": ["Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.", "Все новые уведомления станут прочитанными."],
-  "appReadAllYes": ["Ha, belgilash", "Да, отметить"],
-  "appReadAllFailed": ["Belgilab bo‘lmadi. Qayta urinib ko‘ring.", "Не удалось отметить. Попробуйте ещё раз."]
+  "appFavoritesGuestText": ["Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.", "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве."]
 }
