@@ -1,0 +1,45 @@
+{
+ "items": [
+  {
+   "id": 1530,
+   "order_id": 347,
+   "title": "Buyurtma № DG-001347",
+   "body": "Kuryer taxminan 12 daqiqada yetib keladi",
+   "title_ru": "Заказ № DG-001347",
+   "body_ru": "Курьер приедет примерно через 12 минут",
+   "created_at": "2026-11-12T14:15:00+05:00",
+   "read_at": null
+  },
+  {
+   "id": 1529,
+   "order_id": 348,
+   "title": "Buyurtma № DG-001348",
+   "body": "DarmonGo Yunusobod. Olish kodi: 3310.",
+   "title_ru": "Заказ № DG-001348",
+   "body_ru": "DarmonGo Юнусабад. Код получения: 3310.",
+   "created_at": "2026-11-12T13:57:00+05:00",
+   "read_at": null
+  },
+  {
+   "id": 1528,
+   "order_id": 346,
+   "title": "Buyurtma № DG-001346",
+   "body": "Yunusobod filiali yig‘ishni boshladi.",
+   "title_ru": "Заказ № DG-001346",
+   "body_ru": "Филиал Юнусабад начал сборку.",
+   "created_at": "2026-11-12T14:02:00+05:00",
+   "read_at": null
+  },
+  {
+   "id": 1527,
+   "order_id": null,
+   "title": "Yangi elektron retsept",
+   "body": "Amoksitsillin 500 mg — retsept DMED tizimidan olindi",
+   "title_ru": "Новый электронный рецепт",
+   "body_ru": "Амоксициллин 500 мг — рецепт получен из DMED",
+   "created_at": "2026-11-11T18:40:00+05:00",
+   "read_at": "2026-11-11T19:00:00+05:00"
+  }
+ ],
+ "unread_count": 3
+}

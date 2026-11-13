@@ -1,4 +1,6 @@
 // S19, S20 umumiy holatlari: yuklanish, xato, kirish talab qilinadi (401), topilmadi.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,4 +56,50 @@ class OrderLoader extends ConsumerWidget {
     }
     return FullState(icon: 'box', title: l.appNotFoundTitle, text: l.appNotFoundText);
   }
+}
+
+/// Yakuniy holatgacha har 10 soniyada va ilova qayta ochilganda `GET /orders/{id}` (S20, S24; sayt `refetchInterval`).
+class OrderAutoRefresh extends ConsumerStatefulWidget {
+  const OrderAutoRefresh({super.key, required this.id, required this.child});
+  final int id;
+  final Widget child;
+
+  static const interval = Duration(seconds: 10);
+
+  @override
+  ConsumerState<OrderAutoRefresh> createState() => _OrderAutoRefreshState();
+}
+
+class _OrderAutoRefreshState extends ConsumerState<OrderAutoRefresh> with WidgetsBindingObserver {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(OrderAutoRefresh.interval, (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    final o = ref.read(orderProvider(widget.id));
+    if (o.value?.status.isFinal ?? false) return;
+    if (o.isLoading) return;
+    ref.invalidate(orderProvider(widget.id));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -19,6 +19,20 @@ String formatKm(num v, String locale) => '${v.toStringAsFixed(1).replaceAll('.',
 const _uzMonths = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 const _ruMonths = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
+/// Hozirgi vaqt — testlarda qotiriladi («Bugun», «Kecha» guruhlari va golden barqarorligi uchun).
+DateTime Function() appNow = DateTime.now;
+
+/// Toshkent kuni bo‘yicha: 0 — bugun, 1 — kecha, aks holda null (sayt `relDay`).
+int? relDay(DateTime d) {
+  DateTime day(DateTime x) {
+    final t = tashkent(x);
+    return DateTime.utc(t.year, t.month, t.day);
+  }
+
+  final diff = day(appNow()).difference(day(d)).inDays;
+  return diff == 0 || diff == 1 ? diff : null;
+}
+
 /// Toshkent vaqti (UTC+5, yozgi vaqt yo‘q).
 DateTime tashkent(DateTime d) => d.toUtc().add(const Duration(hours: 5));
 

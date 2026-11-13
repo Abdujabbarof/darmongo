@@ -5586,6 +5586,42 @@ abstract class L {
   /// In uz, this message translates to:
   /// **'Mahsulot'**
   String get appProductTitle;
+
+  /// No description provided for @appNotifyTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyurtma holatini o‘tkazib yubormang'**
+  String get appNotifyTitle;
+
+  /// No description provided for @appNotifyText.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyurtma tayyor bo‘lganda va kuryer yo‘lga chiqqanda xabar beramiz. Reklama yubormaymiz.'**
+  String get appNotifyText;
+
+  /// No description provided for @appNotifyAllow.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsat berish'**
+  String get appNotifyAllow;
+
+  /// No description provided for @appNotifyLater.
+  ///
+  /// In uz, this message translates to:
+  /// **'Keyinroq'**
+  String get appNotifyLater;
+
+  /// No description provided for @appNotifyChannel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyurtma holati'**
+  String get appNotifyChannel;
+
+  /// No description provided for @appFavoritesGuestText.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.'**
+  String get appFavoritesGuestText;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

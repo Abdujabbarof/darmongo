@@ -915,6 +915,12 @@
   "appCallSupport": "Qo‘ng‘iroq qilish",
   "appTopicChoose": "Mavzuni tanlang",
   "appProductTitle": "Mahsulot",
+  "appNotifyTitle": "Buyurtma holatini o‘tkazib yubormang",
+  "appNotifyText": "Buyurtma tayyor bo‘lganda va kuryer yo‘lga chiqqanda xabar beramiz. Reklama yubormaymiz.",
+  "appNotifyAllow": "Ruxsat berish",
+  "appNotifyLater": "Keyinroq",
+  "appNotifyChannel": "Buyurtma holati",
+  "appFavoritesGuestText": "Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.",
   "@commonKm": {
     "placeholders": {
       "value": {

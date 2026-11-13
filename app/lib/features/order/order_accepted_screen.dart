@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../catalog/nav.dart';
 import '../checkout/models.dart';
 import '../checkout/parts.dart';
+import '../notify/permission_sheet.dart';
 import 'order_state.dart';
 
 class OrderAcceptedScreen extends ConsumerWidget {
@@ -22,9 +23,31 @@ class OrderAcceptedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: const CheckoutAppBar(),
-      body: OrderLoader(id: id, builder: (o) => _Content(order: o)),
+      body: OrderLoader(id: id, builder: (o) => _AskNotify(child: _Content(order: o))),
     );
   }
+}
+
+/// M9 — buyurtma qabul qilingach (birinchi marta), sahifa chizilgandan keyin.
+class _AskNotify extends ConsumerStatefulWidget {
+  const _AskNotify({required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<_AskNotify> createState() => _AskNotifyState();
+}
+
+class _AskNotifyState extends ConsumerState<_AskNotify> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeAskNotifyPermission(context, ref);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Content extends StatelessWidget {

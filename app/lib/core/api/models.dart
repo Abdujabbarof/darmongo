@@ -186,6 +186,34 @@ class PageDoc {
   }
 }
 
+/// `GET /me` `settings` (S27c): SMS, ilova bildirishnomasi (D-63), aksiyalar.
+class MeSettings {
+  const MeSettings({this.notifySms = true, this.notifyPush = true, this.marketingOptIn = false});
+
+  final bool notifySms;
+  final bool notifyPush;
+  final bool marketingOptIn;
+
+  /// API maydon nomi bo‘yicha qiymat (`PATCH /me/settings`).
+  bool operator [](String key) => switch (key) {
+        'notify_sms' => notifySms,
+        'notify_push' => notifyPush,
+        _ => marketingOptIn,
+      };
+
+  MeSettings copyWith(String key, bool v) => MeSettings(
+        notifySms: key == 'notify_sms' ? v : notifySms,
+        notifyPush: key == 'notify_push' ? v : notifyPush,
+        marketingOptIn: key == 'marketing_opt_in' ? v : marketingOptIn,
+      );
+
+  factory MeSettings.fromJson(Map<String, dynamic> j) => MeSettings(
+        notifySms: j['notify_sms'] != false,
+        notifyPush: j['notify_push'] != false,
+        marketingOptIn: j['marketing_opt_in'] == true,
+      );
+}
+
 class Me {
   const Me({
     required this.id,
@@ -193,6 +221,7 @@ class Me {
     required this.name,
     required this.lang,
     required this.profileComplete,
+    this.settings = const MeSettings(),
     this.activeOrders = 0,
     this.activePrescriptions = 0,
     this.favorites = 0,
@@ -204,6 +233,7 @@ class Me {
   final String name;
   final String lang;
   final bool profileComplete;
+  final MeSettings settings;
   final int activeOrders;
   final int activePrescriptions;
   final int favorites;
@@ -217,10 +247,24 @@ class Me {
       name: _str(j['name']),
       lang: _str(j['lang']),
       profileComplete: j['profile_complete'] == true,
+      settings: MeSettings.fromJson(_map(j['settings'])),
       activeOrders: _int(c['active_orders']),
       activePrescriptions: _int(c['active_prescriptions']),
       favorites: _int(c['favorites']),
       unreadNotifications: _int(c['unread_notifications']),
     );
   }
+
+  Me copyWith({String? name, String? lang, MeSettings? settings, int? unreadNotifications}) => Me(
+        id: id,
+        phone: phone,
+        name: name ?? this.name,
+        lang: lang ?? this.lang,
+        profileComplete: profileComplete,
+        settings: settings ?? this.settings,
+        activeOrders: activeOrders,
+        activePrescriptions: activePrescriptions,
+        favorites: favorites,
+        unreadNotifications: unreadNotifications ?? this.unreadNotifications,
+      );
 }

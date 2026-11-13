@@ -3186,4 +3186,24 @@ class LUz extends L {
 
   @override
   String get appProductTitle => 'Mahsulot';
+
+  @override
+  String get appNotifyTitle => 'Buyurtma holatini o‘tkazib yubormang';
+
+  @override
+  String get appNotifyText =>
+      'Buyurtma tayyor bo‘lganda va kuryer yo‘lga chiqqanda xabar beramiz. Reklama yubormaymiz.';
+
+  @override
+  String get appNotifyAllow => 'Ruxsat berish';
+
+  @override
+  String get appNotifyLater => 'Keyinroq';
+
+  @override
+  String get appNotifyChannel => 'Buyurtma holati';
+
+  @override
+  String get appFavoritesGuestText =>
+      'Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.';
 }

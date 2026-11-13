@@ -22,11 +22,54 @@ final appVersionProvider = FutureProvider<String>((ref) async {
 });
 
 /// I04 (kirgan) va I04b (mehmon) — profil tabi. Pastda «Yordam» bo‘limi va ilova versiyasi.
-class ProfileScreen extends ConsumerWidget {
+/// Menyudagi sonlar (`GET /me` `counts`) tab qayta ochilganda va ilova qayta ochilganda yangilanadi (saytda — har sahifada).
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindingObserver {
+  GoRouter? _router;
+  bool _here = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final r = GoRouter.of(context);
+    if (r != _router) {
+      _router?.routerDelegate.removeListener(_onRoute);
+      _router = r..routerDelegate.addListener(_onRoute);
+    }
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onRoute);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _here) ref.read(sessionProvider.notifier).refresh();
+  }
+
+  void _onRoute() {
+    final here = _router?.state.uri.path == '/profile';
+    if (here && !_here) ref.read(sessionProvider.notifier).refresh();
+    _here = here;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = L.of(context);
     final session = ref.watch(sessionProvider);
     final me = session.me;
@@ -47,12 +90,12 @@ class ProfileScreen extends ConsumerWidget {
             if (session.loggedIn) ...[
               _UserCard(name: me?.name ?? '', phone: me?.phone ?? ''),
               const SizedBox(height: 16),
-              MenuRow(icon: 'box', label: l.accountOrders, count: me?.activeOrders, onTap: () => context.push('/profile/soon/orders')),
-              MenuRow(icon: 'pin', label: l.accountAddresses, onTap: () => context.push('/profile/soon/addresses')),
-              MenuRow(icon: 'rx', label: l.accountPrescriptions, count: me?.activePrescriptions, onTap: () => context.push('/profile/soon/prescriptions')),
-              MenuRow(icon: 'doc', label: l.accountReceipts, onTap: () => context.push('/profile/soon/receipts')),
+              MenuRow(icon: 'box', label: l.accountOrders, count: me?.activeOrders, onTap: () => context.push('/profile/orders')),
+              MenuRow(icon: 'pin', label: l.accountAddresses, onTap: () => context.push('/profile/addresses')),
+              MenuRow(icon: 'rx', label: l.accountPrescriptions, count: me?.activePrescriptions, onTap: () => context.push('/profile/prescriptions')),
+              MenuRow(icon: 'doc', label: l.accountReceipts, onTap: () => context.push('/profile/receipts')),
               MenuRow(icon: 'bell', label: l.accountNotifications, count: me?.unreadNotifications, onTap: () => context.push('/notifications')),
-              MenuRow(icon: 'gear', label: l.accountSettings, onTap: () => context.push('/profile/soon/settings')),
+              MenuRow(icon: 'gear', label: l.accountSettings, onTap: () => context.push('/profile/settings')),
             ] else
               _GuestCard(onLogin: () => context.push('/login')),
             const SizedBox(height: 26),
@@ -85,7 +128,7 @@ class HelpRows extends ConsumerWidget {
     final phone = ref.watch(publicSettingsProvider)?.supportPhone ?? '';
     final lang = ref.watch(localeProvider).languageCode;
     return Column(children: [
-      MenuRow(icon: 'pin', label: l.appPharmacies, onTap: () => context.push('/profile/soon/pharmacies')),
+      MenuRow(icon: 'pin', label: l.appPharmacies, onTap: () => context.push('/profile/pharmacies')),
       MenuRow(icon: 'doc', label: l.appHelpDocs, onTap: () => context.push('/profile/help')),
       MenuRow(icon: 'edit', label: l.appContactUs, onTap: () => context.push('/profile/contacts')),
       if (phone.isNotEmpty)
@@ -195,7 +238,7 @@ class _UserCard extends StatelessWidget {
             Text(formatPhone(phone), style: const TextStyle(fontSize: 13, color: DG.ink2)),
           ]),
         ),
-        IconButton(tooltip: l.accountEditProfile, onPressed: () => context.push('/profile/soon/edit'), icon: const DGIcon('edit', size: 18, color: DG.ink2)),
+        IconButton(tooltip: l.accountEditProfile, onPressed: () => context.push('/profile/edit'), icon: const DGIcon('edit', size: 18, color: DG.ink2)),
       ]),
     );
   }

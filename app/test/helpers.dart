@@ -16,6 +16,7 @@ import 'package:darmongo/core/geo.dart';
 import 'package:darmongo/core/session.dart';
 import 'package:darmongo/core/storage/storage.dart';
 import 'package:darmongo/features/branch/branch_sheet.dart';
+import 'package:darmongo/features/notify/local_notifications.dart';
 import 'package:darmongo/features/shell/connectivity.dart';
 import 'package:darmongo/router.dart';
 
@@ -82,7 +83,7 @@ class FakeApi implements HttpClientAdapter {
     return jsonEncode({'items': items, 'total': items.length, 'count': items.length, 'limit': items.length, 'offset': 0});
   }
 
-  static const _orders = {346: 'order_pickup', 347: 'order_delivery', 348: 'order_rx', 349: 'order_quick'};
+  static const _orders = {346: 'order_pickup', 347: 'order_delivery', 348: 'order_rx', 349: 'order_quick', 350: 'order_delivered'};
 
   Object? _route(RequestOptions o) {
     final p = o.uri.path.replaceFirst('/api/v1', '');
@@ -105,6 +106,13 @@ class FakeApi implements HttpClientAdapter {
       if (o.method == 'GET' && seg.length == 3) return _orders[id] == null ? null : fx(_orders[id]!);
       if (o.method == 'POST' && seg.length == 4 && seg[3] == 'cancel') return fx('order_cancelled');
     }
+    // 4-bosqich: kabinet va dorixonalar
+    if (o.method == 'GET' && p == '/orders') {
+      return fx(switch (q['group']) { 'completed' => 'orders_completed', 'cancelled' => 'orders_cancelled', _ => 'orders_active' });
+    }
+    if (o.method == 'POST' && p.startsWith('/notifications/')) return '{}';
+    if (p.startsWith('/me/addresses/') && (o.method == 'PATCH' || o.method == 'DELETE')) return o.method == 'PATCH' ? fx('address_saved') : '{}';
+    if (o.method == 'GET' && seg.length == 3 && seg[1] == 'branches' && int.tryParse(seg[2]) != null) return _exists('branch_${seg[2]}') ? fx('branch_${seg[2]}') : null;
     if (o.method == 'GET' && p == '/products' && q.containsKey('ids')) return _byIds(q['ids']!);
     if (o.method == 'GET' && p == '/products' && q['sort'] == 'popular' && q['limit'] == '10' && !q.containsKey('category')) return fx('products_popular');
     return switch ((o.method, p)) {
@@ -116,6 +124,12 @@ class FakeApi implements HttpClientAdapter {
       ('PATCH', '/me') => fx('me'),
       ('PATCH', '/me/settings') => '{}',
       ('GET', '/me/addresses') => fx('me_addresses'),
+      ('POST', '/me/addresses') => fx('address_saved'),
+      ('GET', '/me/favorites') => fx('me_favorites'),
+      ('GET', '/me/prescriptions') => fx('me_prescriptions'),
+      ('GET', '/me/receipts') => fx('me_receipts'),
+      // Odatda bo‘sh (qo‘ng‘iroqcha soni o‘zgarmasin); S27b testlari `extra` bilan `notifications` beradi.
+      ('GET', '/notifications') => fx('notifications_empty'),
       ('GET', '/settings/public') => fixture('settings_public'),
       ('GET', '/branches') => q.containsKey('lat') ? fixture('branches_near') : fixture('branches'),
       ('GET', '/pages') => fixture('pages'),
@@ -183,13 +197,37 @@ class FakeGeo implements GeoService {
   Future<void> openSettings() async => settingsOpened++;
 }
 
+/// Lokal bildirishnoma (plaginsiz): ko‘rsatilganlar ro‘yxati; [allowed] — tizim ruxsati.
+class FakeNotifier implements LocalNotifier {
+  FakeNotifier({this.allowed = true});
+  bool allowed;
+  int asked = 0;
+  final shown = <({int id, String title, String body, String? payload})>[];
+  void Function(String? payload)? onTap;
+
+  @override
+  Future<void> init(void Function(String? payload) onTap) async => this.onTap = onTap;
+  @override
+  Future<bool> enabled() async => allowed;
+  @override
+  Future<bool> requestPermission() async {
+    asked++;
+    return allowed = true;
+  }
+
+  @override
+  Future<void> show({required int id, required String title, required String body, required String channelName, String? payload}) async =>
+      shown.add((id: id, title: title, body: body, payload: payload));
+}
+
 class TestEnv {
-  TestEnv({FakeApi? api, this.geo, this.token, this.prefs = const {}}) : api = api ?? FakeApi();
+  TestEnv({FakeApi? api, this.geo, this.token, this.prefs = const {}, FakeNotifier? notifier}) : api = api ?? FakeApi(), notifier = notifier ?? FakeNotifier();
 
   final FakeApi api;
   final FakeGeo? geo;
   final String? token;
   final Map<String, Object> prefs;
+  final FakeNotifier notifier;
 }
 
 /// Ilovani test muhitida ochadi (soxta API, xotiradagi token, plaginlarsiz).
@@ -210,6 +248,7 @@ Future<void> pumpApp(WidgetTester tester,
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(e.token)),
       onlineProvider.overrideWith((ref) => Stream.value(true)),
       if (e.geo != null) geoServiceProvider.overrideWithValue(e.geo!),
+      localNotifierProvider.overrideWithValue(e.notifier),
       apiProvider.overrideWith((ref) => ApiClient(
             baseUrl: 'http://test',
             dio: dio,

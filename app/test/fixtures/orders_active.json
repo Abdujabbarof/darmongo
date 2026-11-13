@@ -1,0 +1,55 @@
+{
+ "counts": {
+  "active": 2,
+  "completed": 1,
+  "cancelled": 1
+ },
+ "items": [
+  {
+   "id": 347,
+   "number": "DG-001347",
+   "status": "confirmed",
+   "fulfillment": "delivery",
+   "total": 30000,
+   "created_at": "2026-11-12T14:02:00+05:00",
+   "address": "Yunusobod tumani, Amir Temur ko‘chasi, 108",
+   "eta_minutes": 19,
+   "payment_method": "payme",
+   "payment_status": "paid",
+   "branch_id": 2,
+   "branch_name": "DarmonGo — Yunusobod 19-mavze",
+   "items_count": 2,
+   "preview_product_ids": [
+    1,
+    54
+   ],
+   "can_cancel": true,
+   "can_track": true,
+   "can_reorder": false
+  },
+  {
+   "id": 348,
+   "number": "DG-001348",
+   "status": "ready",
+   "fulfillment": "pickup",
+   "total": 12000,
+   "created_at": "2026-11-12T13:47:00+05:00",
+   "address": "",
+   "eta_minutes": 10,
+   "payment_method": "cash",
+   "payment_status": "cash_on_delivery",
+   "branch_id": 1,
+   "branch_name": "DarmonGo — Yunusobod (DG-01)",
+   "items_count": 1,
+   "preview_product_ids": [
+    103
+   ],
+   "can_cancel": false,
+   "can_track": false,
+   "can_reorder": false,
+   "pickup_code": "3310"
+  }
+ ],
+ "limit": 20,
+ "offset": 0
+}

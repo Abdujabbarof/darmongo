@@ -34,6 +34,21 @@ const pairs = [
   ["S20", "design/png/4_Mobil_390/S20_Buyurtmani_kuzatish__4_Mobil_390.png"],
   ["M7", "design/png/4_Mobil_390/M7_Buyurtmani_bekor_qilish__4_Mobil_390.png"],
   ["S21", "design/png/4_Mobil_390/S21_Kirish_telefon__4_Mobil_390.png"],
+  // 4-bosqich — kirish va kabinet
+  ["I04", "design/app/png/I04_Profil__App_390.png"],
+  ["S22", "design/png/4_Mobil_390/S22_Profil__4_Mobil_390.png"],
+  ["S22b", "design/png/4_Mobil_390/S22b_Manzillarim__4_Mobil_390.png"],
+  ["S22c", "design/png/4_Mobil_390/S22c_Yangi_manzil__4_Mobil_390.png"],
+  ["S23", "design/png/4_Mobil_390/S23_Buyurtmalarim__4_Mobil_390.png"],
+  ["S24", "design/png/4_Mobil_390/S24_Buyurtma_tafsiloti__4_Mobil_390.png"],
+  ["S25", "design/png/4_Mobil_390/S25_Sevimlilar__4_Mobil_390.png"],
+  ["S26", "design/png/4_Mobil_390/S26_Retseptlarim__4_Mobil_390.png"],
+  ["S27", "design/png/4_Mobil_390/S27_Elektron_cheklar__4_Mobil_390.png"],
+  ["S27b", "design/png/4_Mobil_390/S27b_Bildirishnomalar__4_Mobil_390.png"],
+  ["S27c", "design/png/4_Mobil_390/S27c_Sozlamalar__4_Mobil_390.png"],
+  ["S28", "design/png/4_Mobil_390/S28_Dorixonalar__4_Mobil_390.png"],
+  ["S29", "design/png/4_Mobil_390/S29_Dorixona_sahifasi__4_Mobil_390.png"],
+  ["M9", "design/png/4_Mobil_390/M9_Bildirishnomaga_ruxsat__4_Mobil_390.png"],
 ];
 // Faqat berilgan ekranlar: node tool/golden_report.mjs out.png S13 S15
 const only = process.argv.slice(3);

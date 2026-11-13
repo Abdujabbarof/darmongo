@@ -8,6 +8,9 @@ abstract final class StorageKeys {
   static const cart = 'dg_cart';
   static const lang = 'dg_lang';
   static const token = 'dg_customer';
+
+  /// M9 bir marta ko‘rsatildi (ilovaga xos).
+  static const notifyAsked = 'dg_notify_asked';
 }
 
 /// `main()` da override qilinadi (SharedPreferences.getInstance()).

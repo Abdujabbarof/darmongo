@@ -28,5 +28,11 @@
   "appNotFoundText": ["Sahifa o‘chirilgan yoki havola eskirgan.", "Страница удалена или ссылка устарела."],
   "appCallSupport": ["Qo‘ng‘iroq qilish", "Позвонить"],
   "appTopicChoose": ["Mavzuni tanlang", "Выберите тему"],
-  "appProductTitle": ["Mahsulot", "Товар"]
+  "appProductTitle": ["Mahsulot", "Товар"],
+  "appNotifyTitle": ["Buyurtma holatini o‘tkazib yubormang", "Не пропустите статус заказа"],
+  "appNotifyText": ["Buyurtma tayyor bo‘lganda va kuryer yo‘lga chiqqanda xabar beramiz. Reklama yubormaymiz.", "Сообщим, когда заказ будет готов и курьер выедет. Рекламу не присылаем."],
+  "appNotifyAllow": ["Ruxsat berish", "Разрешить"],
+  "appNotifyLater": ["Keyinroq", "Позже"],
+  "appNotifyChannel": ["Buyurtma holati", "Статус заказа"],
+  "appFavoritesGuestText": ["Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.", "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве."]
 }

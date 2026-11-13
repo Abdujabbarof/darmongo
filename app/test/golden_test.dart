@@ -218,4 +218,53 @@ void main() {
     await pumpApp(tester, initial: '/profile', locale: const Locale('ru'));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/I04b_ru.png'));
   });
+
+  // 4-bosqich — kirish va kabinet: kirgan mijoz (Umar; menyuda 2 faol buyurtma, 1 retsept, 3 o‘qilmagan bildirishnoma).
+  TestEnv user({Map<String, Object> extra = const {}, FakeNotifier? notifier, Map<String, Object> prefs = branch}) =>
+      TestEnv(
+        api: FakeApi(extra: {'GET /me': FakeApi.fx('me_full'), 'GET /notifications': FakeApi.fx('notifications'), ...extra}),
+        token: 'test-token',
+        prefs: prefs,
+        notifier: notifier,
+      );
+  final cabinet = {
+    'I04': '/profile',
+    'S22': '/profile/edit',
+    'S22b': '/profile/addresses',
+    'S22c': '/profile/addresses/new',
+    'S23': '/profile/orders',
+    'S24': '/profile/orders/346',
+    'S25': '/favorites',
+    'S26': '/profile/prescriptions',
+    'S27': '/profile/receipts',
+    'S27c': '/profile/settings',
+    'S28': '/profile/pharmacies',
+    'S29': '/profile/pharmacies/1',
+  };
+  for (final MapEntry(key: id, value: route) in cabinet.entries) {
+    testWidgets(id, (tester) async {
+      setPhone(tester);
+      // S29 — hali tanlanmagan filial («Shu filialni tanlash», dizayndagidek).
+      await pumpApp(tester, env: user(prefs: id == 'S29' ? const {} : branch), initial: route);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$id.png'));
+    });
+  }
+
+  testWidgets('S27b', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: user(), initial: '/notifications');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S27b.png'));
+  });
+
+  testWidgets('M9', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: user(notifier: FakeNotifier(allowed: false)), initial: '/cart/order/346/accepted');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/M9.png'));
+  });
+
+  testWidgets('S22 ru', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: user(), initial: '/profile/edit', locale: const Locale('ru'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S22_ru.png'));
+  });
 }

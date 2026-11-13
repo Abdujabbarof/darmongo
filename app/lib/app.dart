@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/locale.dart';
 import 'core/theme/theme.dart';
+import 'features/notify/notify_watcher.dart';
 import 'features/startup/startup.dart';
 import 'features/startup/startup_screens.dart';
 import 'l10n/app_localizations.dart';
@@ -44,16 +45,17 @@ class _DarmonGoAppState extends ConsumerState<DarmonGoApp> {
         final mq = MediaQuery.of(context);
         return MediaQuery(
           data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
-          child: _StartupGate(child: child ?? const SizedBox.shrink()),
+          child: _StartupGate(router: router, child: child ?? const SizedBox.shrink()),
         );
       },
     );
   }
 }
 
-/// I01 → (I06 | ilova). Ochilish tugaguncha marshrutlar ko‘rsatilmaydi.
+/// I01 → (I06 | ilova). Ochilish tugaguncha marshrutlar ko‘rsatilmaydi. Ilova tayyor bo‘lgach — bildirishnoma kuzatuvchisi (D-63).
 class _StartupGate extends ConsumerWidget {
-  const _StartupGate({required this.child});
+  const _StartupGate({required this.router, required this.child});
+  final GoRouter router;
   final Widget child;
 
   @override
@@ -61,7 +63,7 @@ class _StartupGate extends ConsumerWidget {
     return switch (ref.watch(startupProvider)) {
       StartupStatus.loading => const SplashScreen(),
       StartupStatus.offline => OfflineScreen(onRetry: () => ref.read(startupProvider.notifier).run()),
-      StartupStatus.ready => child,
+      StartupStatus.ready => NotifyWatcher(router: router, child: child),
     };
   }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holat qatoridagi bildirishnoma belgisi: brend belgisi (assets/brand/mark-white.svg), oq, 24 dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <group android:translateX="9.34" android:translateY="27.593">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M 0.000 20.545 C 0.000 15.267 4.277 10.990 9.555 10.990 L 25.531 10.990 L 39.238 30.099 L 9.555 30.099 C 4.277 30.099 0.000 25.822 0.000 20.545 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M 57.047 -0.014 C 68.242 -0.014 77.320 9.205 77.320 20.400 C 77.320 31.595 68.242 40.814 57.047 40.814 L 46.477 40.814 L 39.238 30.099 L 57.047 30.099 C 62.324 30.099 66.605 25.822 66.605 20.545 C 66.605 15.267 62.324 10.990 57.047 10.990 L 25.523 10.990 L 17.664 -0.014 Z" />
+    </group>
+</vector>

@@ -914,5 +914,11 @@
   "appNotFoundText": "Страница удалена или ссылка устарела.",
   "appCallSupport": "Позвонить",
   "appTopicChoose": "Выберите тему",
-  "appProductTitle": "Товар"
+  "appProductTitle": "Товар",
+  "appNotifyTitle": "Не пропустите статус заказа",
+  "appNotifyText": "Сообщим, когда заказ будет готов и курьер выедет. Рекламу не присылаем.",
+  "appNotifyAllow": "Разрешить",
+  "appNotifyLater": "Позже",
+  "appNotifyChannel": "Статус заказа",
+  "appFavoritesGuestText": "Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве."
 }

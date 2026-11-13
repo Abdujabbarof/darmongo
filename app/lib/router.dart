@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/account/addresses_screen.dart';
+import 'features/account/favorites_screen.dart';
+import 'features/account/notifications_screen.dart';
+import 'features/account/order_detail_screen.dart';
+import 'features/account/orders_screen.dart';
+import 'features/account/prescriptions_screen.dart';
+import 'features/account/profile_edit_screen.dart';
+import 'features/account/receipts_screen.dart';
+import 'features/account/settings_screen.dart';
 import 'features/auth/login_screen.dart';
+import 'features/branch/pharmacies_screen.dart';
 import 'features/cart/cart_screen.dart';
 import 'features/catalog/catalog_data.dart';
 import 'features/catalog/catalog_screens.dart';
@@ -14,12 +24,10 @@ import 'features/info/help_screen.dart';
 import 'features/info/info_page_screen.dart';
 import 'features/order/order_accepted_screen.dart';
 import 'features/order/order_track_screen.dart';
-import 'features/placeholder/coming_soon.dart';
 import 'features/product/branch_stock_screen.dart';
 import 'features/product/product_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/shell/shell.dart';
-import 'l10n/app_localizations.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -87,11 +95,13 @@ List<RouteBase> catalogRoutes() {
   ];
 }
 
+int _id(GoRouterState s) => int.tryParse(s.pathParameters['id'] ?? '') ?? 0;
+
+/// S24 — kabinetda (`/profile/orders/5`) va S27b dan (`/notifications/orders/5`).
+GoRoute _orderDetail(String path) => GoRoute(path: path, builder: (c, s) => OrderDetailScreen(key: ValueKey('order-detail-${_id(s)}'), id: _id(s)));
+
 /// Marshrutlar: 5 ta tab — har biri o‘z stekida (StatefulShellRoute). Tabsiz ekranlar — `rootNavigatorKey` da.
 GoRouter buildRouter() {
-  Widget soon(BuildContext c, String Function(L) title, {String icon = 'grid', bool back = true}) =>
-      ComingSoonScreen(title: title(L.of(c)), icon: icon, showBack: back);
-
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
@@ -124,11 +134,7 @@ GoRouter buildRouter() {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/favorites',
-                builder: (c, s) => soon(c, (l) => l.accountFavorites, icon: 'heart', back: false),
-                routes: catalogRoutes(),
-              ),
+              GoRoute(path: '/favorites', builder: (c, s) => const FavoritesScreen(), routes: catalogRoutes()),
             ],
           ),
           StatefulShellBranch(
@@ -148,7 +154,25 @@ GoRouter buildRouter() {
                     ],
                   ),
                   GoRoute(path: 'contacts', builder: (c, s) => const ContactsScreen()),
-                  GoRoute(path: 'soon/:what', builder: (c, s) => soon(c, (l) => _soonTitle(l, s.pathParameters['what']!))),
+                  // S22–S27c — kabinet; S28, S29 — dorixonalar.
+                  GoRoute(path: 'edit', builder: (c, s) => const ProfileEditScreen()),
+                  GoRoute(path: 'orders', builder: (c, s) => const OrdersScreen(), routes: [_orderDetail(':id')]),
+                  GoRoute(
+                    path: 'addresses',
+                    builder: (c, s) => const AddressesScreen(),
+                    routes: [
+                      GoRoute(path: 'new', builder: (c, s) => const AddressFormScreen()),
+                      GoRoute(path: ':id', builder: (c, s) => AddressFormScreen(key: ValueKey('address-${_id(s)}'), id: _id(s))),
+                    ],
+                  ),
+                  GoRoute(path: 'prescriptions', builder: (c, s) => const PrescriptionsScreen()),
+                  GoRoute(path: 'receipts', builder: (c, s) => const ReceiptsScreen()),
+                  GoRoute(path: 'settings', builder: (c, s) => const SettingsScreen()),
+                  GoRoute(
+                    path: 'pharmacies',
+                    builder: (c, s) => const PharmaciesScreen(),
+                    routes: [GoRoute(path: ':id', builder: (c, s) => PharmacyScreen(key: ValueKey('pharmacy-${_id(s)}'), id: _id(s)))],
+                  ),
                   ...catalogRoutes(),
                 ],
               ),
@@ -156,10 +180,15 @@ GoRouter buildRouter() {
           ),
         ],
       ),
+      // S27b — qo‘ng‘iroqchadan (I02, I04), tablarsiz; undan ochilgan S24, S20 va mahsulot sahifalari shu stekda.
       GoRoute(
         path: '/notifications',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (c, s) => soon(c, (l) => l.accountNotifications, icon: 'bell'),
+        builder: (c, s) => const NotificationsScreen(),
+        routes: [
+          _orderDetail('orders/:id'),
+          ...catalogRoutes(),
+        ],
       ),
       // S21–S21c: `push<bool>('/login')` — kirilsa `true` qaytaradi.
       GoRoute(path: '/login', parentNavigatorKey: rootNavigatorKey, builder: (c, s) => const LoginScreen()),
@@ -172,14 +201,3 @@ GoRouter buildRouter() {
     ],
   );
 }
-
-String _soonTitle(L l, String what) => switch (what) {
-  'orders' => l.accountOrders,
-  'addresses' => l.accountAddresses,
-  'prescriptions' => l.accountPrescriptions,
-  'receipts' => l.accountReceipts,
-  'settings' => l.accountSettings,
-  'pharmacies' => l.appPharmacies,
-  'edit' => l.accountEditProfile,
-  _ => l.appComingSoon,
-};

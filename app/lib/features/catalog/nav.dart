@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 
 const tabRoots = ['/catalog', '/cart', '/favorites', '/profile'];
 
-/// Joriy tab ildizi: '' (bosh sahifa) yoki '/catalog', '/cart', '/favorites', '/profile'.
+/// Tabsiz stek ildizi: S27b (`/notifications`) — undan ochilgan S24, S20 va mahsulot sahifalari shu stekda qoladi.
+const _stackRoots = [...tabRoots, '/notifications'];
+
+/// Joriy stek ildizi: '' (bosh sahifa) yoki '/catalog', '/cart', '/favorites', '/profile', '/notifications'.
 String tabPrefix(BuildContext context) {
   final path = GoRouter.of(context).state.uri.path;
-  for (final p in tabRoots) {
+  for (final p in _stackRoots) {
     if (path == p || path.startsWith('$p/')) return p;
   }
   return '';

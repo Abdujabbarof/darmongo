@@ -3402,4 +3402,24 @@ class LRu extends L {
 
   @override
   String get appProductTitle => 'Товар';
+
+  @override
+  String get appNotifyTitle => 'Не пропустите статус заказа';
+
+  @override
+  String get appNotifyText =>
+      'Сообщим, когда заказ будет готов и курьер выедет. Рекламу не присылаем.';
+
+  @override
+  String get appNotifyAllow => 'Разрешить';
+
+  @override
+  String get appNotifyLater => 'Позже';
+
+  @override
+  String get appNotifyChannel => 'Статус заказа';
+
+  @override
+  String get appFavoritesGuestText =>
+      'Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве.';
 }

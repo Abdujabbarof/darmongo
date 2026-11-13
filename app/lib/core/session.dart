@@ -40,6 +40,16 @@ class SessionNotifier extends Notifier<Session> {
 
   void updateMe(Me me) => state = Session(token: state.token, me: me);
 
+  /// `GET /me` qayta (menyudagi sonlar: faol buyurtmalar, retseptlar, o‘qilmaganlar). Xato — jim, eski qiymat qoladi.
+  Future<void> refresh() async {
+    final token = state.token;
+    if (token == null || token.isEmpty) return;
+    try {
+      final me = Me.fromJson(await ref.read(apiProvider).get('/me') as Map<String, dynamic>);
+      if (state.token == token) state = Session(token: token, me: me);
+    } catch (_) {}
+  }
+
   Future<void> logout() async {
     await ref.read(tokenStoreProvider).delete();
     state = const Session();

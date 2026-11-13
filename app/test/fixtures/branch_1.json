@@ -1,0 +1,66 @@
+{
+ "branch": {
+  "id": 1,
+  "code": "DG-01",
+  "name": "DarmonGo — Yunusobod (DG-01)",
+  "district": "Yunusobod",
+  "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+  "lat": 41.37545,
+  "lng": 69.24078,
+  "status": "active",
+  "is_24_7": true,
+  "phone": "",
+  "hours": ""
+ },
+ "hours": "24/7",
+ "nearby": [
+  {
+   "id": 2,
+   "code": "DG-02",
+   "name": "DarmonGo — Yunusobod 19-mavze",
+   "district": "Yunusobod",
+   "address": "Namunaviy manzil, Yunusobod tumani (taxminiy joylashuv)",
+   "lat": 41.379,
+   "lng": 69.278,
+   "status": "active",
+   "is_24_7": true,
+   "phone": "",
+   "hours": "",
+   "distance_km": 3.1
+  },
+  {
+   "id": 4,
+   "code": "DG-04",
+   "name": "DarmonGo — Talabalar shaharchasi",
+   "district": "Olmazor",
+   "address": "Namunaviy manzil, Olmazor tumani (taxminiy joylashuv)",
+   "lat": 41.353,
+   "lng": 69.21,
+   "status": "active",
+   "is_24_7": true,
+   "phone": "",
+   "hours": "",
+   "distance_km": 3.6
+  },
+  {
+   "id": 5,
+   "code": "DG-05",
+   "name": "DarmonGo — Ko‘kcha",
+   "district": "Shayxontohur",
+   "address": "Namunaviy manzil, Shayxontohur tumani (taxminiy joylashuv)",
+   "lat": 41.336,
+   "lng": 69.225,
+   "status": "active",
+   "is_24_7": true,
+   "phone": "",
+   "hours": "",
+   "distance_km": 4.6
+  }
+ ],
+ "phone": "+998 71 200-00-00",
+ "positions_in_stock": 113,
+ "services": [
+  "pickup",
+  "delivery"
+ ]
+}

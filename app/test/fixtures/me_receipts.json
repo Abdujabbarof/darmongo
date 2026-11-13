@@ -1,0 +1,35 @@
+{
+ "items": [
+  {
+   "order_id": 350,
+   "order_number": "DG-001350",
+   "date": "2026-11-12T22:13:54.015565+05:00",
+   "branch_name": "DarmonGo — Yunusobod 19-mavze",
+   "total": 22000,
+   "payment_method": "payme",
+   "fiscal_url": null,
+   "status": "pending_integration"
+  },
+  {
+   "order_id": 347,
+   "order_number": "DG-001347",
+   "date": "2026-11-12T22:13:33.014238+05:00",
+   "branch_name": "DarmonGo — Yunusobod (DG-01)",
+   "total": 40500,
+   "payment_method": "payme",
+   "fiscal_url": null,
+   "status": "pending_integration"
+  },
+  {
+   "order_id": 346,
+   "order_number": "DG-001346",
+   "date": "2026-11-12T22:13:16.570772+05:00",
+   "branch_name": "DarmonGo — Mustaqillik maydoni",
+   "total": 4000,
+   "payment_method": "cash",
+   "fiscal_url": null,
+   "status": "pending_integration"
+  }
+ ],
+ "note": "Fiskal chek havolasi kassa dasturi ulangach qaytariladi"
+}

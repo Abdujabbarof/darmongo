@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
+import '../../core/session.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../account/account_data.dart';
 import '../checkout/checkout_data.dart';
 import '../checkout/models.dart';
 import '../checkout/parts.dart';
@@ -18,6 +20,9 @@ Future<String?> cancelOrder(WidgetRef ref, int id) async {
   try {
     final o = await ref.read(checkoutRepoProvider).cancel(id);
     ref.read(orderProvider(id).notifier).set(o);
+    // S23 ro‘yxati va menyudagi «faol buyurtmalar» soni
+    ref.invalidate(ordersProvider);
+    ref.read(sessionProvider.notifier).refresh();
     return null;
   } catch (e) {
     ref.invalidate(orderProvider(id));

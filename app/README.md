@@ -25,7 +25,8 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 | `flutter test --update-goldens test/golden_test.dart` | golden’larni yangilash |
 | `node tool/golden_report.mjs hisobot.png [S13 S15 …]` | golden va dizaynni yonma-yon solishtirish (ekranlar berilmasa — hammasi) |
 | `flutter test integration_test/purchase_test.dart -d emulator-5554` | integratsiya (xarid yo‘li 1–3): emulyator + lokal API (`docker compose up -d db api`) |
-| `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/purchase_test.dart -d emulator-5554` | xuddi shu, ekran rasmlari bilan → `build/integration_shots/` |
+| `flutter test integration_test/cabinet_test.dart -d emulator-5554` | integratsiya (kabinet 4–6): bekor qilish, til, filial tanlash |
+| `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/purchase_test.dart -d emulator-5554` | xuddi shu, ekran rasmlari bilan → `build/integration_shots/` (`--target` — istalgan test fayli) |
 
 ## Matnlar va ikonkalar
 - Matnlar saytdan: `python3 tool/gen_l10n.py` → `lib/l10n/app_{uz,ru}.arb` (`web/messages`, «admin» va «meta»siz) + ilovaga xos `tool/app_strings.json`; so‘ng `flutter gen-l10n`.
@@ -44,3 +45,9 @@ Xarid yo‘li (3-bosqich): `features/product` — S13, S14, M4; `features/cart/c
 `features/checkout` — S16/S17 (`checkout_method_screen.dart`), S18 (`payment_screen.dart`), qoralama va so‘rovlar (`checkout_data.dart`), `CheckoutGuard`;
 `features/order` — S19, S20 (har 10 soniyada yangilanadi), M7; `features/auth` — S21–S21c (`push<bool>('/login')` — kirilsa `true`).
 Tablar S13 va S16–S19 da yashirin (`hidesTabs`), S15 — savat tabining ildizi.
+
+Kabinet (4-bosqich): `features/account` — I04 sonlari, S22–S27c (`account_data.dart` — so‘rovlar va provayderlar, `account_widgets.dart` — umumiy
+kartalar va ro‘yxat); `features/branch/pharmacies_screen.dart` — S28, S29; `features/notify` — ilova ichidagi bildirishnomalar (D-63):
+`notify_watcher.dart` (kirgan mijozda `GET /notifications` har 30 soniyada va ilova qayta ochilganda, yangi xabar → lokal bildirishnoma, bosilsa S20/S24),
+`permission_sheet.dart` — M9 (birinchi buyurtmadan keyin bir marta), `local_notifications.dart` — `flutter_local_notifications` (testlarda `FakeNotifier`).
+S27b (`/notifications`) — tablarsiz alohida stek.

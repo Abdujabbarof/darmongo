@@ -64,7 +64,7 @@ class ContactsScreen extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 44), foregroundColor: DG.primaryD),
-              onPressed: () => context.push('/profile/soon/pharmacies'),
+              onPressed: () => context.push('/profile/pharmacies'),
               child: Text(
                 l.contactsAllPharmacies,
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: DG.primaryD),

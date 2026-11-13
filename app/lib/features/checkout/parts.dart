@@ -543,12 +543,14 @@ class Timeline extends StatelessWidget {
     final steps = <(OrderStatus, String, DateTime?)>[
       (OrderStatus.confirmed, l.orderStepAccepted, o.at(OrderStatus.confirmed) ?? o.createdAt),
       (OrderStatus.picking, l.orderStepPicking, o.at(OrderStatus.picking)),
-      (OrderStatus.ready, l.orderStepReady, o.readyAt ?? o.at(OrderStatus.ready)),
+      (OrderStatus.ready, o.isDelivery ? l.orderStepReady : l.orderStatusReadyPickup, o.readyAt ?? o.at(OrderStatus.ready)),
       if (o.isDelivery) (OrderStatus.inTransit, l.orderStepTransit, o.inTransitAt ?? o.at(OrderStatus.inTransit)),
-      (OrderStatus.delivered, o.isDelivery ? l.orderStepDelivered : l.orderStepHanded, o.deliveredAt ?? o.at(OrderStatus.delivered)),
+      (OrderStatus.delivered, o.isDelivery ? l.orderStepDelivered : l.orderStatusDeliveredPickup, o.deliveredAt ?? o.at(OrderStatus.delivered)),
     ];
     final idx = o.status == OrderStatus.awaitingPayment ? 0 : steps.indexWhere((s) => s.$1 == o.status);
     final finished = o.status == OrderStatus.delivered;
+    // Taxminiy vaqt: yetkazishda — yetib kelish (oxirgi qadam), olib ketishda — «Olishga tayyor» (S24 dizayni).
+    final etaStep = o.isDelivery ? steps.length - 1 : 2;
     return Column(key: const ValueKey('timeline'), children: [
       for (var i = 0; i < steps.length; i++)
         Builder(builder: (context) {
@@ -557,7 +559,7 @@ class Timeline extends StatelessWidget {
           final last = i == steps.length - 1;
           final time = steps[i].$3 != null && (done || cur)
               ? formatTime(steps[i].$3!)
-              : last && !finished
+              : i == etaStep && !finished
                   ? l.orderApprox(formatTime(o.eta))
                   : '';
           return Semantics(
@@ -740,7 +742,7 @@ class AlertLine extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         liveRegion: true,
         child: Container(
-          key: testKey == null ? null : ValueKey(testKey),
+          key: testKey == null ? null : ValueKey<String>(testKey!),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: DG.dangerT, borderRadius: BorderRadius.circular(12)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

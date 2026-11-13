@@ -231,7 +231,16 @@ enum OrderStatus {
 }
 
 class OrderItem {
-  const OrderItem({required this.productId, required this.name, required this.mode, required this.qty, required this.lineTotal, required this.isRx});
+  const OrderItem({
+    required this.productId,
+    required this.name,
+    required this.mode,
+    required this.qty,
+    required this.lineTotal,
+    required this.isRx,
+    this.unitNameUz = '',
+    this.unitNameRu = '',
+  });
 
   final int productId;
   final String name;
@@ -240,6 +249,15 @@ class OrderItem {
   final int lineTotal;
   final bool isRx;
 
+  /// Bo‘lib sotishdagi birlik nomi (S24 «Blister, 2 dona»).
+  final String unitNameUz;
+  final String unitNameRu;
+
+  String unitName(String locale) {
+    final n = locale == 'ru' ? unitNameRu : unitNameUz;
+    return n.isNotEmpty ? n : (locale == 'ru' ? 'блистер' : 'blister');
+  }
+
   factory OrderItem.fromJson(Map<String, dynamic> j) => OrderItem(
         productId: _int(j['product_id']),
         name: _str(j['name']),
@@ -247,6 +265,8 @@ class OrderItem {
         qty: _int(j['qty']),
         lineTotal: _int(j['line_total']),
         isRx: _bool(j['is_rx']),
+        unitNameUz: _str(j['unit_name_uz']),
+        unitNameRu: _str(j['unit_name_ru']),
       );
 }
 
@@ -292,6 +312,8 @@ class Order {
     this.pickupCode = '',
     this.handoverCode = '',
     this.apartment = '',
+    this.entrance = '',
+    this.floor = '',
     this.hasRx = false,
     this.canCancel = false,
   });
@@ -321,6 +343,8 @@ class Order {
   final String pickupCode;
   final String handoverCode;
   final String apartment;
+  final String entrance;
+  final String floor;
   final bool hasRx;
   final bool canCancel;
 
@@ -365,6 +389,8 @@ class Order {
       pickupCode: _str(j['pickup_code']),
       handoverCode: _str(j['handover_code']),
       apartment: _str(j['apartment']),
+      entrance: _str(j['entrance']),
+      floor: _str(j['floor']),
       hasRx: _bool(j['has_rx']),
       canCancel: _bool(j['can_cancel']),
     );
@@ -384,6 +410,7 @@ class Address {
     this.floor = '',
     this.intercom = '',
     this.comment = '',
+    this.isDefault = false,
     this.inZone = true,
   });
 
@@ -397,6 +424,7 @@ class Address {
   final String floor;
   final String intercom;
   final String comment;
+  final bool isDefault;
   final bool inZone;
 
   factory Address.fromJson(Map<String, dynamic> j) => Address(
@@ -410,6 +438,7 @@ class Address {
         floor: _str(j['floor']),
         intercom: _str(j['intercom']),
         comment: _str(j['comment']),
+        isDefault: _bool(j['is_default']),
         inZone: j['in_zone'] != false,
       );
 }

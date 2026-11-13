@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release yig‘ishda resurs qisqartirilganda bildirishnoma belgisi o‘chib ketmasin (Dart’dan nomi bilan chaqiriladi) -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_notify" />

@@ -64,12 +64,14 @@ export function Timeline({ order }: { order: Order }) {
   const steps: { key: string; label: string; time: string | null }[] = [
     { key: "confirmed", label: t("stepAccepted"), time: at("confirmed") ?? order.created_at },
     { key: "picking", label: t("stepPicking"), time: at("picking") },
-    { key: "ready", label: t("stepReady"), time: order.ready_at ?? at("ready") },
+    { key: "ready", label: delivery ? t("stepReady") : t("status_ready_pickup"), time: order.ready_at ?? at("ready") },
     ...(delivery ? [{ key: "in_transit", label: t("stepTransit"), time: order.in_transit_at ?? at("in_transit") }] : []),
-    { key: "delivered", label: delivery ? t("stepDelivered") : t("stepHanded"), time: order.delivered_at ?? at("delivered") },
+    { key: "delivered", label: delivery ? t("stepDelivered") : t("status_delivered_pickup"), time: order.delivered_at ?? at("delivered") },
   ];
   const idx = order.status === "awaiting_payment" ? 0 : steps.findIndex((s) => s.key === order.status);
   const finished = order.status === "delivered";
+  // Taxminiy vaqt: yetkazishda — yetib kelish (oxirgi qadam), olib ketishda — «Olishga tayyor» (S24 dizayni).
+  const etaStep = delivery ? steps.length - 1 : 2;
   const eta = new Date(new Date(order.created_at).getTime() + order.eta_minutes * 60_000);
   return (
     <ol className="space-y-0" data-testid="timeline">
@@ -93,7 +95,7 @@ export function Timeline({ order }: { order: Order }) {
             <span className="flex flex-1 justify-between gap-3 pt-0.5">
               <span className={cn("text-[15px]", cur ? "font-bold" : done ? "" : "text-ink3")}>{s.label}</span>
               <span className="text-[13px] text-ink2">
-                {s.time && (done || cur) ? formatTime(s.time) : last && !finished ? t("approx", { time: formatTime(eta) }) : ""}
+                {s.time && (done || cur) ? formatTime(s.time) : i === etaStep && !finished ? t("approx", { time: formatTime(eta) }) : ""}
               </span>
             </span>
           </li>

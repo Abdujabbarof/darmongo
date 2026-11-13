@@ -1,7 +1,5 @@
 // S20 — Buyurtmani kuzatish: GET /orders/{id} har 10 soniyada (yakuniy holatda to‘xtaydi), ilova qayta ochilganda ham.
 // Sayt `app/[locale]/(site)/buyurtma/[id]/page.tsx` + `components/order/OrderTracker.tsx`; M7 — `cancel_sheet.dart`.
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -25,42 +23,14 @@ class OrderTrackScreen extends ConsumerStatefulWidget {
   final int id;
 
   /// Yangilash oralig‘i (sayt `refetchInterval`).
-  static const interval = Duration(seconds: 10);
+  static const interval = OrderAutoRefresh.interval;
 
   @override
   ConsumerState<OrderTrackScreen> createState() => _OrderTrackScreenState();
 }
 
-class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> with WidgetsBindingObserver {
-  Timer? _timer;
+class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
   String? cancelErr;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _timer = Timer.periodic(OrderTrackScreen.interval, (_) => _refresh());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refresh();
-  }
-
-  void _refresh() {
-    if (!mounted) return;
-    final o = ref.read(orderProvider(widget.id));
-    if (o.value?.status.isFinal ?? false) return;
-    if (o.isLoading) return;
-    ref.invalidate(orderProvider(widget.id));
-  }
 
   Future<void> _cancel(Order o) async {
     final err = await showCancelSheet(context, o);
@@ -77,7 +47,7 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> with Widget
     final l = L.of(context);
     return Scaffold(
       appBar: InnerAppBar(title: l.orderTrackTitle),
-      body: OrderLoader(id: widget.id, builder: (o) => _content(context, l, o)),
+      body: OrderAutoRefresh(id: widget.id, child: OrderLoader(id: widget.id, builder: (o) => _content(context, l, o))),
     );
   }
 

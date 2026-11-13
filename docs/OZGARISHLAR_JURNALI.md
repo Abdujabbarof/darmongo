@@ -431,6 +431,7 @@ Foydalanuvchi: «saytda headerda search input bor, ushanga yozaman deganda borde
 - Qidiruv maydonlaridagi brauzer «×» tugmasi ko‘k standart belgi edi — endi sarlavhadagi kabi `ink3` ikonka.
 - S15: telefonda savat qatorining narxi 360–389 px da (o‘zbekcha «so‘m» bilan) qator chegarasidan 7–31 px chiqib ketardi. 360 px da 6 xonali summa bilan gorizontal aylantirish paydo bo‘lardi. `responsive.spec` namunaviy savatida summa 5 xonali, shuning uchun sezilmagan. Endi narx miqdor yoniga sig‘masa — uning ostida, o‘ngda (ilovadagi A-29 kabi). Miqdor bilan narx orasidagi eng kichik oraliq 8 px — 390 px da 6 xonali narx ham yonida sig‘adi.
 - Qo‘shimcha tekshiruv: xarid yo‘li va kabinetning 12 ta sahifasi 360/375/390 px da, uz/ru, 6 xonali summalar bilan ochildi — boshqa toshib chiqish yo‘q.
+- S20 va S24 da olib ketish buyurtmasining shkalasi dizayndan farq qilardi (ilovaning 4-bosqich golden solishtiruvida topildi): «Tayyor», «Berildi», taxminiy vaqt oxirgi qadam yonida edi. Dizayn S24: «Olishga tayyor» (taxminiy vaqt shu qadamda — u tayyor bo‘lish vaqti), «Topshirildi». `OrderParts.tsx` (`Timeline`) tuzatildi; yetkazish shkalasi o‘zgarmadi. Ilovada ham xuddi shunday.
 
 | ID | Ekran | Dizayn aniqligi | Sabab |
 |---|---|---|---|
@@ -438,3 +439,46 @@ Foydalanuvchi: «saytda headerda search input bor, ushanga yozaman deganda borde
 | W-43 | Header, S39 | Qidiruv fokusida forma chegarasi 1,5 px `primary-d`; dizaynda fokus holati yo‘q | Fokus ko‘rinishi kerak (WEB_TZ §11) |
 
 Testlar: `shell.spec.ts` — «qidiruv: fokusda ichki to‘rtburchak ramka yo‘q»; `checkout.spec.ts` — «S15: 360–390 px da 6 xonali narx qatordan chiqmaydi».
+
+
+## 19. Mobil ilova — 4-bosqich (kirish va kabinet), 12–13.11.2026
+
+Bajarildi (`app/lib/features/account`, `branch`, `notify`, `profile`):
+- **I04** — kabinet menyusi: sonlar (faol buyurtmalar, retseptlar, o‘qilmagan bildirishnomalar) `GET /me` dan.
+- **S22** — shaxsiy ma’lumotlar (`PATCH /me`: ism, til), **S22b** — manzillar (asosiy, hududdan tashqarida, o‘chirish tasdiq bilan), **S22c** — yangi manzil / tahrirlash (xaritada nuqta, «Joylashuvim», hudud tekshiruvi `GET /geo/check`, 10 ta chegara).
+- **S23** — buyurtmalar (Faol / Yakunlangan / Bekor qilingan, sonlar, sahifalash), **S24** — tafsilot (holat, shkala, olish kodi, to‘lov, «Kuzatish», «Qayta buyurtma», bekor qilish → M7).
+- **S25** — sevimlilar (tab), «Hammasini savatga»; **S26** — retseptlar (DMED), «Dorini savatga qo‘shish» (e-retsept raqami qoralamaga yoziladi); **S27** — elektron cheklar.
+- **S27b** — bildirishnomalar (Bugun / Kecha / sana, o‘qilgan deb belgilash), **S27c** — sozlamalar (til, SMS/push/aksiyalar, chiqish).
+- **S28** — dorixonalar (qidiruv, «Eng yaqini», «Tuman», ro‘yxat / xarita), **S29** — dorixona sahifasi («Shu filialni tanlash», «Yo‘nalish olish», yaqin filiallar).
+- **M9** va ilova ichidagi bildirishnomalar (D-63, 11.11): `flutter_local_notifications`, Firebase va `POST /devices` yo‘q.
+- 5-bosqich (push) D-63 bo‘yicha bajarilmaydi.
+
+**Testlar: 444 + integratsiya 6.**
+- 4-bosqich oqimlari va birlik testlari — 25 ta (`stage4_test.dart`): sonlar, `PATCH /me` tanasi va til, tablar, qayta buyurtma, M7 dan keyin ro‘yxat va menyu, manzil tekshiruvi / saqlash / chegara, sevimlilar, retseptdan savatga, cheklar, bildirishnomalar (kunlar, o‘qish, hammasini o‘qish), kuzatuvchi (boshlang‘ich holat, yangi xabar → lokal bildirishnoma, «push» o‘chiq, bosilganda S24), S27c (darhol saqlash, xatoda qaytarish, chiqish), M9 (bir marta, ruxsat bor bo‘lsa — yo‘q), S28 (qidiruv, tuman, eng yaqini, xarita), S29 (tanlash).
+- Overflow (`layout4_test.dart`): I04, S22–S29, M7, M9, bo‘sh holatlar va xatolar; har sahifa boshidan oxirigacha × 320/360/390/430 × shrift 1,0/1,3 × uz/ru + planshet 768 (126 ta).
+- Golden: I04, S22 (uz/ru), S22b, S22c, S23, S24, S25, S26, S27, S27b, S27c, S28, S29, M9 — dizayn bilan yonma-yon (`tool/golden_report.mjs`).
+- Integratsiya (Android emulyator, lokal backend): 4) kirish → buyurtma (`auto_demo: false`) → S23 → S24 → M7 → «Bekor qilingan» tabi; 5) S27c da rus tili → ilova va `GET /me` → qaytib o‘zbek; 6) S28 → S29 «Shu filialni tanlash» → S13 dagi mavjudlik matni shu filial bo‘yicha (ikki filial).
+- Integratsiya yordamchilari `integration_test/support.dart` ga ko‘chirildi; testlar M9 ni so‘ramaydi (tizim oynasi — widget testlarida).
+
+| ID | Ekran | Aniqlik (dizayn / topshiriqdan farq) | Sabab |
+|---|---|---|---|
+| A-34 | S27b | Bildirishnomalar — tablarsiz alohida stek (`/notifications`), qo‘ng‘iroqchadan ochiladi; ichidan buyurtma (S24) va mahsulot shu stekda | Qo‘ng‘iroqcha har tab sarlavhasida — qaysi tabdan ochilsa ham bir xil joy |
+| A-35 | S27b, D-63 | Kirgan mijoz uchun ilova ochiq turganda `GET /notifications` har 30 soniyada va ilova qayta ochilganda. Birinchi javob — boshlang‘ich holat (eski xabarlar qayta chiqmaydi). Yangi o‘qilmagan xabar: qo‘ng‘iroqcha va I04 sonlari, ochiq buyurtma sahifalari yangilanadi, lokal bildirishnoma chiqadi (S27c «push» yoqiq bo‘lsa; bir vaqtda ko‘pi bilan 3 ta). Bosilsa — o‘qilgan deb belgilanadi va buyurtma ochiladi: yetkazish yo‘lda — S20, aks holda S24 | D-63 (11.11): push yo‘q; APP_TZ §7.1 |
+| A-36 | M9 | Birinchi buyurtmadan keyin S19 da bir marta; tizim ruxsati allaqachon bo‘lsa — ko‘rsatilmaydi. «Keyinroq» — S27c da «push» yoqilganda tizim ruxsati so‘raladi. `POST /devices` chaqirilmaydi | D-63: qurilma tokeni yo‘q |
+| A-37 | S22 | Shaxsiy ma’lumotlar — alohida ekran (I04 dagi qalamcha). Saqlangach sahifada qoladi, «Saqlandi» yoziladi; til o‘zgarsa ilova shu tilga o‘tadi | Saytda S22 — menyu + forma; ilovada menyu — I04 |
+| A-38 | S25 | Tab ildizi; mehmonga — kirish taklifi kartasi. Yurakcha olinsa mahsulot darhol ro‘yxatdan chiqadi; tabga qaytilganda ro‘yxat yangilanadi | Boshqa ekranlarda qo‘shilgan sevimlilar ham ko‘rinsin |
+| A-39 | S28 | «Tuman» chipi — pastdan oyna (ro‘yxat); qator bosilsa S29 | Telefonda; saytda select |
+| A-40 | S27b | Xabar matni 2 qatorgacha (dizaynda 1 qator, «…») | Kuryer va olish kodi matni qisqarmasin |
+| A-41 | I04 | Sonlar I04 ga qaytilganda va ilova qayta ochilganda `GET /me` bilan yangilanadi | Kabinetdagi o‘zgarish darhol ko‘rinsin |
+| A-42 | S24 | «Yordam» — S38 (kontaktlar) | Saytdagidek |
+| A-43 | S23 | Karta tugmalari yonma-yon; yozuv yarmiga sig‘masa — ustma-ust, to‘liq kenglikda | A-25 kabi |
+| A-44 | Android | Holat qatoridagi bildirishnoma belgisi — brend belgisining oq silueti (`ic_stat_notify`) | Android bu yerda faqat bir rangli siluet ko‘rsatadi; logotip fayllari o‘zgarmadi |
+| A-45 | S22b | Manzil to‘liq ko‘rinadi (dizaynda 1 qator, «…») | Saytdagidek; kuryer manzili to‘liq tekshirilsin |
+
+**Topilgan va tuzatilgan xatolar:**
+- Ilova ochilganda `GET /notifications` ikki marta so‘ralardi (ro‘yxat va kuzatuvchi). Endi birinchi yuklanish tugashi kutiladi.
+- «Rx» belgisi (I04, S16, S18, S26) SVG matnida shrift `inherit` edi — qurilmada tizim shrifti bilan, testda to‘rtburchak bo‘lib chiqardi. Endi Outfit.
+- `AlertLine` kaliti `ValueKey<String?>` turida edi — testlar xato blokini (S22c, M4) topa olmasdi.
+- Golden solishtiruvida dizaynga moslandi: S22c «Joylashuvim» va izoh — xarita ichida, pastki chapda; S25 — son sarlavha ostida, «Hammasini savatga» 240 px; S27c «Tizimdan chiqish» — 240 px, chapda; S20/S24 olib ketish shkalasi — «Olishga tayyor» (taxminiy vaqt), «Topshirildi» (saytda ham, §18).
+
+Kuzatuv: emulyatorda OSM plitkalari ba’zan «Connection reset by peer» bilan yuklanmaydi (tarmoq) — xarita foni bo‘sh qoladi, pinlar ishlaydi.
