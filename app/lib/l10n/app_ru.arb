@@ -2,6 +2,7 @@
   "@@locale": "ru",
   "commonHome": "Главная",
   "commonClose": "Закрыть",
+  "commonMapPinHint": "Нажмите на метку на карте, чтобы увидеть информацию о филиале",
   "commonBack": "Назад",
   "commonRetry": "Повторить",
   "commonLoading": "Загрузка…",

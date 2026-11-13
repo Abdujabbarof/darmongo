@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { API, login } from "./helpers";
+import { API, emptyMapPoint, freePin, login } from "./helpers";
 
 // 4-bosqich: kabinet (S22–S27c, M7) va dorixonalar (S28, S29) — barcha amallar API bilan.
 test.describe.configure({ mode: "serial" });
@@ -286,6 +286,7 @@ test("S28: «Eng yaqini» — xaritada joylashuv nuqtasi va eng yaqin filial nom
     await expect(label).toHaveCount(1);
     const name = (await label.textContent())!.trim();
     if (width >= 600) await expect(page.getByTestId("branch-row").first()).toContainText(name);
+    else await expect(page.getByTestId("map-card")).toContainText(name); // mobil «Xarita» tabi: pastda faol filial kartasi
     // Nuqta va eng yaqin filial xaritada ko‘rinadi (ramkadan chiqmaydi)
     const box = (await map.boundingBox())!;
     for (const el of [map.locator(".dg-me"), label]) {
@@ -299,5 +300,63 @@ test("S28: «Eng yaqini» — xaritada joylashuv nuqtasi va eng yaqin filial nom
     await page.getByTestId("chip-nearest").click();
     await expect(map.locator(".dg-me")).toHaveCount(0);
     await expect(label).toHaveCount(0);
+    if (width < 600) await expect(page.getByTestId("map-hint")).toBeVisible();
   }
+});
+
+// S14 dagi kabi (dizayn izohi «Pin bosilganda filial kartasi ochiladi») — S28 da foydalanuvchi talabi bilan (jurnal §28).
+test("S28: xaritada belgi bosilsa — filial kartasi (desktop: xarita ustida; mobil: xarita ostida, bosilsa filial sahifasi)", async ({ page }) => {
+  const res = await page.request.get(`${API}/branches`);
+  const names = new Map(((await res.json()) as { items: { id: number; name: string }[] }).items.map((b) => [String(b.id), b.name.replace(/^DarmonGo\s*[—–-]\s*/, "DarmonGo ")]));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dorixonalar");
+  const map = page.getByRole("region", { name: /xarita/i });
+  await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible();
+  const card = page.getByTestId("map-card");
+  await expect(card).toHaveCount(0); // faol belgi yo‘q («Eng yaqini» o‘chiq)
+  await expect(page.getByTestId("map-hint")).toBeHidden();
+
+  await expect.poll(() => freePin(page)).not.toBeNull();
+  const a = (await freePin(page))!;
+  await page.locator(`[data-pin-id="${a}"]`).click();
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("heading")).toHaveText(names.get(a)!);
+  await expect(page.locator(`[data-pin-id="${a}"] path[fill="#4DD0E1"]`)).toBeVisible();
+  await expect(map.locator(".leaflet-tooltip.dg-pin-label")).toHaveCount(1); // faol belgi nomi
+  await expect(page.getByTestId("branch-row")).toHaveCount(6); // karta ro‘yxat qatorlariga qo‘shilmaydi
+  const box = (await map.boundingBox())!;
+  const c = (await card.boundingBox())!;
+  const attr = (await map.locator(".leaflet-control-attribution").boundingBox())!;
+  expect(c.y).toBeGreaterThan(box.y + box.height / 2);
+  expect(c.y + c.height).toBeLessThanOrEqual(attr.y + 1);
+
+  // Kartadan filialni tanlash (havola ustidagi tugma)
+  await card.getByTestId("branch-pick").click();
+  await expect(card.getByTestId("branch-pick")).toHaveText("Tanlangan");
+  await card.getByTestId("map-card-close").click();
+  await expect(card).toBeHidden();
+  await page.locator(`[data-pin-id="${a}"]`).click();
+  await expect(card).toBeVisible();
+  await expect.poll(() => emptyMapPoint(page)).not.toBeNull();
+  const pt = (await emptyMapPoint(page))!;
+  await page.mouse.click(pt.x, pt.y);
+  await expect(card).toBeHidden();
+
+  // Mobil: «Xarita» tabida izoh → belgi bosilsa karta (× yo‘q) → karta bosilsa filial sahifasi
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dorixonalar");
+  await page.getByTestId("branches").getByText("Xarita", { exact: true }).click();
+  await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible();
+  await expect(page.getByTestId("map-hint")).toHaveText("Filial ma’lumoti uchun xaritadagi belgini bosing");
+  await expect.poll(() => freePin(page)).not.toBeNull();
+  const m = (await freePin(page))!;
+  await page.locator(`[data-pin-id="${m}"]`).click();
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("heading")).toHaveText(names.get(m)!);
+  await expect(page.getByTestId("map-hint")).toHaveCount(0);
+  await expect(card.getByTestId("map-card-close")).toBeHidden();
+  const mb = (await map.boundingBox())!;
+  expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(mb.y + mb.height);
+  await card.getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp(`/dorixonalar/${m}$`));
 });

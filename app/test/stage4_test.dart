@@ -487,10 +487,13 @@ void main() {
       await tester.tap(find.descendant(of: _key('branches-view'), matching: find.text(l.branchesMap)));
       await settle(tester);
       expect(_key('map-pin-me'), findsNothing);
+      expect(_key('map-hint'), findsOneWidget); // faol belgi yo‘q — kartaning o‘rnida izoh
       await tapKey(tester, 'chip-nearest');
       expect(_key('map-pin-me'), findsOneWidget);
-      // branches_near: birinchi faol — Bodomzor (1,1 km)
+      // branches_near: birinchi faol — Bodomzor (1,1 km); pastda uning kartasi
       expect(find.descendant(of: _key('branches-map'), matching: find.text('Bodomzor')), findsOneWidget);
+      expect(find.descendant(of: _key('map-card'), matching: find.text('DarmonGo Bodomzor')), findsOneWidget);
+      expect(_key('map-hint'), findsNothing);
       expect(find.bySemanticsLabel(l.branchesYouAreHere), findsOneWidget);
       // Tuman tanlansa ro‘yxatda «Eng yaqin» yo‘q — xaritada ham ajratilmaydi (Bodomzor — Yunusobodda, belgisi qoladi), nuqta qoladi
       await tapKey(tester, 'chip-district');
@@ -504,6 +507,30 @@ void main() {
       // «Eng yaqini» o‘chirilsa — nuqta yo‘qoladi
       await tapKey(tester, 'chip-nearest');
       expect(_key('map-pin-me'), findsNothing);
+    });
+
+    // S14 dagi kabi (dizayn izohi «Pin bosilganda filial kartasi ochiladi») — S28 da foydalanuvchi talabi bilan (jurnal §28).
+    testWidgets('S28 xarita: belgi bosilsa — u faol, pastda kartasi; karta bosilsa — S29', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: TestEnv(), initial: '/profile/pharmacies');
+      await tester.tap(find.descendant(of: _key('branches-view'), matching: find.text(l.branchesMap)));
+      await settle(tester);
+      expect(_key('map-hint'), findsOneWidget);
+      expect(_key('map-card'), findsNothing);
+      await tester.tap(_key('map-pin-10'));
+      await settle(tester);
+      final card = _key('map-card');
+      expect(find.descendant(of: card, matching: find.text('DarmonGo Mustaqillik maydoni')), findsOneWidget);
+      expect(find.descendant(of: _key('branches-map'), matching: find.text('Mustaqillik maydoni')), findsOneWidget); // faol belgi nomi
+      expect(_key('map-hint'), findsNothing);
+      expect(tester.getRect(card).top, greaterThan(tester.getRect(_key('branches-map')).bottom));
+      await tester.tap(_key('map-pin-16'));
+      await settle(tester);
+      expect(find.descendant(of: card, matching: find.text('DarmonGo Chilonzor')), findsOneWidget);
+      expect(find.descendant(of: _key('branches-map'), matching: find.text('Mustaqillik maydoni')), findsNothing);
+      await reveal(tester, card);
+      await tap(tester, card);
+      expect(path(tester), '/profile/pharmacies/16');
     });
 
     testWidgets('S29: ma’lumot, «Shu filialni tanlash», yaqin filiallar', (tester) async {

@@ -16,6 +16,10 @@ class LUz extends L {
   String get commonClose => 'Yopish';
 
   @override
+  String get commonMapPinHint =>
+      'Filial ma’lumoti uchun xaritadagi belgini bosing';
+
+  @override
   String get commonBack => 'Orqaga';
 
   @override

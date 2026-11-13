@@ -2,6 +2,7 @@
   "@@locale": "uz",
   "commonHome": "Bosh sahifa",
   "commonClose": "Yopish",
+  "commonMapPinHint": "Filial ma’lumoti uchun xaritadagi belgini bosing",
   "commonBack": "Orqaga",
   "commonRetry": "Qayta urinish",
   "commonLoading": "Yuklanmoqda…",

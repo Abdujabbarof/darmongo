@@ -10,6 +10,7 @@
   "common": {
     "home": "Bosh sahifa",
     "close": "Yopish",
+    "mapPinHint": "Filial ma’lumoti uchun xaritadagi belgini bosing",
     "back": "Orqaga",
     "retry": "Qayta urinish",
     "loading": "Yuklanmoqda…",

@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 
 // Leaflet + OpenStreetMap (kalitsiz). Pin — dizayndagi tomchi shakli (map_box), rasm fayllarisiz.
@@ -84,12 +84,26 @@ function FitAndClick({
 }) {
   const map = useMap();
   useMapEvents({ click: (e) => onPick?.(e.latlng.lat, e.latlng.lng) });
+  // Xarita yashirin blokda ham ishga tushishi mumkin (mobil «Ro‘yxat/Xarita» tablari: S14, S28) — o‘lchami 0×0.
+  // Leaflet o‘lchamni faqat oyna o‘zgarganda qayta o‘qiydi: tab ochilganda xarita bitta plitka va belgilarsiz qolardi.
+  // Blok o‘lchami o‘zgarsa — invalidateSize; ko‘rinmay turganda moslash qilinmaydi, ko‘ringanda qayta moslanadi.
+  const [shown, setShown] = useState(() => map.getContainer().clientWidth > 0 && map.getContainer().clientHeight > 0);
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize();
+      setShown(el.clientWidth > 0 && el.clientHeight > 0);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [map]);
   // Kuryer belgisi har 10 soniyada siljiydi — xarita unga qarab qayta moslashmaydi (foydalanuvchi kattalashtirgan bo‘lsa ham joyida qoladi);
   // yo‘l chizig‘i esa ko‘rinadigan sohaga kiradi.
   const fixed = all.filter((p) => p.kind !== "courier");
   const pins = fixed.length ? fixed : all;
   const key = pins.map((p) => `${p.lat},${p.lng}`).join("|") + (route?.length ? `|r${route.length}` : "");
   useEffect(() => {
+    if (!shown) return;
     // fitBounds — animatsiyasiz: Leaflet masshtab animatsiyasi paytida kelgan keyingi setView/fitBounds’ni tashlab yuboradi —
     // yuklanishda «hamma belgi» dan keyin darhol «tanlangan filial» kelsa, xarita butun shaharda qolib ketardi.
     // setView (foydalanuvchi bosgan nuqtaga, ro‘yxatdagi filialga) — avvalgidek silliq.
@@ -117,7 +131,7 @@ function FitAndClick({
     if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [28, top], paddingBottomRight: [28, 28], maxZoom: 14, ...now });
     else if (pts.length === 1) map.setView(pts[0], 14);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, focus?.[0], focus?.[1]]);
+  }, [key, focus?.[0], focus?.[1], shown]);
   return null;
 }
 
@@ -173,7 +187,11 @@ export default function MapView({
               icon={pinIcon(p.kind ?? "branch", !!p.active, !!p.muted)}
               zIndexOffset={p.kind === "courier" ? 1000 : p.kind === "point" ? 600 : p.active ? 500 : 0}
               keyboard={false}
-              eventHandlers={onPinClick ? { click: () => onPinClick(p.id) } : undefined}
+              eventHandlers={{
+                // Belgi elementiga filial id’si (DivIcon’lar holat bo‘yicha umumiy — atribut belgi qo‘shilganda yoziladi)
+                add: (e) => (e.target as L.Marker).getElement()?.setAttribute("data-pin-id", String(p.id)),
+                ...(onPinClick ? { click: () => onPinClick(p.id) } : {}),
+              }}
             >
               {/* `permanent` faqat yaratilganda o‘qiladi — holat o‘zgarsa yorliq qayta yaratiladi (key) */}
               {p.label && (

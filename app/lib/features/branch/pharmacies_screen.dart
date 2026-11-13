@@ -13,6 +13,7 @@ import '../../core/locale.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_bars.dart';
 import '../../core/widgets/app_map.dart';
+import '../../core/widgets/map_card.dart';
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/account_data.dart';
@@ -40,6 +41,7 @@ class _PharmaciesScreenState extends ConsumerState<PharmaciesScreen> {
   String? geoMsg;
   int limit = 6;
   bool map = false;
+  int? picked; // xaritada bosilgan belgi — faol va pastda kartasi (sayt S28 bilan bir xil)
 
   Future<void> _nearest() async {
     if (coords != null) {
@@ -134,24 +136,37 @@ class _PharmaciesScreenState extends ConsumerState<PharmaciesScreen> {
       if (map) {
         // Dizayn S28: «Eng yaqini» yoqilganda eng yaqin filial belgisi faol va nomi yozilgan (ro‘yxatdagi «Eng yaqin» bilan bir xil shart).
         // Joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi; xarita shu nuqta va eng yaqin 3 ta filialni birga ko‘rsatadi (sayt bilan bir xil).
+        // Belgi bosilsa — u faol, pastda filial kartasi (bosilsa S29); hech biri faol bo‘lmasa — izoh. Xarita joyida qoladi.
         final c = coords;
         final nearestId = sorted && s.isEmpty && district.isEmpty ? filtered.first.id : null;
-        return SizedBox(
-          height: 420,
-          child: AppMap(
-            key: const ValueKey('branches-map'),
-            pins: [
-              for (final b in filtered)
-                MapPinData(id: b.id, lat: b.lat, lng: b.lng, active: b.id == nearestId, label: b.id == nearestId ? shortBranchName(b.name) : null),
-              if (c != null) MapPinData(id: 'me', lat: c.lat, lng: c.lng, kind: PinKind.point, label: l.branchesYouAreHere),
-            ],
-            fit: true,
-            focus: c == null ? null : LatLng(c.lat, c.lng),
-            focusNear: c == null ? null : 3,
-            labelActive: true,
-            semanticLabel: l.branchesMapLabel,
+        final activeId = picked ?? nearestId;
+        final activeB = filtered.where((b) => b.id == activeId).firstOrNull;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: 420,
+            child: AppMap(
+              key: const ValueKey('branches-map'),
+              pins: [
+                for (final b in filtered)
+                  MapPinData(id: b.id, lat: b.lat, lng: b.lng, active: b.id == activeId, label: b.id == activeId ? shortBranchName(b.name) : null),
+                if (c != null) MapPinData(id: 'me', lat: c.lat, lng: c.lng, kind: PinKind.point, label: l.branchesYouAreHere),
+              ],
+              fit: true,
+              focus: c == null ? null : LatLng(c.lat, c.lng),
+              focusNear: c == null ? null : 3,
+              labelActive: true,
+              semanticLabel: l.branchesMapLabel,
+              onPinTap: (id) {
+                if (id is int) setState(() => picked = id);
+              },
+            ),
           ),
-        );
+          const SizedBox(height: 12),
+          if (activeB != null)
+            KeyedSubtree(key: const ValueKey('map-card'), child: PharmacyRow(b: activeB, nearest: activeB.id == nearestId))
+          else
+            const MapHint(),
+        ]);
       }
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < shown.length; i++)

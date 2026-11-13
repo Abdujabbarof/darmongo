@@ -585,7 +585,7 @@ Ochiq:
 - S20: dizayndagi kuryer yo‘li chizig‘i (`map_box(route=…)`, filialdan uygacha ko‘chalar bo‘ylab) sayt va ilovada chizilmagan; kuryer belgisi
   backend simulyatsiyasida filial→uy to‘g‘ri chiziq bo‘yicha siljiydi (`attachCourier`, `lerp`). Yo‘l bo‘ylab chizish — marshrut xizmati kerak,
   foydalanuvchi bilan kelishiladi.
-- S28 (desktop) dizayn izohi «Pin bosilganda filial kartasi ochiladi» — hali bajarilmagan.
+- S14 (desktop) dizayn izohi «Pin bosilganda filial kartasi ochiladi» — hali bajarilmagan (dastlab xato «S28» deb yozilgan edi; bajarildi — §28).
 
 ## 25. Ilova — S27b «Hammasini o‘qilgan deb belgilash»: sarlavhada ✓✓ tugma va tasdiq oynasi, 13.11.2026
 
@@ -665,3 +665,46 @@ Testlar: Playwright — S27b (1440: havola → tasdiq oynasi → hammasi o‘qil
 o‘ng chetda, 44 px, pastki tugma yo‘q; «Ortga» — so‘rov yo‘q; birinchi so‘rov 500 → xabar, oyna ochiq; qayta urinish → hammasi o‘qilgan, ✓✓
 yo‘qoladi, jami 2 ta POST); account 8/8 (S23 dan tashqari — Avto-demo 120 soniyada), S27b a11y, moslashuvchanlik va skrinshotlar 18/18;
 lint, typecheck, build toza. Flutter 453/453 (S27b goldenlari o‘zgarmadi), analyze toza.
+
+## 28. Sayt va ilova — S14, S28: xaritada belgi bosilsa filial kartasi; mobil «Xarita» tabidagi xarita xatosi, 14.11.2026
+
+Foydalanuvchi: «ha, filial kartasini qil» (S28 «Dorixonalar» uchun ham).
+
+- Aniqlik: «Pin bosilganda filial kartasi ochiladi» izohi — S14 «Filiallarda mavjudlik» desktop dizaynida (`screens_b.py`, `s14`); mobilda —
+  «„Xarita“ tabida — filiallar xaritada, pastda tanlangan filial kartasi». §24 da xato «S28» deb yozilgan edi — tuzatildi. S28 dizaynida bunday
+  izoh yo‘q: u yerda karta foydalanuvchi talabi bilan, S14 bilan bir xil ishlaydi.
+- Karta — ro‘yxat qatorining o‘zi: nom, «Eng yaqin», masofa, manzil, ish vaqti, qoldiq yoki xizmatlar, «Shu filialdan olish». Faol (firuza)
+  belgi — kartadagi filial.
+  - Desktop (≥ 1024): belgi bosilganda karta xarita ustida, pastda chiqadi (mualliflik qatori ochiq qoladi). × yoki xaritaning bo‘sh joyini
+    bosish uni yopadi. Xarita bosilgan belgiga markazlanadi (qatorga kursor olib borilgandagi kabi), shuning uchun belgi karta ostida qolmaydi.
+    Karta ochiq turganda ro‘yxat qatoriga kursor olib borilsa — karta o‘sha filialga o‘tadi.
+  - Planshet (600–1023): belgi bosilganda karta xarita ostida chiqadi, × bilan yopiladi.
+  - Mobil «Xarita» tabi: xarita ostida doim faol filial kartasi turadi. S14 da — bosilgan belgi, aks holda tanlangan filial; S28 da — bosilgan
+    belgi, aks holda «Eng yaqini» yoqilganda eng yaqin filial. Faol filial bo‘lmasa (yoki u qidiruv/filtrdan chiqib qolsa) — izoh
+    «Filial ma’lumoti uchun xaritadagi belgini bosing» (`common.mapPinHint`, uz/ru). Mobilda × yo‘q.
+  - S28 kartasi bosilsa — S29 (qatordagi kabi). «Shu filialdan olish» kartada ham ishlaydi.
+- Ilova (`lib/core/widgets/map_card.dart`): telefonda mobil saytdagi kabi (S14 va S28 «Xarita» tablari). Planshetda S14 kartasi belgi
+  bosilganda xarita ostida chiqadi, × bilan yopiladi; S28 ilovada planshetda ham tablar bilan ishlaydi. Ilovada xarita belgi bosilganda joyida
+  qoladi: karta har doim xarita ostida bo‘lgani uchun belgini yopmaydi, `AppMap` esa qayta yaratilib sakrab ketmaydi.
+- Topilgan va tuzatilgan xato (sayt, avvaldan bor edi): mobilda S14/S28 sahifasi ochilib, «Xarita» tabi bir necha soniyadan keyin bosilsa,
+  xarita bitta plitka va belgilarsiz chiqardi. Sababi: xarita yashirin blokda (0×0) ishga tushardi, Leaflet esa o‘lchamni faqat oyna
+  o‘zgarganda qayta o‘qiydi. Tuzatish `MapView` da, shuning uchun barcha xaritalarga taalluqli: blok o‘lchami o‘zgarsa `invalidateSize`,
+  yashirin turganda moslash qilinmaydi, ko‘ringanda xarita qayta moslanadi. Avvalgi testlar tabni darhol bosgani uchun xatoni ushlamagan
+  (xarita hali yuklanmagan bo‘lardi).
+- `MapView` belgilariga `data-pin-id` qo‘shildi (testlar uchun).
+
+Testlar:
+- Playwright, yangi testlar:
+  - «S14: belgi bosilsa — filial kartasi» (1440): karta xarita ichida, pastda, mualliflik qatori ochiq; × va xarita bo‘shlig‘i yopadi;
+    kartadagi «Shu filialdan olish» filialni tanlaydi.
+  - «S14 mobil» (390): tanlangan filial kartasi xarita ostida, × yo‘q; filial qidiruvdan chiqib qolsa — izoh; belgi bosilsa — karta.
+  - «S28: belgi bosilsa — filial kartasi» (1440 va 390): karta bosilsa — S29.
+  - «S28 Eng yaqini» testiga mobil karta va izoh tekshiruvi qo‘shildi.
+  - «xarita: mobil tabda yashirin yuklansa ham…»: eski kodda yiqiladi, yangisida o‘tadi.
+- Playwright natijalari: S14/S28 testlari 5 marta ketma-ket — 25/25; to‘liq to‘plam — 1204/1204; lint, typecheck, build toza.
+- Flutter, yangi testlar:
+  - S14 telefon: standart DG-01 kartasi; belgi bosilsa — karta; qidiruvdan keyin — izoh; kartadan tanlash → S13.
+  - S14 planshet: karta faqat belgi bosilganda chiqadi, × 44×44.
+  - S28: izoh → belgi bosilsa karta va faol belgi nomi → karta bosilsa S29.
+  - S28 «Eng yaqini» testiga karta tekshiruvi qo‘shildi.
+- Flutter natijalari: 456/456, analyze toza.

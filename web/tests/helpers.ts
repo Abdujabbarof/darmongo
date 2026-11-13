@@ -94,3 +94,30 @@ export async function prepare(page: Page, setup: Setup | undefined, baseURL: str
   }
   return path;
 }
+
+/** Xaritadagi filial belgisi (`data-pin-id`, MapView): markazini boshqa belgi, karta yoki ekran cheti yopmagan birinchisi. */
+export async function freePin(page: Page, except: string[] = []) {
+  return page.evaluate((except) => {
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(".leaflet-marker-icon[data-pin-id]"))) {
+      const id = el.dataset.pinId!;
+      if (id === "me" || except.includes(id)) continue;
+      const r = el.getBoundingClientRect();
+      const hit = r.width > 0 ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      if (hit && el.contains(hit)) return id;
+    }
+    return null;
+  }, except);
+}
+
+/** Xaritaning bo‘sh nuqtasi (belgi, boshqaruv tugmasi yoki karta emas) — ekran koordinatasi. */
+export async function emptyMapPoint(page: Page) {
+  return page.evaluate(() => {
+    const box = document.querySelector(".leaflet-container")!.getBoundingClientRect();
+    for (let y = box.top + 90; y < Math.min(box.bottom, innerHeight) - 20; y += 23)
+      for (let x = box.right - 40; x > box.left + 60; x -= 37) {
+        const el = document.elementFromPoint(x, y);
+        if (el?.closest(".leaflet-container") && !el.closest(".leaflet-marker-icon, .leaflet-control, .leaflet-tooltip, [data-testid=map-card]")) return { x, y };
+      }
+    return null;
+  });
+}

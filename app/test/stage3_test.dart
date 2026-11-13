@@ -14,6 +14,7 @@ import 'package:darmongo/core/format.dart';
 import 'package:darmongo/core/routing.dart';
 import 'package:darmongo/core/session.dart';
 import 'package:darmongo/core/widgets/ui.dart';
+import 'package:darmongo/features/branch/branch_state.dart';
 import 'package:darmongo/features/cart/cart.dart';
 import 'package:darmongo/features/checkout/checkout_data.dart';
 import 'package:darmongo/features/checkout/models.dart';
@@ -164,6 +165,78 @@ void main() {
       await tester.tap(find.text(l.branchStockPickHere).first);
       await settle(tester);
       expect(find.byKey(const ValueKey('buy-box')), findsOneWidget);
+    });
+
+    // S14 dizayn izohi: «Pin bosilganda filial kartasi ochiladi»; mobil — «Xarita» tabida pastda tanlangan filial kartasi (jurnal §28).
+    testWidgets('S14 xarita: pastda tanlangan filial kartasi, belgi bosilsa — o‘sha filial; ro‘yxatda bo‘lmasa — izoh', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, initial: '/product/1');
+      await reveal(tester, find.textContaining(l.pdpTabBranches));
+      await tester.tap(find.textContaining(l.pdpTabBranches).first);
+      await settle(tester);
+      await tester.tap(find.text(l.branchStockMap));
+      await settle(tester);
+      final card = find.byKey(const ValueKey('map-card'));
+      final hint = find.byKey(const ValueKey('map-hint'));
+      Finder inCard(String text) => find.descendant(of: card, matching: find.text(text));
+      // Xarita va qidiruv — sahifa boshida; karta xarita ostida (tekshirishdan oldin unga aylantiriladi)
+      Future<void> toTop() async {
+        tester.state<ScrollableState>(_v.first).position.jumpTo(0);
+        await tester.pumpAndSettle();
+      }
+
+      // Standart filial — DG-01 (qoldig‘i bor): xaritada faol, pastda kartasi; telefonda × yo‘q
+      expect(providerOf(tester, branchProvider)?.id, 1);
+      await reveal(tester, card);
+      expect(inCard('Yunusobod (DG-01)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-card-close')), findsNothing);
+      expect(hint, findsNothing);
+      expect(tester.getRect(card).top, greaterThanOrEqualTo(tester.getRect(find.byKey(const ValueKey('branch-stock-map'))).bottom));
+
+      await toTop();
+      await tester.tap(find.byKey(const ValueKey('map-pin-2')));
+      await settle(tester);
+      await reveal(tester, card);
+      expect(inCard('Yunusobod 19-mavze'), findsOneWidget);
+      expect(inCard('Yunusobod (DG-01)'), findsNothing);
+
+      // Qidiruvda faqat Olmazor — bosilgan filial ro‘yxatda yo‘q: izoh; Olmazor belgisi bosilsa — uning kartasi
+      await toTop();
+      await tester.enterText(find.descendant(of: find.byType(DGSearchField), matching: find.byType(TextField)), 'Olmazor');
+      await settle(tester);
+      await reveal(tester, hint);
+      expect(card, findsNothing);
+      expect(find.descendant(of: hint, matching: find.text(l.commonMapPinHint)), findsOneWidget);
+      await toTop();
+      await tester.tap(find.byKey(const ValueKey('map-pin-8')));
+      await settle(tester);
+      await reveal(tester, card);
+      expect(inCard('Olmazor (DG-08)'), findsOneWidget);
+      expect(hint, findsNothing);
+
+      // Kartadagi «Shu filialdan olish» — filial tanlanadi, S13 ga qaytiladi
+      await reveal(tester, inCard(l.branchStockPickHere));
+      await tester.tap(inCard(l.branchStockPickHere));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('buy-box')), findsOneWidget);
+      expect(providerOf(tester, branchProvider)?.id, 8);
+    });
+
+    testWidgets('S14 planshet: karta faqat belgi bosilganda, × bilan yopiladi', (tester) async {
+      setPhone(tester, width: 768, height: 1024);
+      await pumpApp(tester, initial: '/product/1/branches');
+      final card = find.byKey(const ValueKey('map-card'));
+      expect(find.byKey(const ValueKey('branch-stock-map')), findsOneWidget);
+      expect(card, findsNothing);
+      expect(find.byKey(const ValueKey('map-hint')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('map-pin-2')));
+      await settle(tester);
+      expect(find.descendant(of: card, matching: find.text('Yunusobod 19-mavze')), findsOneWidget);
+      final close = find.byKey(const ValueKey('map-card-close'));
+      expect(tester.getSize(close), const Size(44, 44));
+      await tester.tap(close);
+      await settle(tester);
+      expect(card, findsNothing);
     });
 
     testWidgets('M4: mehmon → kirish → oyna → buyurtma → S19', (tester) async {

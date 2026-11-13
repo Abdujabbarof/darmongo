@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { shortBranchName } from "../lib/format";
+import { API, emptyMapPoint, freePin } from "./helpers";
 
 // 2-bosqich funksional tekshiruvlari: listing (filtr, facet, saralash, sahifalash), M6, karta → savat, qidiruv, ma’lumotnomalar.
 
@@ -120,6 +122,89 @@ test("filial tanlovi mahsulot kartasidagi mavjudlik matniga ta’sir qiladi", as
   await expect(page.getByTestId("filter-panel").first().getByText(`${district} filialida bor`)).toBeVisible();
   const cards = page.getByTestId("product-card");
   if ((await cards.count()) > 0) await expect(cards.getByText(`${district}da bor`).first()).toBeVisible();
+});
+
+// S14 dizayn izohi: «Pin bosilganda filial kartasi ochiladi»; mobil — «Xarita» tabida pastda tanlangan filial kartasi (jurnal §28).
+test("S14: xaritada belgi bosilsa — filial kartasi (desktop: xarita ustida, × va xarita bo‘shlig‘i yopadi)", async ({ page }) => {
+  const res = await page.request.get(`${API}/products/10/availability`);
+  const names = new Map(((await res.json()) as { items: { id: number; name: string }[] }).items.map((b) => [String(b.id), shortBranchName(b.name)]));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/mahsulot/10/filiallar");
+  const map = page.getByRole("region", { name: /xarita/i });
+  await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible();
+  const card = page.getByTestId("map-card");
+  await expect(card).toBeHidden();
+  await expect(page.getByTestId("map-hint")).toBeHidden(); // izoh faqat mobilda
+
+  await expect.poll(() => freePin(page)).not.toBeNull();
+  const a = (await freePin(page))!;
+  await page.locator(`[data-pin-id="${a}"]`).click();
+  await expect(card).toBeVisible();
+  await expect(card).toContainText(names.get(a)!);
+  await expect(card.getByRole("button", { name: "Shu filialdan olish" })).toBeVisible();
+  await expect(page.locator(`[data-pin-id="${a}"] path[fill="#4DD0E1"]`)).toBeVisible(); // bosilgan belgi faol
+  // Karta xarita ichida, pastda; mualliflik qatori ochiq
+  const box = (await map.boundingBox())!;
+  const c = (await card.boundingBox())!;
+  const attr = (await map.locator(".leaflet-control-attribution").boundingBox())!;
+  expect(c.y).toBeGreaterThan(box.y + box.height / 2);
+  expect(c.y + c.height).toBeLessThanOrEqual(attr.y + 1);
+  expect(c.x).toBeGreaterThanOrEqual(box.x);
+  expect(c.x + c.width).toBeLessThanOrEqual(box.x + box.width);
+
+  await card.getByTestId("map-card-close").click();
+  await expect(card).toBeHidden();
+
+  // Yana bosilsa — ochiladi; xaritaning bo‘sh joyi bosilsa — yopiladi
+  await page.locator(`[data-pin-id="${a}"]`).click();
+  await expect(card).toBeVisible();
+  await expect.poll(() => emptyMapPoint(page)).not.toBeNull();
+  const pt = (await emptyMapPoint(page))!;
+  await page.mouse.click(pt.x, pt.y);
+  await expect(card).toBeHidden();
+
+  // «Shu filialdan olish» kartadan ham ishlaydi — filial tanlanadi va mahsulot sahifasiga qaytiladi
+  await page.locator(`[data-pin-id="${a}"]`).click();
+  await card.getByRole("button", { name: "Shu filialdan olish" }).click();
+  await expect(page).toHaveURL(/\/mahsulot\/10$/);
+  const cookie = (await page.context().cookies()).find((k) => k.name === "dg_branch");
+  expect(JSON.parse(decodeURIComponent(cookie!.value)).id).toBe(Number(a));
+});
+
+test("S14 mobil: «Xarita» tabida pastda tanlangan filial kartasi (filial ro‘yxatda bo‘lmasa — izoh)", async ({ page, context }) => {
+  const res = await page.request.get(`${API}/products/10/availability`);
+  const items = ((await res.json()) as { items: { id: number; name: string; is_24_7: boolean; available_units: number }[] }).items.filter((b) => b.available_units > 0);
+  const [a, b] = [items[0], items.find((x, i) => i > 0 && items.every((y) => y === x || !y.name.includes(x.name)))!];
+  // Tanlangan filial — A (mavjud)
+  await page.goto("/");
+  await context.addCookies([
+    { name: "dg_branch", value: encodeURIComponent(JSON.stringify({ id: a.id, name: a.name, is247: a.is_24_7, mode: "pickup" })), url: new URL(page.url()).origin },
+  ]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/mahsulot/10/filiallar");
+  const view = page.getByRole("radiogroup", { name: "Ko‘rinish" });
+  await view.getByText("Xarita", { exact: true }).click();
+  const map = page.getByRole("region", { name: /xarita/i });
+  await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible();
+  const card = page.getByTestId("map-card");
+  const hint = page.getByTestId("map-hint");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText(shortBranchName(a.name));
+  await expect(card.getByTestId("map-card-close")).toBeHidden(); // mobilda karta doim — yopish tugmasi yo‘q
+  const box = (await map.boundingBox())!;
+  expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height); // xarita ostida
+
+  // Qidiruvda faqat B qoldi — tanlangan filial ro‘yxatda yo‘q: izoh; B belgisi bosilsa — B kartasi
+  await page.getByRole("searchbox", { name: "Manzil yoki tuman" }).fill(b.name);
+  await expect(hint).toHaveText("Filial ma’lumoti uchun xaritadagi belgini bosing");
+  await expect(card).toHaveCount(0);
+  await expect.poll(() => freePin(page)).toBe(String(b.id));
+  await page.locator(`[data-pin-id="${b.id}"]`).click();
+  await expect(card).toContainText(shortBranchName(b.name));
+  await expect(hint).toHaveCount(0);
+
+  await view.getByText("Ro‘yxat", { exact: true }).click();
+  await expect(card).toBeHidden();
 });
 
 test("S04: qidiruv — tablar va natijalar", async ({ page }) => {

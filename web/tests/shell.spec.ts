@@ -228,6 +228,44 @@ test("xarita: barcha sahifalarda o‘z blokida (0 px emas, blokdan chiqmaydi)", 
   }
 });
 
+// Mobil «Ro‘yxat/Xarita» tablari (S14, S28): xarita ro‘yxat ochiq turganda yashirin blokda (0×0) ishga tushadi. Avval tab keyinroq
+// ochilsa xarita bitta plitka va belgilarsiz qolardi (Leaflet o‘lchamni qayta o‘qimasdi) — jurnal §28.
+test("xarita: mobil tabda yashirin yuklansa ham «Xarita» ochilganda to‘liq chiziladi (S14, S28)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/dorixonalar", "/mahsulot/10/filiallar"]) {
+    await page.goto(path);
+    const map = page.locator(".leaflet-container");
+    await expect(map, path).toBeAttached({ timeout: 15_000 }); // xarita yashirin blokda ishga tushdi
+    await expect(map, path).toBeHidden();
+    await page.getByRole("radiogroup", { name: "Ko‘rinish" }).getByText("Xarita", { exact: true }).click();
+    await expect(map, path).toBeVisible();
+    // Plitkalar butun blokni qoplaydi; har bir belgining uchi (pastki o‘rtasi) blok ichida
+    await expect
+      .poll(
+        () =>
+          map.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const tiles = Array.from(el.querySelectorAll("img.leaflet-tile")).map((t) => t.getBoundingClientRect());
+            const covered = (x: number, y: number) => tiles.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+            const corners = [
+              [box.left + 4, box.top + 4],
+              [box.right - 4, box.top + 4],
+              [box.left + 4, box.bottom - 4],
+              [box.right - 4, box.bottom - 4],
+            ];
+            const pins = Array.from(el.querySelectorAll(".leaflet-marker-icon")).map((m) => m.getBoundingClientRect());
+            const inside = pins.filter((r) => {
+              const x = r.left + r.width / 2;
+              return x >= box.left && x <= box.right && r.bottom >= box.top && r.bottom <= box.bottom;
+            });
+            return { covered: corners.every(([x, y]) => covered(x, y)), pins: pins.length >= 10, inside: inside.length === pins.length };
+          }),
+        { message: path },
+      )
+      .toEqual({ covered: true, pins: true, inside: true });
+  }
+});
+
 // Umumiy fokus halqasi `@layer base` da: yumaloq maydon ichidagi input to‘rtburchak ramka olmaydi, chegara — formaning o‘zida
 test("qidiruv: fokusda ichki to‘rtburchak ramka yo‘q, chegara — tabletka shaklida", async ({ page }) => {
   for (const w of [1440, 390]) {

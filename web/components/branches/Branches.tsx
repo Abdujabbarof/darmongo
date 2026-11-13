@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { branchDisplayName as displayName, formatKm, shortBranchName } from "@/lib/format";
 import { locate } from "@/lib/geo";
 import { Map } from "@/components/site/Map";
+import { MapCardClose, MapHint, mapCardClass } from "@/components/site/MapCard";
 import type { MapPin } from "@/components/site/MapView";
 import { useSite } from "@/components/site/SiteProvider";
 import { Button } from "@/components/ui/Button";
@@ -26,14 +27,33 @@ export function usePickBranch() {
   };
 }
 
-/** Filial qatori (screens_a.py `branch_row`): nom, «Eng yaqin», masofa, manzil, ish vaqti, xizmatlar, «Shu filialdan olish». */
-export function BranchRow({ b, nearest, onHover }: { b: Branch; nearest?: boolean; onHover?: () => void }) {
+/**
+ * Filial qatori (screens_a.py `branch_row`): nom, «Eng yaqin», masofa, manzil, ish vaqti, xizmatlar, «Shu filialdan olish».
+ * S28 xarita kartasi ham shu (`as="div"`, `onClose` — ×; `components/site/MapCard.tsx`).
+ */
+export function BranchRow({
+  b,
+  nearest,
+  onHover,
+  as: Tag = "li",
+  className,
+  testId = "branch-row",
+  onClose,
+}: {
+  b: Branch;
+  nearest?: boolean;
+  onHover?: () => void;
+  as?: "li" | "div";
+  className?: string;
+  testId?: string;
+  onClose?: () => void;
+}) {
   const t = useTranslations("branches");
   const locale = useLocale();
   const { current, pick } = usePickBranch();
   const chosen = current === b.id;
   return (
-    <li className="relative rounded-[18px] border border-line bg-white p-5 hover:border-line2" onMouseEnter={onHover} data-testid="branch-row">
+    <Tag className={cn("relative rounded-[18px] border border-line bg-white p-5 hover:border-line2", className)} onMouseEnter={onHover} data-testid={testId}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="flex min-w-0 flex-wrap items-center gap-2 text-base font-semibold">
           <Link href={`/dorixonalar/${b.id}`} className="after:absolute after:inset-0 after:rounded-[18px] hover:text-primary-d">
@@ -41,7 +61,8 @@ export function BranchRow({ b, nearest, onHover }: { b: Branch; nearest?: boolea
           </Link>
           {nearest && <span className="rounded-md bg-soft px-2 py-0.5 text-[11px] font-bold text-primary-d">{t("nearest")}</span>}
         </h3>
-        {b.distance_km !== undefined && <span className="shrink-0 text-sm font-semibold max-tab:hidden">{formatKm(b.distance_km, locale)}</span>}
+        {b.distance_km !== undefined && <span className="ml-auto shrink-0 text-sm font-semibold max-tab:hidden">{formatKm(b.distance_km, locale)}</span>}
+        {onClose && <MapCardClose onClose={onClose} />}
       </div>
       <p className="mt-1 truncate text-[13px] text-ink2">{b.address}</p>
       <div className="mt-3 flex items-center justify-between gap-3">
@@ -64,7 +85,7 @@ export function BranchRow({ b, nearest, onHover }: { b: Branch; nearest?: boolea
           {chosen ? t("chosen") : t("pickHere")}
         </Button>
       </div>
-    </li>
+    </Tag>
   );
 }
 
@@ -72,7 +93,7 @@ type Coords = { lat: number; lng: number };
 
 /**
  * S28 — Dorixonalar: qidiruv (nom, tuman, manzil), «Eng yaqini» (joylashuv → GET /branches?lat&lng, masofa bo‘yicha),
- * «Tuman» filtri, ro‘yxat + xarita (mobilda tablar), «Yana N ta filial».
+ * «Tuman» filtri, ro‘yxat + xarita (mobilda tablar), «Yana N ta filial». Belgi bosilsa — filial kartasi (`components/site/MapCard.tsx`).
  */
 export function BranchesBrowser({ initial }: { initial: Branch[] }) {
   const t = useTranslations("branches");
@@ -83,6 +104,7 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
   const [limit, setLimit] = useState(6);
   const [view, setView] = useState<"list" | "map">("list");
   const [focus, setFocus] = useState<number | null>(null);
+  const [card, setCard] = useState(false); // belgi bosilgan — karta ochiq (desktop, planshet)
 
   const near = useQuery({
     queryKey: ["branches", coords?.lat, coords?.lng],
@@ -115,8 +137,8 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
   }
 
   // Xarita (dizayn S28: «Eng yaqini» yoqilganda eng yaqin filial belgisi faol va nomi yozilgan). Faol belgi — kursor ostidagi
-  // qator filiali, aks holda ro‘yxatda «Eng yaqin» belgisi turgan filial. Joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi
-  // va xarita shu nuqta bilan eng yaqin 3 ta filialni birga ko‘rsatadi.
+  // qator yoki bosilgan belgi filiali, aks holda ro‘yxatda «Eng yaqin» belgisi turgan filial (karta — shu filial haqida).
+  // Joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi va xarita shu nuqta bilan eng yaqin 3 ta filialni birga ko‘rsatadi.
   const nearestId = sorted && !q && !district ? filtered[0]?.id : undefined;
   const activeId = focus ?? nearestId;
   const pins: MapPin[] = [
@@ -124,6 +146,7 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
     ...(coords ? [{ id: "me", lat: coords.lat, lng: coords.lng, kind: "point" as const, label: t("youAreHere") }] : []),
   ];
   const focusB = filtered.find((b) => b.id === focus);
+  const activeB = filtered.find((b) => b.id === activeId);
   const chip = (on: boolean) =>
     cn("flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] tab:h-9", on ? "border-ink bg-ink font-bold text-white" : "border-line2 bg-white hover:border-ink3");
 
@@ -194,19 +217,35 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
               </div>
             )}
           </div>
-          <div
-            className={cn(
-              "relative h-[420px] overflow-hidden rounded-[22px] bg-map tab:-order-1 tab:h-[320px] desk:sticky desk:top-24 desk:order-none desk:h-[640px]",
-              view === "list" && "max-tab:hidden",
+          {/* Xarita va filial kartasi (desktop’da xarita ustida). `self-start` — o‘ram ro‘yxat balandligiga cho‘zilmasin (sticky ishlasin). */}
+          <div className={cn("relative min-w-0 tab:-order-1 desk:sticky desk:top-24 desk:order-none desk:self-start", view === "list" && "max-tab:hidden")}>
+            <div className="relative h-[420px] overflow-hidden rounded-[22px] bg-map tab:h-[320px] desk:h-[640px]">
+              <Map
+                pins={pins}
+                label={t("mapLabel")}
+                labelActive
+                focus={focusB ? [focusB.lat, focusB.lng] : coords ? [coords.lat, coords.lng] : undefined}
+                focusNear={!focusB && coords ? 3 : undefined}
+                onPinClick={(id) => {
+                  if (typeof id !== "number") return; // «siz shu yerdasiz» nuqtasi
+                  setFocus(id);
+                  setCard(true);
+                }}
+                onPick={() => setCard(false)}
+              />
+            </div>
+            {activeB ? (
+              <BranchRow
+                b={activeB}
+                nearest={activeB.id === nearestId}
+                as="div"
+                className={mapCardClass(card)}
+                testId="map-card"
+                onClose={() => setCard(false)}
+              />
+            ) : (
+              <MapHint />
             )}
-          >
-            <Map
-              pins={pins}
-              label={t("mapLabel")}
-              labelActive
-              focus={focusB ? [focusB.lat, focusB.lng] : coords ? [coords.lat, coords.lng] : undefined}
-              focusNear={!focusB && coords ? 3 : undefined}
-            />
           </div>
         </div>
       )}

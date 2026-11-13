@@ -16,6 +16,10 @@ class LRu extends L {
   String get commonClose => 'Закрыть';
 
   @override
+  String get commonMapPinHint =>
+      'Нажмите на метку на карте, чтобы увидеть информацию о филиале';
+
+  @override
   String get commonBack => 'Назад';
 
   @override

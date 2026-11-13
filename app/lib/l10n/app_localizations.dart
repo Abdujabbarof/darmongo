@@ -109,6 +109,12 @@ abstract class L {
   /// **'Yopish'**
   String get commonClose;
 
+  /// No description provided for @commonMapPinHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Filial ma’lumoti uchun xaritadagi belgini bosing'**
+  String get commonMapPinHint;
+
   /// No description provided for @commonBack.
   ///
   /// In uz, this message translates to:
