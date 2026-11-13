@@ -330,3 +330,49 @@ test("A06/A12 (BE-35): filial telefoni va ish vaqti; auditda eski → yangi narx
     await page.request.patch(`${API}/admin/branches/${id}`, { headers: auth, data: { phone: before.phone ?? "", hours: before.hours ?? "", is_24_7: before.is_24_7 } });
   }
 });
+
+// A11 «Avto-demo» (jurnal §22): demo_ready_seconds / demo_travel_seconds, chegara 5–3600, izohda bekor qilish oynasi (vaqtning 1/3 qismi).
+// Boshqa testlar ham avto-demo’dan foydalanadi — qiymat standartga yaqin (11/61) saqlanadi va oxirida avvalgisiga qaytariladi.
+test("A11: Avto-demo — tayyor bo‘lish vaqti va kuryer yo‘li, chegara 5–3600", async ({ page, context, baseURL }) => {
+  const token = await asStaff(context, baseURL!);
+  const auth = { Authorization: `Bearer ${token}` };
+  const get = async () => (await (await page.request.get(`${API}/admin/settings`, { headers: auth })).json()) as Record<string, string>;
+  const before = await get();
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/admin/sozlamalar");
+    const card = page.getByTestId("settings-demo");
+    await expect(card.getByRole("heading")).toHaveText("Avto-demo");
+    const ready = page.getByTestId("set-demo_ready_seconds");
+    const travel = page.getByTestId("set-demo_travel_seconds");
+    await expect(ready).toHaveValue(before.demo_ready_seconds);
+    await expect(travel).toHaveValue(before.demo_travel_seconds);
+    await expect(card).toContainText("Kuryer «Yo‘lda» dan «Yetkazildi» gacha");
+
+    // Izoh kiritilgan qiymatdan hisoblanadi: 120 s → «Yig‘ilmoqda» ≈40 s da, shu vaqtgacha bekor qilish mumkin
+    await ready.fill("120");
+    await expect(card).toContainText("«Yig‘ilmoqda» ≈40 soniyada");
+
+    await ready.fill("4");
+    await travel.fill("3601");
+    await page.getByTestId("settings-save").click();
+    await expect(card.getByText("5 dan 3600 gacha butun son kiriting")).toHaveCount(2);
+    expect((await get()).demo_ready_seconds, "xato qiymat saqlanmaydi").toBe(before.demo_ready_seconds);
+
+    await ready.fill("11");
+    await travel.fill("61");
+    await page.getByTestId("settings-save").click();
+    await expect(page.getByTestId("settings-msg")).toHaveText("Saqlandi: 2 ta sozlama");
+    const after = await get();
+    expect([after.demo_ready_seconds, after.demo_travel_seconds]).toEqual(["11", "61"]);
+
+    await page.reload();
+    await expect(ready).toHaveValue("11");
+    await expect(card).toContainText("«Yig‘ilmoqda» ≈4 soniyada");
+  } finally {
+    await page.request.put(`${API}/admin/settings`, {
+      headers: auth,
+      data: { demo_ready_seconds: Number(before.demo_ready_seconds), demo_travel_seconds: Number(before.demo_travel_seconds) },
+    });
+  }
+});

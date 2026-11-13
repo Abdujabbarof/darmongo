@@ -3,6 +3,8 @@
 Ilova `https://darmongo.uz` API’siga ulanadi (sayt bilan bitta baza). Demo’da onlayn to‘lov simulyatsiya qilinadi, buyurtmalar o‘zi
 bosqichma-bosqich o‘tadi (avto-demo): qabul qilindi → ~3 soniyada yig‘ilmoqda → ~10 soniyada tayyor → yetkazishda 2 soniyadan keyin yo‘lda →
 ~60 soniyada yetkazildi. Olib ketish buyurtmasi «Tayyor» holatida 24 soat saqlanadi.
+Tezlikni admin panelda o‘zgartirish mumkin: **Sozlamalar → «Avto-demo»** — «Buyurtma tayyor bo‘lish vaqti» (standart 10 s) va «Kuryer yo‘li»
+(standart 60 s), 5–3600 soniya. «Yig‘ilmoqda» — tayyor bo‘lish vaqtining 1/3 qismida; saqlangach darhol ishlaydi.
 
 ## 1. O‘rnatish
 
@@ -46,8 +48,9 @@ bosqichma-bosqich o‘tadi (avto-demo): qabul qilindi → ~3 soniyada yig‘ilmo
 8. **1 bosishda sotib olish (M4, D-55).** Mahsulot sahifasida — tanlangan filialdan olib ketish, to‘lov filialda.
 9. **Kabinet (I04).** Buyurtmalarim (S23: Faol / Yakunlangan / Bekor qilingan; «Qayta buyurtma»), tafsilot (S24), manzillar (S22b/S22c),
    sevimlilar (S25, «Hammasini savatga»), retseptlar (S26), cheklar (S27), bildirishnomalar (S27b), sozlamalar (S27c).
-   Bekor qilish (M7) faqat «Qabul qilindi» holatida mumkin. Avto-demo buyurtmani ≈3 soniyada «Yig‘ilmoqda» ga o‘tkazadi
-   (`demo_ready_seconds` ÷ 3) — namoyishda bekor qilish uchun vaqt juda qisqa (§4).
+   Bekor qilish (M7) faqat «Qabul qilindi» holatida mumkin — standartda ≈3 soniya. Bekor qilishni ko‘rsatishdan oldin admin panelda
+   Sozlamalar → «Avto-demo» → «Buyurtma tayyor bo‘lish vaqti» ni, masalan, **120** ga qo‘ying (bekor qilish uchun ≈40 soniya),
+   namoyishdan keyin 10 ga qaytaring.
 10. **Til (S27c).** «Русский» → butun ilova rus tilida, profil tili saqlanadi (SMS ham shu tilda). Qaytib «O‘zbekcha».
 11. **Dorixonalar (S28, S29).** «Eng yaqini» (joylashuv ruxsati), «Tuman», xarita → filial sahifasi → «Shu filialni tanlash» →
     mahsulot sahifasidagi mavjudlik matni shu filial bo‘yicha o‘zgaradi; «Yo‘nalish olish» — Google Maps.
@@ -60,5 +63,3 @@ bosqichma-bosqich o‘tadi (avto-demo): qabul qilindi → ~3 soniyada yig‘ilmo
 - Aksiyalar, maqolalar, sharhlar, bonus, hamkorlik va vakansiyalar — MVP’da yo‘q (D-56).
 - Mahsulot fotolari yo‘q — joy egallovchi bloklar.
 - Fiskal chek havolasi kassa dasturi ulangach chiqadi («Tez orada»).
-- Avto-demo tezligi (`demo_ready_seconds`, standart 10) admin paneldagi A11 shaklida yo‘q — faqat API orqali (`PUT /api/v1/admin/settings`)
-  o‘zgaradi. Bekor qilishni bemalol ko‘rsatish uchun uni, masalan, 120 ga oshirish kerak (bekor qilish oynasi ≈40 soniya).

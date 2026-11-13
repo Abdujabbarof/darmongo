@@ -12,10 +12,11 @@ import { adminSend, useErrorText } from "./hooks";
 import { PageHead } from "./PageHead";
 import { Card } from "./ui";
 
-type Num = { key: string; kind: "money" | "int" | "decimal" };
+type Num = { key: string; kind: "money" | "int" | "decimal"; min?: number; max?: number };
+type Group = { title: string; fields: Num[] };
 
 /** admin.py a11 guruhlari — sozlama kalitlari backend `settings` jadvalidan. */
-const GROUPS: { title: string; fields: Num[] }[] = [
+const GROUPS: Group[] = [
   {
     title: "grpDelivery",
     fields: [
@@ -43,6 +44,15 @@ const GROUPS: { title: string; fields: Num[] }[] = [
   },
 ];
 const RULES = ["rx_online_enabled", "cold_chain_delivery_enabled", "cash_on_delivery_enabled"] as const;
+/** Avto-demo tezligi (backend `sim.go`): «Yig‘ilmoqda» — vaqtning 1/3 qismida, «Tayyor» — to‘liq vaqtda; kuryer yo‘li — «Yo‘lda» dan
+ *  «Yetkazildi» gacha. A11 dizaynida yo‘q — foydalanuvchi qarori (jurnal §22). Backend chegarani tekshirmaydi — 5–3600 shu yerda. */
+const DEMO: Group = {
+  title: "grpDemo",
+  fields: [
+    { key: "demo_ready_seconds", kind: "int", min: 5, max: 3600 },
+    { key: "demo_travel_seconds", kind: "int", min: 5, max: 3600 },
+  ],
+};
 
 const show = (v: string, kind: Num["kind"]) => (kind === "money" ? groupThousands(Number(v) || 0) : kind === "decimal" ? v.replace(".", ",") : v);
 
@@ -52,7 +62,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const qc = useQueryClient();
   const errText = useErrorText();
   const [saved, setSaved] = useState<Settings>(initial);
-  const all = GROUPS.flatMap((g) => g.fields);
+  const all = [...GROUPS, DEMO].flatMap((g) => g.fields);
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(all.map((f) => [f.key, show(initial[f.key] ?? "", f.kind)])));
   const [rules, setRules] = useState<Record<string, boolean>>(() => Object.fromEntries(RULES.map((k) => [k, initial[k] === "true"])));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -65,7 +75,20 @@ export function SettingsForm({ initial }: { initial: Settings }) {
     if (raw === "" || !Number.isFinite(n) || n < 0) return null;
     if (f.kind !== "decimal" && !Number.isInteger(n)) return null;
     if (f.kind === "decimal" && n < 1) return null;
+    if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) return null;
     return n;
+  }
+
+  const invalid = (f: Num) =>
+    f.min !== undefined && f.max !== undefined ? t("setRangeInvalid", { min: f.min, max: f.max }) : t(f.kind === "decimal" ? "setDecimalInvalid" : "setNumberInvalid");
+
+  function hint(f: Num): string | undefined {
+    if (f.key === "free_delivery_threshold") return t("set_free_hint");
+    if (f.key === "demo_travel_seconds") return t("set_demo_travel_hint");
+    if (f.key !== "demo_ready_seconds") return undefined;
+    // Bekor qilish faqat «Qabul qilindi» holatida — «Yig‘ilmoqda» ga o‘tguncha (vaqtning 1/3 qismi); kiritilgan qiymatdan hisoblanadi
+    const n = parse(f);
+    return n === null ? t("set_demo_ready_hint_any") : t("set_demo_ready_hint", { cancel: Math.max(1, Math.round(n / 3)) });
   }
 
   async function submit(e: FormEvent) {
@@ -75,7 +98,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
     const body: Record<string, number | boolean> = {};
     for (const f of all) {
       const n = parse(f);
-      if (n === null) er[f.key] = t(f.kind === "decimal" ? "setDecimalInvalid" : "setNumberInvalid");
+      if (n === null) er[f.key] = invalid(f);
       else if (String(n) !== saved[f.key]) body[f.key] = n;
     }
     for (const k of RULES) if (String(rules[k]) !== saved[k]) body[k] = rules[k];
@@ -115,28 +138,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         </p>
       )}
       <form id="settings-form" onSubmit={submit} noValidate className="columns-1 gap-4 desk:columns-2" data-testid="admin-settings">
-        {GROUPS.map((g) => (
-          <Card key={g.title} title={t(g.title)} className="mb-4 break-inside-avoid">
-            <div className="flex flex-col gap-4 px-2.5 pt-2">
-              {g.fields.map((f) => (
-                <Field
-                  key={f.key}
-                  label={t(`set_${f.key}`)}
-                  inputMode={f.kind === "decimal" ? "decimal" : "numeric"}
-                  value={vals[f.key]}
-                  onChange={(e) => {
-                    setVals((v) => ({ ...v, [f.key]: e.target.value }));
-                    setErrors((x) => ({ ...x, [f.key]: "" }));
-                    setMsg(null);
-                  }}
-                  error={errors[f.key] || null}
-                  hint={f.key === "free_delivery_threshold" ? t("set_free_hint") : undefined}
-                  data-testid={`set-${f.key}`}
-                />
-              ))}
-            </div>
-          </Card>
-        ))}
+        {GROUPS.map((g) => numCard(g))}
         <Card title={t("grpRules")} className="mb-4 break-inside-avoid">
           <div className="flex flex-col gap-2 px-2.5 pt-1">
             {RULES.map((k) => (
@@ -161,7 +163,34 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             ))}
           </div>
         </Card>
+        {numCard(DEMO, t("grpDemo_note"), "settings-demo")}
       </form>
     </>
   );
+
+  function numCard(g: Group, note?: string, testId?: string) {
+    return (
+      <Card key={g.title} title={t(g.title)} className="mb-4 break-inside-avoid" testId={testId}>
+        {note && <p className="px-2.5 text-xs leading-4 text-ink2">{note}</p>}
+        <div className="flex flex-col gap-4 px-2.5 pt-2">
+          {g.fields.map((f) => (
+            <Field
+              key={f.key}
+              label={t(`set_${f.key}`)}
+              inputMode={f.kind === "decimal" ? "decimal" : "numeric"}
+              value={vals[f.key]}
+              onChange={(e) => {
+                setVals((v) => ({ ...v, [f.key]: e.target.value }));
+                setErrors((x) => ({ ...x, [f.key]: "" }));
+                setMsg(null);
+              }}
+              error={errors[f.key] || null}
+              hint={hint(f)}
+              data-testid={`set-${f.key}`}
+            />
+          ))}
+        </div>
+      </Card>
+    );
+  }
 }

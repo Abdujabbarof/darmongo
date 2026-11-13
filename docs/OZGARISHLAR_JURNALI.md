@@ -529,3 +529,21 @@ tanlay olsin, faqat tada qotib turmasin — boshqa aptekani ustiga bosib tanlasi
 
 Testlar: Playwright — S16 belgini bosib tanlash (yangi) va xarita o‘z blokida (12 holat) — 3 marta takror, barqaror; checkout + shell +
 account 33/33; xaritali sahifalar moslashuvchanligi 144/144; Flutter — S16 planshet testi (yangi), `flutter analyze` toza.
+
+## 22. Admin — «Avto-demo» sozlamalari (A11), 13.11.2026
+
+Foydalanuvchi: «ha, ikkalasini qo‘sh» — §20 dagi ochiq masala (bekor qilishni namoyish qilish uchun vaqt ≈3 soniya) yopildi.
+
+- A11 ga yangi «Avto-demo» kartasi (Qoidalar’dan keyin): «Buyurtma tayyor bo‘lish vaqti, soniya» (`demo_ready_seconds`, standart 10) va
+  «Kuryer yo‘li, soniya» (`demo_travel_seconds`, standart 60). Backend kalitlarni allaqachon qabul qiladi (`defaultSettings`) —
+  backend o‘zgarmadi; simulyator (`sim.go`) har qadamda sozlamani o‘qiydi, shuning uchun saqlangach darhol, jarayondagi buyurtmalarga ham ishlaydi.
+- Mantiq (backend’dagidek): «Yig‘ilmoqda» — tayyor bo‘lish vaqtining 1/3 qismida, «Tayyor» — to‘liq vaqtda; yetkazishda «Yo‘lda» dan
+  «Yetkazildi» gacha — kuryer yo‘li. Bekor qilish faqat «Qabul qilindi» holatida — demak, oyna ≈ vaqtning 1/3 qismi.
+- Tekshiruv: 5–3600 oralig‘idagi butun son («5 dan 3600 gacha butun son kiriting»); backend chegarani tekshirmaydi — forma tekshiradi.
+- «Tayyor bo‘lish vaqti» izohi kiritilgan qiymatdan hisoblanadi: 120 → «Yig‘ilmoqda» ≈40 soniyada — shu vaqtgacha bekor qilish mumkin.
+- Dizayn aniqligi: A11 dizaynida bunday guruh yo‘q — kartalar uslubi (sarlavha, izoh, maydonlar) mavjud guruhlardagidek; uz/ru matnlari.
+- `docs/APP_DEMO.md`: namoyishdan oldin 120 ga qo‘yish, keyin 10 ga qaytarish.
+
+Testlar: Playwright `admin.spec.ts` — yangi A11 «Avto-demo» testi (izoh, chegara xatosi, saqlash → API, qayta yuklash; oxirida asl qiymat
+qaytariladi), admin 10/10; A11 moslashuvchanligi 12/12; a11y 126/126.
+
