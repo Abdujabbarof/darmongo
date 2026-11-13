@@ -3425,4 +3425,16 @@ class LRu extends L {
   @override
   String get appFavoritesGuestText =>
       'Войдите, чтобы сохранять понравившиеся товары — они будут доступны на любом устройстве.';
+
+  @override
+  String get appReadAllTitle => 'Отметить все как прочитанные?';
+
+  @override
+  String get appReadAllText => 'Все новые уведомления станут прочитанными.';
+
+  @override
+  String get appReadAllYes => 'Да, отметить';
+
+  @override
+  String get appReadAllFailed => 'Не удалось отметить. Попробуйте ещё раз.';
 }

@@ -18,6 +18,9 @@ for name, jsx in entries:
     for a, b in ATTR.items():
         jsx = jsx.replace(a + "=", b + "=")
     jsx = re.sub(r"\s+", " ", jsx).strip().replace("currentColor", "#000000")
+    # «Rx» matni: flutter_svg `inherit` ni bilmaydi — ilova shrifti; teg ichidagi bo‘shliqlar olib tashlanadi
+    jsx = jsx.replace('font-family="inherit"', 'font-family="Outfit"')
+    jsx = re.sub(r">\s+([^<\s][^<]*?)\s+<", r">\1<", jsx)
     out.append(f"  '{name}': r'''{jsx}''',")
 out.append("};")
 open(os.path.join(APP, "lib", "core", "widgets", "icon_paths.dart"), "w", encoding="utf-8").write("\n".join(out) + "\n")

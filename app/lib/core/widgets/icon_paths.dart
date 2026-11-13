@@ -11,6 +11,7 @@ const Map<String, String> iconPaths = {
   'clock': r'''<circle cx="12" cy="12" r="8.5" /> <path d="M12 7.5V12l3.5 2" />''',
   'phone': r'''<rect x="7" y="2.8" width="10" height="18.4" rx="2.6" /> <path d="M10.6 17.6h2.8" />''',
   'check': r'''<path d="M5.5 12.5l4.2 4.2L18.5 7.5" />''',
+  'check-double': r'''<path d="M2.5 12.8l4.2 4.2 8.4-9.2" /> <path d="M11.6 15.6l1.4 1.4 8.5-9.2" />''',
   'chev-r': r'''<path d="M9.5 6l6 6-6 6" />''',
   'chev-l': r'''<path d="M14.5 6l-6 6 6 6" />''',
   'chev-d': r'''<path d="M7 10l5 5 5-5" />''',

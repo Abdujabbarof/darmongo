@@ -3209,4 +3209,17 @@ class LUz extends L {
   @override
   String get appFavoritesGuestText =>
       'Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.';
+
+  @override
+  String get appReadAllTitle => 'Hammasini o‘qilgan deb belgilaysizmi?';
+
+  @override
+  String get appReadAllText =>
+      'Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.';
+
+  @override
+  String get appReadAllYes => 'Ha, belgilash';
+
+  @override
+  String get appReadAllFailed => 'Belgilab bo‘lmadi. Qayta urinib ko‘ring.';
 }

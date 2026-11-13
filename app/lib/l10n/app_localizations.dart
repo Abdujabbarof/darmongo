@@ -5628,6 +5628,30 @@ abstract class L {
   /// In uz, this message translates to:
   /// **'Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.'**
   String get appFavoritesGuestText;
+
+  /// No description provided for @appReadAllTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hammasini o‘qilgan deb belgilaysizmi?'**
+  String get appReadAllTitle;
+
+  /// No description provided for @appReadAllText.
+  ///
+  /// In uz, this message translates to:
+  /// **'Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.'**
+  String get appReadAllText;
+
+  /// No description provided for @appReadAllYes.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ha, belgilash'**
+  String get appReadAllYes;
+
+  /// No description provided for @appReadAllFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Belgilab bo‘lmadi. Qayta urinib ko‘ring.'**
+  String get appReadAllFailed;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

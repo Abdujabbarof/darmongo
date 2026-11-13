@@ -922,6 +922,10 @@
   "appNotifyLater": "Keyinroq",
   "appNotifyChannel": "Buyurtma holati",
   "appFavoritesGuestText": "Yoqqan dorilarni saqlash uchun hisobingizga kiring — ular istalgan qurilmada ko‘rinadi.",
+  "appReadAllTitle": "Hammasini o‘qilgan deb belgilaysizmi?",
+  "appReadAllText": "Barcha yangi bildirishnomalar o‘qilgan bo‘ladi.",
+  "appReadAllYes": "Ha, belgilash",
+  "appReadAllFailed": "Belgilab bo‘lmadi. Qayta urinib ko‘ring.",
   "@commonKm": {
     "placeholders": {
       "value": {

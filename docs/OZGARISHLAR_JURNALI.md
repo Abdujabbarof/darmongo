@@ -586,3 +586,23 @@ Ochiq:
   backend simulyatsiyasida filial→uy to‘g‘ri chiziq bo‘yicha siljiydi (`attachCourier`, `lerp`). Yo‘l bo‘ylab chizish — marshrut xizmati kerak,
   foydalanuvchi bilan kelishiladi.
 - S28 (desktop) dizayn izohi «Pin bosilganda filial kartasi ochiladi» — hali bajarilmagan.
+
+## 25. Ilova — S27b «Hammasini o‘qilgan deb belgilash»: sarlavhada ✓✓ tugma va tasdiq oynasi, 13.11.2026
+
+Foydalanuvchi (telefonda): «bildirishnomalar pageda … barchasini bittada ko‘rdim qiladigan tugmani tepaga kichikroq qilib qo‘yish kerak,
+double checkmark … ushani bossa modal chiqadi hammasini o‘qidim qilasizmi deb, katta button kerak emas pastda».
+
+- Ilova S27b: pastdagi katta «Hammasini o‘qilgan deb belgilash» tugmasi olib tashlandi. O‘rniga sarlavha qatorida (o‘ngda) ✓✓ belgili tugma
+  (48×48, izoh va ekran o‘quvchi uchun — shu matn); faqat o‘qilmagan bildirishnoma bo‘lsa ko‘rinadi.
+- Bosilganda pastdan tasdiq oynasi (uslub — manzilni o‘chirish oynasi): «Hammasini o‘qilgan deb belgilaysizmi?», «Barcha yangi bildirishnomalar
+  o‘qilgan bo‘ladi.», «Ha, belgilash» / «Ortga». «Ha» → `POST /notifications/read-all`; muvaffaqiyatda oyna yopiladi va ✓✓ yo‘qoladi; xato bo‘lsa
+  oynada «Belgilab bo‘lmadi. Qayta urinib ko‘ring.», qayta urinish mumkin. «Ortga» hech narsa yubormaydi.
+- Dizayn aniqligi (foydalanuvchi talabi): dizaynda mobil S27b — pastda outline tugma, desktop — sarlavha o‘ngida matnli havola, tasdiq oynasi yo‘q.
+  Sayt hozircha dizayndagidek (mobil — pastki tugma, planshet va desktop — havola).
+- Yangi belgi `check-double` — sayt `Icon.tsx` va ilova `icon_paths.dart` (bitta manba, `app/tool/gen_icons.py`). `gen_icons.py` tuzatildi:
+  endi joriy `icon_paths.dart` ni aynan qayta yaratadi (avval «rx» belgisi boshqa shrift bilan chiqardi).
+- Yangi matnlar (ilova, uz/ru): `appReadAllTitle`, `appReadAllText`, `appReadAllYes`, `appReadAllFailed`.
+
+Testlar: Flutter — S27b testi qayta yozildi (✓✓ sarlavhada, katta tugma yo‘q, «Ortga» so‘rov yubormaydi, «Ha» — bitta POST, ✓✓ yo‘qoladi),
+yangi xato testi (birinchi POST tarmoq xatosi → xabar, qayta urinishda bitta POST yana), golden S27b yangilandi, yangi `S27b_readall`;
+448/448, analyze toza. Sayt: typecheck va lint toza.

@@ -1,5 +1,6 @@
 // S27b — Bildirishnomalar: `GET /notifications` (oxirgi 50 ta), kunlar bo‘yicha guruhlar; bosilganda o‘qilgan bo‘ladi va
-// buyurtma (S24) ochiladi; «Hammasini o‘qilgan deb belgilash». Sayt `components/account/Notifications.tsx`.
+// buyurtma (S24) ochiladi; «Hammasini o‘qilgan deb belgilash» — sarlavhadagi ✓✓ tugma va tasdiq oynasi (foydalanuvchi talabi,
+// mobil dizayndagi pastki katta tugma o‘rniga; jurnal §25). Sayt `components/account/Notifications.tsx`.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,8 +23,6 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  bool busy = false;
-
   @override
   void initState() {
     super.initState();
@@ -33,15 +32,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     });
   }
 
-  Future<void> _readAll() async {
-    setState(() => busy = true);
-    try {
-      await ref.read(notificationsProvider.notifier).readAll();
-    } catch (_) {
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
+  Future<void> _confirmReadAll() => showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (_) => const _ReadAllSheet(),
+      );
 
   void _open(AppNotification n) {
     ref.read(notificationsProvider.notifier).markRead(n.id);
@@ -57,6 +54,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     return AccountScaffold(
       title: l.accountNotifications,
+      actions: [
+        if (unread > 0)
+          IconButton(
+            key: const ValueKey('read-all'),
+            tooltip: l.accountReadAll,
+            onPressed: _confirmReadAll,
+            icon: const DGIcon('check-double', size: 24, color: DG.ink),
+          ),
+      ],
       body: AccountList(
         listKey: const ValueKey('s27b'),
         title: l.accountNotifications,
@@ -88,13 +94,65 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 for (final n in g.$2) Padding(padding: const EdgeInsets.only(bottom: 10), child: _Row(n: n, locale: locale, onTap: () => _open(n))),
                 const SizedBox(height: 6),
               ],
-              if (unread > 0) ...[
-                const SizedBox(height: 2),
-                DGButton(key: const ValueKey('read-all'), label: l.accountReadAll, kind: ButtonKind.outline, height: 48, expand: true, busy: busy, onPressed: _readAll),
-              ],
             ];
           },
         ),
+      ),
+    );
+  }
+}
+
+/// «Hammasini o‘qilgan deb belgilash» tasdig‘i (uslub — manzilni o‘chirish oynasi): «Ha, belgilash» / «Ortga»; xato bo‘lsa oynada qoladi.
+class _ReadAllSheet extends ConsumerStatefulWidget {
+  const _ReadAllSheet();
+
+  @override
+  ConsumerState<_ReadAllSheet> createState() => _ReadAllSheetState();
+}
+
+class _ReadAllSheetState extends ConsumerState<_ReadAllSheet> {
+  bool busy = false;
+  bool err = false;
+
+  Future<void> _readAll() async {
+    setState(() {
+      busy = true;
+      err = false;
+    });
+    try {
+      await ref.read(notificationsProvider.notifier).readAll();
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          err = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(DG.pad + 4, 0, DG.pad + 4, 16),
+        child: Column(key: const ValueKey('read-all-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const SheetHandle(),
+          const SizedBox(height: 12),
+          Semantics(header: true, child: Text(l.appReadAllTitle, style: DGText.sheetTitle())),
+          const SizedBox(height: 8),
+          Text(l.appReadAllText, style: const TextStyle(fontSize: 14, color: DG.ink2, height: 20 / 14)),
+          if (err) ...[
+            const SizedBox(height: 12),
+            Semantics(liveRegion: true, child: Text(l.appReadAllFailed, style: const TextStyle(fontSize: 13, color: DG.danger))),
+          ],
+          const SizedBox(height: 20),
+          DGButton(key: const ValueKey('read-all-confirm'), label: l.appReadAllYes, height: 52, expand: true, busy: busy, onPressed: _readAll),
+          const SizedBox(height: 12),
+          DGButton(label: l.accountBack, kind: ButtonKind.outline, height: 52, expand: true, onPressed: () => Navigator.of(context).pop()),
+        ]),
       ),
     );
   }

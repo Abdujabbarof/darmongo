@@ -256,6 +256,14 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S27b.png'));
   });
 
+  testWidgets('S27b tasdiq oynasi', (tester) async {
+    setPhone(tester);
+    await pumpApp(tester, env: user(), initial: '/notifications');
+    await tester.tap(find.byKey(const ValueKey('read-all')));
+    await settle(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S27b_readall.png'));
+  });
+
   testWidgets('M9', (tester) async {
     setPhone(tester);
     await pumpApp(tester, env: user(notifier: FakeNotifier(allowed: false)), initial: '/cart/order/346/accepted');

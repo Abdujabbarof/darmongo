@@ -21,16 +21,19 @@ import 'account_models.dart';
 
 /// Kabinet sahifasi: I03 paneli, sarlavha sahifada ham (A-07). Kirmagan (yoki token eskirgan) bo‘lsa — kirish taklifi (sayt `requireMe`).
 class AccountScaffold extends ConsumerWidget {
-  const AccountScaffold({super.key, required this.title, required this.body, this.bottom});
+  const AccountScaffold({super.key, required this.title, required this.body, this.bottom, this.actions = const []});
   final String title;
   final Widget body;
   final Widget? bottom;
+
+  /// Sarlavha o‘ngidagi tugma (S27b — «Hammasini o‘qilgan deb belgilash»); faqat kirgan foydalanuvchiga.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(sessionProvider.select((s) => s.loggedIn));
     return Scaffold(
-      appBar: InnerAppBar(title: title),
+      appBar: InnerAppBar(title: title, actions: loggedIn ? actions : const []),
       body: loggedIn ? body : const LoginPrompt(),
       bottomNavigationBar: loggedIn ? bottom : null,
     );

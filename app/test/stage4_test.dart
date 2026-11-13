@@ -11,6 +11,8 @@ import 'package:darmongo/core/geo.dart';
 import 'package:darmongo/core/locale.dart';
 import 'package:darmongo/core/session.dart';
 import 'package:darmongo/core/storage/storage.dart';
+import 'package:darmongo/core/widgets/app_bars.dart';
+import 'package:darmongo/core/widgets/ui.dart';
 import 'package:darmongo/features/account/account_models.dart';
 import 'package:darmongo/features/branch/branch_state.dart';
 import 'package:darmongo/features/cart/cart.dart';
@@ -291,7 +293,7 @@ void main() {
       expect(providerOf(tester, sessionProvider).me?.unreadNotifications, 2, reason: 'qo‘ng‘iroqcha soni darhol kamayadi');
     });
 
-    testWidgets('S27b: «Hammasini o‘qilgan deb belgilash»; bo‘sh holat', (tester) async {
+    testWidgets('S27b: sarlavhadagi ✓✓ → tasdiq oynasi («Ortga» / «Ha, belgilash»); bo‘sh holatda tugma yo‘q', (tester) async {
       setPhone(tester);
       var read = false;
       final api = fullApi({
@@ -302,9 +304,47 @@ void main() {
         },
       });
       await pumpApp(tester, env: user(api: api), initial: '/notifications');
+      // Tugma sarlavhada (AppBar ichida), ro‘yxat ostida katta tugma yo‘q
+      expect(find.descendant(of: find.byType(InnerAppBar), matching: _key('read-all')), findsOneWidget);
+      expect(find.widgetWithText(DGButton, l.accountReadAll), findsNothing);
+      // «Ortga» — hech narsa yuborilmaydi
       await tapKey(tester, 'read-all');
+      expect(_key('read-all-sheet'), findsOneWidget);
+      expect(find.text(l.appReadAllTitle), findsOneWidget);
+      await tester.tap(find.widgetWithText(DGButton, l.accountBack));
+      await settle(tester);
+      expect(_key('read-all-sheet'), findsNothing);
+      expect(sent(api, 'POST', '/notifications/read-all'), isEmpty);
+      // «Ha, belgilash»
+      await tapKey(tester, 'read-all');
+      await tapKey(tester, 'read-all-confirm');
       expect(sent(api, 'POST', '/notifications/read-all'), hasLength(1));
+      expect(_key('read-all-sheet'), findsNothing);
       expect(find.text(l.accountNoNotifications), findsOneWidget);
+      expect(_key('read-all'), findsNothing);
+    });
+
+    testWidgets('S27b: belgilab bo‘lmasa — xato oynada, qayta urinish mumkin', (tester) async {
+      setPhone(tester);
+      var fail = true;
+      final api = fullApi({
+        'GET /notifications': (RequestOptions o) => FakeApi.fx(fail ? 'notifications' : 'notifications_empty'),
+        'POST /notifications/read-all': (RequestOptions o) {
+          if (fail) {
+            fail = false;
+            throw DioException.connectionError(requestOptions: o, reason: 'offline');
+          }
+          return '{}';
+        },
+      });
+      await pumpApp(tester, env: user(api: api), initial: '/notifications');
+      await tapKey(tester, 'read-all');
+      await tapKey(tester, 'read-all-confirm');
+      expect(_key('read-all-sheet'), findsOneWidget);
+      expect(find.text(l.appReadAllFailed), findsOneWidget);
+      await tapKey(tester, 'read-all-confirm');
+      expect(_key('read-all-sheet'), findsNothing);
+      expect(sent(api, 'POST', '/notifications/read-all'), hasLength(2));
     });
 
     testWidgets('kuzatuvchi: yangi holat → lokal bildirishnoma, son; bosilganda S24', (tester) async {
