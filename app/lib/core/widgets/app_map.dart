@@ -9,13 +9,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 enum PinKind { branch, home, courier, point }
 
 class MapPinData {
-  const MapPinData({required this.id, required this.lat, required this.lng, this.kind = PinKind.branch, this.active = false, this.label});
+  const MapPinData({required this.id, required this.lat, required this.lng, this.kind = PinKind.branch, this.active = false, this.muted = false, this.label});
 
   final Object id;
   final double lat;
   final double lng;
   final PinKind kind;
   final bool active;
+
+  /// Och kulrang belgi (S16: hamma dori bo‘lmagan, tanlab bo‘lmaydigan filial; sayt `muted`).
+  final bool muted;
   final String? label;
 }
 
@@ -23,15 +26,36 @@ class MapPinData {
 /// [fit] — bir nechta belgi bo‘lsa, hammasi ko‘rinadigan qilib yaqinlashtiriladi (sayt `fitBounds`, maxZoom 14);
 /// kuryer belgisi siljiganda xarita qayta markazlashmaydi. [labels] — belgilar ustida yorliq (dizayndagi «Filial», «Uy»).
 class AppMap extends StatelessWidget {
-  const AppMap({super.key, required this.pins, this.focus, this.onPick, this.semanticLabel, this.zoom = 11.5, this.fit = false, this.labels = false});
+  const AppMap({
+    super.key,
+    required this.pins,
+    this.focus,
+    this.focusNear,
+    this.onPick,
+    this.onPinTap,
+    this.semanticLabel,
+    this.zoom = 11.5,
+    this.fit = false,
+    this.labels = false,
+    this.labelActive = false,
+  });
 
   final List<MapPinData> pins;
   final LatLng? focus;
+
+  /// [focus] bilan: markaz atrofidagi shuncha eng yaqin belgi ham ko‘rinadigan masshtab (sayt `focusNear`, S16).
+  final int? focusNear;
   final void Function(double lat, double lng)? onPick;
+
+  /// Belgini bosish (S16 — xaritadan filial tanlash; sayt `onPinClick`). Belgi kaliti — `map-pin-<id>`.
+  final void Function(Object id)? onPinTap;
   final String? semanticLabel;
   final double zoom;
   final bool fit;
   final bool labels;
+
+  /// Faqat faol belgi ustida yorliq (dizayn S16: tanlangan filial nomi; sayt `labelActive`).
+  final bool labelActive;
 
   /// Testlarda tarmoqqa chiqmaslik uchun (golden va vidjet testlari).
   static bool tilesEnabled = true;
@@ -42,6 +66,17 @@ class AppMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final anchors = pins.where((p) => p.kind != PinKind.courier).toList();
     final fitAll = fit && focus == null && anchors.length > 1;
+    // Markaz va unga eng yaqin [focusNear] ta belgi birga ko‘rinadi (yuqorida yorliq uchun joy)
+    List<LatLng>? fitNear;
+    final f = focus;
+    if (f != null && focusNear != null) {
+      const d = Distance();
+      // Avval tanlasa bo‘ladigan (muted emas) belgilar
+      final live = anchors.where((p) => !p.muted).toList();
+      final near = [for (final p in live.length > 1 ? live : anchors) if (p.lat != f.latitude || p.lng != f.longitude) LatLng(p.lat, p.lng)]
+        ..sort((a, b) => d.distance(f, a).compareTo(d.distance(f, b)));
+      if (near.isNotEmpty) fitNear = [f, ...near.take(focusNear!)];
+    }
     final center = focus ?? (anchors.isNotEmpty ? LatLng(anchors.first.lat, anchors.first.lng) : tashkent);
     final key = fitAll ? anchors.map((p) => '${p.lat},${p.lng}').join('|') : '${center.latitude},${center.longitude}';
     final ordered = [...pins.where((p) => p.kind != PinKind.courier), ...pins.where((p) => p.kind == PinKind.courier)];
@@ -57,13 +92,15 @@ class AppMap extends StatelessWidget {
             options: MapOptions(
               initialCenter: center,
               initialZoom: focus != null || (fit && anchors.length == 1) ? 14 : zoom,
-              initialCameraFit: fitAll
-                  ? CameraFit.coordinates(
-                      coordinates: [for (final p in anchors) LatLng(p.lat, p.lng)],
-                      padding: EdgeInsets.fromLTRB(40, labels ? 64 : 48, 40, 28),
-                      maxZoom: 14,
-                    )
-                  : null,
+              initialCameraFit: fitNear != null
+                  ? CameraFit.coordinates(coordinates: fitNear, padding: const EdgeInsets.fromLTRB(36, 72, 36, 24), maxZoom: 14)
+                  : fitAll
+                      ? CameraFit.coordinates(
+                          coordinates: [for (final p in anchors) LatLng(p.lat, p.lng)],
+                          padding: EdgeInsets.fromLTRB(40, labels ? 64 : 48, 40, 28),
+                          maxZoom: 14,
+                        )
+                      : null,
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onTap: onPick == null ? null : (_, p) => onPick!(p.latitude, p.longitude),
             ),
@@ -74,35 +111,7 @@ class AppMap extends StatelessWidget {
                   userAgentPackageName: 'uz.darmongo.app',
                   maxZoom: 19,
                 ),
-              MarkerLayer(
-                markers: [
-                  for (final p in ordered)
-                    if (p.kind == PinKind.courier)
-                      Marker(
-                        point: LatLng(p.lat, p.lng),
-                        width: 40,
-                        height: 40,
-                        child: Semantics(label: p.label, child: const _CourierPin()),
-                      )
-                    else
-                      Marker(
-                        point: LatLng(p.lat, p.lng),
-                        width: labels && p.label != null ? 140 : 28,
-                        height: labels && p.label != null ? 34 + 28 : 34,
-                        alignment: Alignment.topCenter,
-                        child: Semantics(
-                          label: p.label,
-                          child: labels && p.label != null
-                              ? Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                  _PinLabel(p.label!),
-                                  const SizedBox(height: 4),
-                                  _Pin(kind: p.kind, active: p.active),
-                                ])
-                              : _Pin(kind: p.kind, active: p.active),
-                        ),
-                      ),
-                ],
-              ),
+              MarkerLayer(markers: [for (final p in ordered) _marker(p)]),
               if (tilesEnabled)
                 const SimpleAttributionWidget(source: Text('OpenStreetMap', style: TextStyle(fontSize: 10)), backgroundColor: Color(0xCCFFFFFF)),
             ],
@@ -111,17 +120,48 @@ class AppMap extends StatelessWidget {
       ),
     );
   }
+
+  Marker _marker(MapPinData p) {
+    if (p.kind == PinKind.courier) {
+      return Marker(
+        point: LatLng(p.lat, p.lng),
+        width: 40,
+        height: 40,
+        child: Semantics(label: p.label, child: const _CourierPin()),
+      );
+    }
+    final showLabel = p.label != null && (labels || (labelActive && p.active));
+    final Widget pin = Semantics(
+      label: p.label,
+      button: onPinTap != null,
+      child: showLabel
+          ? Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+              _PinLabel(p.label!),
+              const SizedBox(height: 4),
+              _Pin(kind: p.kind, active: p.active, muted: p.muted),
+            ])
+          : _Pin(kind: p.kind, active: p.active, muted: p.muted),
+    );
+    return Marker(
+      point: LatLng(p.lat, p.lng),
+      width: showLabel ? 140 : 28,
+      height: showLabel ? 34 + 28 : 34,
+      alignment: Alignment.topCenter,
+      child: onPinTap == null ? pin : GestureDetector(key: ValueKey('map-pin-${p.id}'), onTap: () => onPinTap!(p.id), child: pin),
+    );
+  }
 }
 
-/// Saytdagi belgi (web/components/site/MapView.tsx): tomchi 28×34, faol — asosiy rang, aks holda ink2; ichida «+», uy yoki nuqta.
+/// Saytdagi belgi (web/components/site/MapView.tsx): tomchi 28×34, faol — asosiy rang, tanlab bo‘lmaydigan (muted) — ink3, aks holda ink2; ichida «+», uy yoki nuqta.
 class _Pin extends StatelessWidget {
-  const _Pin({required this.kind, required this.active});
+  const _Pin({required this.kind, required this.active, this.muted = false});
   final PinKind kind;
   final bool active;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
-    final fill = active ? '#4DD0E1' : '#52666D';
+    final fill = active ? '#4DD0E1' : (muted ? '#8FA1A7' : '#52666D'); // primary / ink3 / ink2
     final glyph = switch (kind) {
       PinKind.point => '<circle cx="14" cy="13" r="4.5" fill="#fff"/>',
       PinKind.home =>

@@ -500,3 +500,32 @@ Ochiq:
 - Serverda (darmongo.uz) `/api/v1/*` hali 404 (13.11 tekshiruvi): oldida nginx turibdi, BE-38 bloki qo‘shilmagan. APK serverga ulanishi uchun
   `deploy/README.md` dagi nginx `location` blokini qo‘shish kerak. Sayt tuzatishlari (§18) ham hali serverga joylanmagan — foydalanuvchi avval localhost’da tekshiradi.
 - 1–3 integratsiya testlari yordamchilar `support.dart` ga ko‘chirilgandan keyin emulyatorda qayta ishlatilmadi (emulyator juda sekin, batareya).
+
+## 21. Sayt va ilova — S16 filial xaritasi, 13.11.2026
+
+Foydalanuvchi (localhost’da tekshiruv): «kartada xatolik bor, va faqat eng yaqin apteka tanlangan default, agar mijoz boshqasidan olaman desa boshqasini ham
+tanlay olsin, faqat tada qotib turmasin — boshqa aptekani ustiga bosib tanlasin».
+
+**Topilgan va tuzatilgan xato:**
+- S16 (olib ketish) xaritasi butun sahifani — header, qadamlar va filiallar ro‘yxatini — qoplardi, ro‘yxatdagi bosishlarni ham to‘sardi.
+  Sabab: `MapView` o‘rami `absolute inset-0`, ota blok esa `relative` emasdi (xarita 0 px tuzatishida — `1ba55b8` — shu blok tushib qolgan).
+  Ota blokka `relative` qo‘shildi. Qolgan 10 ta xarita (S14, S17, S19, S20, S22c, S28, S29, S38, A05, A06) tekshirildi — ularda bor.
+  Shu turdagi xato qaytmasligi uchun test: barcha xaritali sahifalarda xarita o‘z blokidan chiqmaydi (12 holat, `shell.spec.ts`).
+
+**Xaritadan filial tanlash (foydalanuvchi talabi; sayt va ilova bir xil):**
+- Standart — avvalgidek: tanlangan filial (header) hammasi bor bo‘lsa — u, aks holda hammasi bor eng yaqini (D-38).
+- Xaritadagi belgini bosish shu filialni tanlaydi (ro‘yxat, «Tanlangan filial» bloki va narx yangilanadi). Hamma dori bo‘lmagan filial
+  tanlanmaydi: belgisi och kulrang (ink3, ro‘yxatdagi kabi), yorlig‘ida sababi — «Ko‘kcha · 1 ta mahsulot yo‘q». Tanlangan filial
+  ro‘yxatning yashirin qismida bo‘lsa, ro‘yxat ochiladi.
+- Xaritadan tanlanganda xarita joyida qoladi (masshtab saqlanadi); ro‘yxatdan tanlanganda — shu filialga markazlashadi.
+- Dizayn aniqligi: xarita tanlangan filial va unga eng yaqin 4 ta tanlasa bo‘ladigan filial ko‘rinadigan qilib ochiladi (avval faqat
+  bitta filial ko‘rinardi, zoom 14). Dori kam filialda bo‘lsa, ular uzoqroq — xarita kengroq ochiladi. Tanlangan belgi ustida nomi doim ko‘rinadi — dizayndagi oq «tabletka» yorliq (12/700, 1 px chegara). Yorliq uslubi barcha sayt
+  xaritalarida bir xil (avval Leaflet’ning Helvetica shrifti va strelkasi edi).
+- Ikkinchi xato (tekshiruvda topildi): yuklanishda xarita ba’zan butun shaharda qolib ketardi. Sabab — Leaflet masshtab animatsiyasi
+  paytida kelgan keyingi `setView`/`fitBounds` ni tashlab yuboradi: avval «hamma belgi», darhol keyin «tanlangan filial» kelardi.
+  `fitBounds` endi animatsiyasiz (`animate: false`) — oxirgi buyruq doim bajariladi (barcha sayt xaritalarida); bosilgan nuqtaga
+  `setView` avvalgidek silliq.
+- Ilova: xarita S16 da faqat planshetda (≥ 600 px), sayt bilan bir xil — `AppMap` ga `onPinTap`, `labelActive`, `focusNear`, belgi `muted`.
+
+Testlar: Playwright — S16 belgini bosib tanlash (yangi) va xarita o‘z blokida (12 holat) — 3 marta takror, barqaror; checkout + shell +
+account 33/33; xaritali sahifalar moslashuvchanligi 144/144; Flutter — S16 planshet testi (yangi), `flutter analyze` toza.

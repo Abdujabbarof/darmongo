@@ -45,6 +45,8 @@ class CheckoutMethodScreen extends ConsumerStatefulWidget {
 class _CheckoutMethodScreenState extends ConsumerState<CheckoutMethodScreen> {
   String q = '';
   int limit = 6;
+  // Xarita markazi: ro‘yxatdan tanlansa — shu filial; xaritadagi belgi bosilsa xarita joyida qoladi (sayt `focusId`).
+  int? _focusId;
   String? geoMsg;
   Map<String, String> errors = {};
   final _addressFocus = FocusNode();
@@ -65,6 +67,18 @@ class _CheckoutMethodScreenState extends ConsumerState<CheckoutMethodScreen> {
 
   void _clearError(String k) {
     if (errors.containsKey(k)) setState(() => errors = {...errors}..remove(k));
+  }
+
+  /// Filial tanlash — ro‘yxatdan yoki xaritadagi belgidan. Hamma dori bo‘lmagan filial tanlanmaydi (D-38). Sayt `chooseBranch`.
+  void _chooseBranch(int id, List<BranchOption> filtered, BranchOption? chosen, {bool fromMap = false}) {
+    final i = filtered.indexWhere((o) => o.branch.id == id);
+    if (i < 0 || filtered[i].missing > 0) return;
+    setState(() {
+      _focusId = fromMap ? (_focusId ?? chosen?.branch.id) : id;
+      if (i >= limit) limit = i + 1; // tanlangan filial ro‘yxatda ham ko‘rinsin
+    });
+    _draft.update((d) => d.copyWith(branchId: id));
+    _clearError('branch');
   }
 
   Future<void> _myLocation() async {
@@ -240,9 +254,18 @@ class _CheckoutMethodScreenState extends ConsumerState<CheckoutMethodScreen> {
     final s = q.trim().toLowerCase();
     final all = options.value ?? const <BranchOption>[];
     final filtered = all.where((o) => s.isEmpty || '${o.branch.name} ${o.branch.district} ${o.branch.address}'.toLowerCase().contains(s)).toList();
+    final focusB = all.where((o) => o.branch.id == (_focusId ?? chosen?.branch.id)).firstOrNull;
     final pins = [
       for (final o in filtered.take(30))
-        MapPinData(id: o.branch.id, lat: o.branch.lat, lng: o.branch.lng, label: shortBranchName(o.branch.name), active: o.branch.id == chosen?.branch.id),
+        MapPinData(
+          id: o.branch.id,
+          lat: o.branch.lat,
+          lng: o.branch.lng,
+          // Tanlab bo‘lmaydigan filial belgisida sababi ham (ekran o‘quvchi uchun)
+          label: o.missing > 0 ? '${shortBranchName(o.branch.name)} · ${l.checkoutMissing(o.missing)}' : shortBranchName(o.branch.name),
+          active: o.branch.id == chosen?.branch.id,
+          muted: o.missing > 0,
+        ),
     ];
     return [
       if (rx.isNotEmpty) ...[
@@ -274,10 +297,14 @@ class _CheckoutMethodScreenState extends ConsumerState<CheckoutMethodScreen> {
         SizedBox(
           height: 260,
           child: AppMap(
+            key: const ValueKey('checkout-branch-map'),
             pins: pins,
             fit: true,
             semanticLabel: l.checkoutMapBranches,
-            focus: chosen == null ? null : LatLng(chosen.branch.lat, chosen.branch.lng),
+            focus: focusB == null ? null : LatLng(focusB.branch.lat, focusB.branch.lng),
+            focusNear: 4,
+            labelActive: true,
+            onPinTap: (id) => _chooseBranch(id as int, filtered, chosen, fromMap: true),
           ),
         ),
       ],
@@ -317,10 +344,7 @@ class _CheckoutMethodScreenState extends ConsumerState<CheckoutMethodScreen> {
                   on: chosen?.branch.id == o.branch.id,
                   nearest: i == 0 && o.missing == 0 && o.branch.distanceKm != null,
                   prepMinutes: settings?.prepMinutes ?? 10,
-                  onTap: () {
-                    _draft.update((d) => d.copyWith(branchId: o.branch.id));
-                    _clearError('branch');
-                  },
+                  onTap: () => _chooseBranch(o.branch.id, filtered, chosen),
                 ),
               ),
             if (filtered.length > limit)

@@ -274,3 +274,56 @@ test("S15: 360–390 px da 6 xonali narx qatordan chiqmaydi", async ({ page }) =
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `@${w} gorizontal aylantirish`).toBe(true);
   }
 });
+
+// S16: xaritadagi belgini bosib boshqa filialni tanlash (standart — eng yaqin, lekin mijoz istalgan «hammasi bor» filialni tanlay oladi).
+// Tanlangan belgi ustida nomi doim ko‘rinadi (dizayn), xarita joyida qoladi, ro‘yxat va «Tanlangan filial» bloki yangilanadi.
+test("S16: xaritadagi belgini bosib boshqa filial tanlanadi", async ({ page, context, baseURL }) => {
+  test.setTimeout(60_000);
+  await login(context, baseURL!, randomPhone());
+  await seedCart(page, [{ product_id: 1, mode: "pack", qty: 1, selected: true }]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/rasmiylashtirish");
+  const map = page.getByTestId("branch-map");
+  await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible({ timeout: 15_000 });
+  const chosen = page.getByTestId("chosen-branch").locator("p").first();
+  await expect(chosen).not.toBeEmpty();
+  const before = (await chosen.textContent())!.trim();
+  await expect(map.locator(".dg-pin-label")).toHaveText(before);
+
+  // Xarita tanlangan filial va eng yaqin tanlasa bo‘ladigan filiallar bilan ochiladi. Tanlab bo‘lmaydiganlari — och kulrang (ink3).
+  await expect(map.locator(".leaflet-marker-icon").filter({ has: page.locator("path[fill='#52666D']") }).first()).toBeVisible();
+  // Xarita ichidagi boshqa (faol bo‘lmagan, och kulrang emas) belgilarni birma-bir bosamiz — birinchisi tanlanadi
+  // Belgilar ekrandagi o‘rni (tartiblangan) — xarita surilsa yoki masshtab o‘zgarsa, o‘zgaradi
+  const spots = () =>
+    map.evaluate((el) =>
+      Array.from(el.querySelectorAll(".leaflet-marker-icon"))
+        .map((m) => m.getBoundingClientRect())
+        .map((r) => `${Math.round(r.x)},${Math.round(r.y)}`)
+        .sort()
+        .join(" "),
+    );
+  const spotsBefore = await spots();
+  const points = await map.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return Array.from(el.querySelectorAll<HTMLElement>(".leaflet-marker-icon"))
+      .filter((m) => !m.innerHTML.includes("#4DD0E1") && !m.innerHTML.includes("#8FA1A7"))
+      .map((m) => m.getBoundingClientRect())
+      .map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }))
+      .filter((p) => p.x > box.left + 50 && p.x < box.right - 50 && p.y > box.top + 50 && p.y < box.bottom - 30);
+  });
+  expect(points.length).toBeGreaterThan(0);
+  let after = before;
+  for (const p of points.slice(0, 8)) {
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(400);
+    after = (await chosen.textContent())!.trim();
+    if (after !== before) break;
+  }
+  expect(after, "xaritadagi belgi bosilganda filial almashdi").not.toBe(before);
+  await expect(page.getByTestId("branch-options").locator("label:has(input:checked)")).toContainText(after);
+  await expect(map.locator(".dg-pin-label")).toHaveCount(1);
+  await expect(map.locator(".dg-pin-label")).toHaveText(after);
+  // Xarita joyida qoldi (masshtab o‘zgarmadi) — foydalanuvchi boshqa filialni ham shu ko‘rinishda tanlay oladi
+  expect(await spots()).toBe(spotsBefore);
+  await expect(page.getByTestId("summary-total")).not.toHaveText("…");
+});

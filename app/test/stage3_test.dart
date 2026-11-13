@@ -257,6 +257,29 @@ void main() {
       expect(find.byKey(const ValueKey('order-track')), findsOneWidget);
     });
 
+    // Sayt bilan bir xil: xaritadagi belgini bosib boshqa filialni tanlash, tanlangan belgi ustida nomi; xarita faqat planshetda (≥ 600).
+    testWidgets('S16 planshet: xaritadagi belgi bosilsa filial tanlanadi, hamma dori yo‘q filial — tanlanmaydi', (tester) async {
+      setPhone(tester, width: 800, height: 1280);
+      await pumpApp(tester, env: loggedIn(), initial: '/cart/checkout');
+      final map = find.byKey(const ValueKey('checkout-branch-map'));
+      await reveal(tester, map);
+      expect(providerOf(tester, chosenBranchIdProvider), 1);
+      expect(find.descendant(of: map, matching: find.text('Yunusobod (DG-01)')), findsOneWidget, reason: 'tanlangan belgi ustida nomi');
+
+      await tester.tap(find.byKey(const ValueKey('map-pin-5'))); // Ko‘kcha — ikkala dori ham yo‘q
+      await settle(tester);
+      expect(providerOf(tester, chosenBranchIdProvider), 1);
+
+      await tester.tap(find.byKey(const ValueKey('map-pin-2'))); // Yunusobod 19-mavze — hammasi bor
+      await settle(tester);
+      expect(providerOf(tester, chosenBranchIdProvider), 2);
+      expect(find.descendant(of: map, matching: find.text('Yunusobod 19-mavze')), findsOneWidget);
+      expect(find.descendant(of: map, matching: find.text('Yunusobod (DG-01)')), findsNothing);
+      final card = find.byKey(const ValueKey('chosen-branch'));
+      await reveal(tester, card);
+      expect(find.descendant(of: card, matching: find.text('Yunusobod 19-mavze')), findsOneWidget);
+    });
+
     testWidgets('yetkazish: saqlangan manzil → S18 (Payme) → S19 → kuzatish', (tester) async {
       setPhone(tester);
       final env = loggedIn();

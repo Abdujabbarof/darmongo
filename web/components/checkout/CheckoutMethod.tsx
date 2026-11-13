@@ -87,6 +87,8 @@ export function CheckoutMethod() {
   const { draft, setDraft, sel, me, needUnits, rxProducts, hydrated } = useCheckoutBase();
   const [q, setQ] = useState("");
   const [limit, setLimit] = useState(6);
+  // Xarita markazi: ro‘yxatdan tanlansa — shu filial; xaritadagi belgi bosilsa xarita joyida qoladi (masshtab saqlanadi).
+  const [focusId, setFocusId] = useState<number>();
   const [geoMsg, setGeoMsg] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ address?: string; pin?: string; name?: string; phone?: string; branch?: string }>({});
   const addressRef = useRef<HTMLInputElement>(null);
@@ -147,10 +149,21 @@ export function CheckoutMethod() {
   }, [f, options, draft?.branch_id]);
 
   const chosen = options.find((b) => b.id === draft?.branch_id && b.missing === 0);
+  const focusB = options.find((b) => b.id === (focusId ?? chosen?.id));
   const filtered = options.filter((b) => {
     const s = q.trim().toLocaleLowerCase();
     return !s || `${b.name} ${b.district} ${b.address}`.toLocaleLowerCase().includes(s);
   });
+
+  // Filial tanlash — ro‘yxatdan yoki xaritadagi belgidan. Hamma dori bo‘lmagan filial tanlanmaydi (D-38).
+  function chooseBranch(id: number, fromMap = false) {
+    const i = filtered.findIndex((b) => b.id === id);
+    if (i < 0 || filtered[i].missing > 0) return;
+    setFocusId(fromMap ? (cur) => cur ?? chosen?.id : id);
+    setDraft({ branch_id: id });
+    setErrors((e) => ({ ...e, branch: undefined }));
+    if (i >= limit) setLimit(i + 1); // tanlangan filial ro‘yxatda ham ko‘rinsin
+  }
 
   const quote = useQuery({
     queryKey: ["checkout-quote", JSON.stringify(sel), f, f === "pickup" ? draft?.branch_id : coords?.lat, coords?.lng, draft?.address_id],
@@ -218,7 +231,15 @@ export function CheckoutMethod() {
 
   const pins =
     f === "pickup"
-      ? filtered.slice(0, 30).map((b) => ({ id: b.id, lat: b.lat, lng: b.lng, label: shortBranchName(b.name), active: b.id === chosen?.id }))
+      ? filtered.slice(0, 30).map((b) => ({
+          id: b.id,
+          lat: b.lat,
+          lng: b.lng,
+          // Tanlab bo‘lmaydigan filial belgisida sababi ham ko‘rinadi
+          label: b.missing > 0 ? `${shortBranchName(b.name)} · ${t("missing", { count: b.missing })}` : shortBranchName(b.name),
+          active: b.id === chosen?.id,
+          muted: b.missing > 0,
+        }))
       : coords
         ? [
             { id: "dest", lat: coords.lat, lng: coords.lng, label: t("pinLabel"), active: true, kind: "home" as const },
@@ -255,8 +276,15 @@ export function CheckoutMethod() {
               <h2 className="text-xl font-bold">{t("chooseBranchTitle")}</h2>
               <p className="text-xs text-ink2">{t("onlyFull")}</p>
             </div>
-            <div className="mt-4 hidden h-[260px] overflow-hidden rounded-[22px] bg-map tab:block desk:h-[300px]">
-              <MapBox pins={pins} label={t("mapBranches")} focus={chosen ? [chosen.lat, chosen.lng] : undefined} />
+            <div className="relative mt-4 hidden h-[260px] overflow-hidden rounded-[22px] bg-map tab:block desk:h-[300px]" data-testid="branch-map">
+              <MapBox
+                pins={pins}
+                label={t("mapBranches")}
+                focus={focusB ? [focusB.lat, focusB.lng] : undefined}
+                focusNear={4}
+                onPinClick={(id) => chooseBranch(Number(id), true)}
+                labelActive
+              />
             </div>
             <label className="mt-4 flex h-[46px] items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d">
               <Icon name="search" size={18} className="shrink-0 text-ink2" />
@@ -296,10 +324,7 @@ export function CheckoutMethod() {
                       value={b.id}
                       checked={on}
                       disabled={off}
-                      onChange={() => {
-                        setDraft({ branch_id: b.id });
-                        setErrors((e) => ({ ...e, branch: undefined }));
-                      }}
+                      onChange={() => chooseBranch(b.id)}
                       className="sr-only"
                     />
                     <RadioDot on={on} disabled={off} />

@@ -8,8 +8,9 @@ import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "
 // Leaflet + OpenStreetMap (kalitsiz). Pin — dizayndagi tomchi shakli (map_box), rasm fayllarisiz.
 // kind: branch — dorixona (ichida «+»), home — uy/manzil, courier — kuryer (siyoh doira va skuter, map_box `courier`),
 // point — oddiy nuqta (masalan, foydalanuvchi joylashuvi). Standart — branch.
+// muted — och kulrang belgi (S16: hamma dori bo‘lmagan, tanlab bo‘lmaydigan filial).
 export type MapPinKind = "branch" | "home" | "courier" | "point";
-export type MapPin = { id: string | number; lat: number; lng: number; label?: string; active?: boolean; kind?: MapPinKind };
+export type MapPin = { id: string | number; lat: number; lng: number; label?: string; active?: boolean; muted?: boolean; kind?: MapPinKind };
 
 const TASHKENT: [number, number] = [41.3111, 69.2797];
 
@@ -23,8 +24,8 @@ const GLYPH: Record<Exclude<MapPinKind, "courier">, (fill: string) => string> = 
 
 const icons = new Map<string, L.DivIcon>();
 
-function pinIcon(kind: MapPinKind, active: boolean): L.DivIcon {
-  const key = `${kind}:${active}`;
+function pinIcon(kind: MapPinKind, active: boolean, muted = false): L.DivIcon {
+  const key = `${kind}:${active}:${muted}`;
   const hit = icons.get(key);
   if (hit) return hit;
   let icon: L.DivIcon;
@@ -38,7 +39,7 @@ function pinIcon(kind: MapPinKind, active: boolean): L.DivIcon {
       html: `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0F2A33" stroke="#fff" stroke-width="2"/><g transform="translate(10 10) scale(.8333)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/><path d="M6.5 17h8.5l2-10.5h3"/><rect x="3" y="7" width="8" height="5.5" rx="1.4"/></g></svg>`,
     });
   } else {
-    const fill = active ? "#4DD0E1" : "#52666D";
+    const fill = active ? "#4DD0E1" : muted ? "#8FA1A7" : "#52666D"; // primary / ink3 / ink2
     icon = L.divIcon({
       className: "",
       iconSize: [28, 34],
@@ -51,16 +52,45 @@ function pinIcon(kind: MapPinKind, active: boolean): L.DivIcon {
   return icon;
 }
 
-function FitAndClick({ pins, onPick, focus }: { pins: MapPin[]; onPick?: (lat: number, lng: number) => void; focus?: [number, number] }) {
+function FitAndClick({
+  pins,
+  onPick,
+  focus,
+  focusNear,
+}: {
+  pins: MapPin[];
+  onPick?: (lat: number, lng: number) => void;
+  focus?: [number, number];
+  focusNear?: number;
+}) {
   const map = useMap();
   useMapEvents({ click: (e) => onPick?.(e.latlng.lat, e.latlng.lng) });
   const key = pins.map((p) => `${p.lat},${p.lng}`).join("|");
   useEffect(() => {
+    // fitBounds — animatsiyasiz: Leaflet masshtab animatsiyasi paytida kelgan keyingi setView/fitBounds’ni tashlab yuboradi —
+    // yuklanishda «hamma belgi» dan keyin darhol «tanlangan filial» kelsa, xarita butun shaharda qolib ketardi.
+    // setView (foydalanuvchi bosgan nuqtaga, ro‘yxatdagi filialga) — avvalgidek silliq.
+    const now = { animate: false } as const;
+    if (focus && focusNear) {
+      // Tanlangan nuqta va unga eng yaqin N ta (tanlasa bo‘ladigan) belgi birga ko‘rinadi — S16: boshqa filialni xaritadan tanlash.
+      // Yuqorida yorliq uchun joy qoldiriladi.
+      const live = pins.filter((p) => !p.muted);
+      const near = (live.length > 1 ? live : pins)
+        .filter((p) => p.lat !== focus[0] || p.lng !== focus[1])
+        .map((p) => ({ p, d: map.distance(focus, [p.lat, p.lng]) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, focusNear)
+        .map(({ p }) => [p.lat, p.lng] as [number, number]);
+      if (near.length) {
+        map.fitBounds(L.latLngBounds([focus, ...near]), { paddingTopLeft: [36, 72], paddingBottomRight: [36, 24], maxZoom: 14, ...now });
+        return;
+      }
+    }
     if (focus) {
       map.setView(focus, Math.max(map.getZoom(), 14));
       return;
     }
-    if (pins.length > 1) map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [28, 28], maxZoom: 14 });
+    if (pins.length > 1) map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [28, 28], maxZoom: 14, ...now });
     else if (pins.length === 1) map.setView([pins[0].lat, pins[0].lng], 14);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, focus?.[0], focus?.[1]]);
@@ -70,31 +100,55 @@ function FitAndClick({ pins, onPick, focus }: { pins: MapPin[]; onPick?: (lat: n
 export default function MapView({
   pins,
   onPick,
+  onPinClick,
+  labelActive,
   focus,
+  focusNear,
   label,
   className,
 }: {
   pins: MapPin[];
   onPick?: (lat: number, lng: number) => void;
+  /** Belgini bosish (S16 — xaritadan filial tanlash). */
+  onPinClick?: (id: MapPin["id"]) => void;
+  /** Faol belgi ustida nomi doim ko‘rinadi (dizayn S16: tanlangan filial yorlig‘i). */
+  labelActive?: boolean;
   focus?: [number, number];
+  /** `focus` bilan: markaz atrofidagi shuncha eng yaqin belgi ham ko‘rinadigan masshtab. */
+  focusNear?: number;
   label: string;
   className?: string;
 }) {
   return (
-    // Ota blokni to‘liq egallaydi (ota — `relative` va o‘lchamli). `size-full` faqat aniq balandlikda ishlardi:
-    // ota blok min-height bilan bo‘lsa xarita 0 px bo‘lib qolardi.
+    // Ota blokni to‘liq egallaydi — ota blok ALBATTA `relative` va o‘lchamli bo‘lsin, aks holda xarita butun sahifani qoplaydi.
+    // `size-full` faqat aniq balandlikda ishlardi: ota blok min-height bilan bo‘lsa xarita 0 px bo‘lib qolardi.
     <div role="region" aria-label={label} className={`absolute inset-0 isolate ${className ?? ""}`}>
       <MapContainer center={focus ?? TASHKENT} zoom={12} scrollWheelZoom={false} className="size-full rounded-[inherit]" attributionControl>
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
-        {pins.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p.kind ?? "branch", !!p.active)} zIndexOffset={p.kind === "courier" ? 1000 : 0} keyboard={false}>
-            {p.label && <Tooltip direction="top">{p.label}</Tooltip>}
-          </Marker>
-        ))}
-        <FitAndClick pins={pins} onPick={onPick} focus={focus} />
+        {pins.map((p) => {
+          const fixed = !!labelActive && !!p.active;
+          return (
+            <Marker
+              key={p.id}
+              position={[p.lat, p.lng]}
+              icon={pinIcon(p.kind ?? "branch", !!p.active, !!p.muted)}
+              zIndexOffset={p.kind === "courier" ? 1000 : p.active ? 500 : 0}
+              keyboard={false}
+              eventHandlers={onPinClick ? { click: () => onPinClick(p.id) } : undefined}
+            >
+              {/* `permanent` faqat yaratilganda o‘qiladi — holat o‘zgarsa yorliq qayta yaratiladi (key) */}
+              {p.label && (
+                <Tooltip key={fixed ? "fixed" : "hover"} direction="top" permanent={fixed} className="dg-pin-label">
+                  {p.label}
+                </Tooltip>
+              )}
+            </Marker>
+          );
+        })}
+        <FitAndClick pins={pins} onPick={onPick} focus={focus} focusNear={focusNear} />
       </MapContainer>
     </div>
   );

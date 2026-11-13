@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { prepare } from "./helpers";
 
 // 1-bosqich funksional tekshiruvlari: til, filial (M2), M1, M5, BFF va cookie’lar, himoyalangan yo‘llar, S38 formasi.
 
@@ -186,20 +187,44 @@ test("S37: «PDF yuklab olish» — brauzerning chop etish oynasi, fayl nomi huj
   await expect(page.getByRole("button", { name: "Chop etish" })).toBeVisible();
 });
 
-// Xarita ota blokni to‘liq egallaydi (avval o‘ram blokida balandlik yo‘q edi — xarita 0 px, faqat fon rangi ko‘rinardi)
-test("xarita: barcha sahifalarda balandligi bor (0 px emas)", async ({ page }) => {
-  for (const [w, path] of [
-    [1440, "/dorixonalar"],
-    [1440, "/dorixonalar/1"],
-    [390, "/dorixonalar/1"],
-    [1440, "/kontaktlar"],
+// Xarita ota blokni to‘liq egallaydi va undan chiqmaydi. Avval o‘ram balandligi 0 px edi; S16 (olib ketish) da esa ota blok
+// `relative` emasdi — xarita butun sahifani (header va filiallar ro‘yxatini) qoplab, bosishlarni to‘sardi.
+test("xarita: barcha sahifalarda o‘z blokida (0 px emas, blokdan chiqmaydi)", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
+  const base = baseURL ?? "http://localhost:3000";
+  for (const [w, path, setup] of [
+    [1440, "/dorixonalar", undefined],
+    [1440, "/dorixonalar/1", undefined],
+    [390, "/dorixonalar/1", undefined],
+    [1440, "/kontaktlar", undefined],
+    [1440, "/mahsulot/10/filiallar", undefined],
+    [1440, "/rasmiylashtirish", "pickup"],
+    [768, "/rasmiylashtirish", "pickup"],
+    [1440, "/rasmiylashtirish", "delivery"],
+    [1440, "/buyurtma/{order}/qabul-qilindi", "order-pickup"],
+    [1440, "/buyurtma/{order}", "order-delivery"],
+    [1440, "/profil/manzillar/yangi", "account"],
+    [1440, "/admin/filiallar", "admin"],
   ] as const) {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto(path);
-    const map = page.locator(".leaflet-container").first();
-    await expect(map).toBeVisible({ timeout: 15_000 });
-    const h = await map.evaluate((e) => e.clientHeight);
-    expect(h, `${path} @${w}`).toBeGreaterThan(150);
+    const ctx = await browser.newContext({ baseURL: base, viewport: { width: w, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(await prepare(page, setup, base, path));
+    await expect(page.locator(".leaflet-container").first(), `${path} @${w}`).toBeVisible({ timeout: 15_000 });
+    const maps = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>(".leaflet-container"))
+        .map((m) => ({ r: m.getBoundingClientRect(), box: m.parentElement!.parentElement!.getBoundingClientRect() })) // xarita → o‘ram → ota blok
+        .filter(({ r }) => r.width > 0)
+        .map(({ r, box }) => ({
+          h: Math.round(r.height),
+          inside: r.left >= box.left - 1 && r.top >= box.top - 1 && r.right <= box.right + 1 && r.bottom <= box.bottom + 1,
+        })),
+    );
+    expect(maps.length, `${path} @${w}`).toBeGreaterThan(0);
+    for (const m of maps) {
+      expect(m.h, `${path} @${w}: balandlik`).toBeGreaterThan(150);
+      expect(m.inside, `${path} @${w}: xarita o‘z blokidan chiqmasin`).toBe(true);
+    }
+    await ctx.close();
   }
 });
 
