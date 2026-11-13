@@ -482,3 +482,21 @@ Bajarildi (`app/lib/features/account`, `branch`, `notify`, `profile`):
 - Golden solishtiruvida dizaynga moslandi: S22c «Joylashuvim» va izoh — xarita ichida, pastki chapda; S25 — son sarlavha ostida, «Hammasini savatga» 240 px; S27c «Tizimdan chiqish» — 240 px, chapda; S20/S24 olib ketish shkalasi — «Olishga tayyor» (taxminiy vaqt), «Topshirildi» (saytda ham, §18).
 
 Kuzatuv: emulyatorda OSM plitkalari ba’zan «Connection reset by peer» bilan yuklanmaydi (tarmoq) — xarita foni bo‘sh qoladi, pinlar ishlaydi.
+
+## 20. Mobil ilova — 6-bosqich (yakun), 13.11.2026
+
+5-bosqich (push, Firebase) D-63 bo‘yicha bajarilmadi — bildirishnomalar faqat ilova ichida (§19, A-35).
+
+Bajarildi:
+- Release APK: `flutter build apk --release --dart-define=API_BASE_URL=https://darmongo.uz` (demo uchun debug imzosi, APP_TZ §10) — `app-release.apk`, 63,2 MB (arm64, armv7, x86_64).
+- Belgi va ochilish ekrani tekshirildi (1-bosqichda yaratilgan: adaptiv belgi, monoxrom, iOS belgilari, native splash).
+- iOS: `AppDelegate` ga `UNUserNotificationCenter` delegati qo‘shildi — `flutter_local_notifications` talabi; usiz iPhone’da ilova ochiq turganda
+  bildirishnoma ko‘rinmaydi va bosilganda ilovaga qaytmaydi.
+- Demo ssenariysi, o‘rnatish (Android APK, iPhone — Xcode va bepul Apple ID) va hisoblar — `docs/APP_DEMO.md`.
+
+Ochiq:
+- iPhone’ga o‘rnatish foydalanuvchi Mac’i, Apple ID va iPhone’i bilan (`docs/APP_DEMO.md` §1).
+- Avto-demo tezligi (`demo_ready_seconds`) admin A11 shaklida yo‘q — bekor qilishni namoyish qilish uchun vaqt ≈3 soniya.
+- Serverda (darmongo.uz) `/api/v1/*` hali 404 (13.11 tekshiruvi): oldida nginx turibdi, BE-38 bloki qo‘shilmagan. APK serverga ulanishi uchun
+  `deploy/README.md` dagi nginx `location` blokini qo‘shish kerak. Sayt tuzatishlari (§18) ham hali serverga joylanmagan — foydalanuvchi avval localhost’da tekshiradi.
+- 1–3 integratsiya testlari yordamchilar `support.dart` ga ko‘chirilgandan keyin emulyatorda qayta ishlatilmadi (emulyator juda sekin, batareya).

@@ -1,0 +1,64 @@
+# DarmonGo mobil ilovasi — demo ssenariysi
+
+Ilova `https://darmongo.uz` API’siga ulanadi (sayt bilan bitta baza). Demo’da onlayn to‘lov simulyatsiya qilinadi, buyurtmalar o‘zi
+bosqichma-bosqich o‘tadi (avto-demo): qabul qilindi → ~3 soniyada yig‘ilmoqda → ~10 soniyada tayyor → yetkazishda 2 soniyadan keyin yo‘lda →
+~60 soniyada yetkazildi. Olib ketish buyurtmasi «Tayyor» holatida 24 soat saqlanadi.
+
+## 1. O‘rnatish
+
+**Android** (8.0 va yuqori):
+1. `app/build/app/outputs/flutter-apk/app-release.apk` faylini telefonga yuboring (Telegram, kabel yoki Google Drive).
+2. Telefonda faylni oching → «Noma’lum manbalardan o‘rnatish»ga ruxsat bering → «O‘rnatish».
+3. APK demo uchun debug kaliti bilan imzolangan (APP_TZ §10). Google Play uchun alohida release kaliti kerak bo‘ladi.
+
+**iPhone** (iOS 15+, Mac va Xcode kerak; bepul Apple ID yetadi, imzo 7 kun amal qiladi — uchrashuvdan 1–2 kun oldin qayta o‘rnating):
+1. iPhone’ni Mac’ga kabel bilan ulang, iPhone’da «Ishonish» ni bosing. iPhone’da: Sozlamalar → Maxfiylik va xavfsizlik → Dasturchi rejimi → yoqing (qayta yuklanadi).
+2. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida: `open ios/Runner.xcworkspace`.
+3. Xcode’da: chapda **Runner** → **Signing & Capabilities** → **Team**: Apple ID’ingizni qo‘shing (Add Account…) va tanlang.
+   Bundle Identifier band deb chiqsa — oxiriga harf qo‘shing (masalan `uz.darmongo.app.demo`).
+4. Yuqorida qurilma sifatida iPhone’ni tanlang. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida:
+   `flutter run --release --dart-define=API_BASE_URL=https://darmongo.uz -d <iPhone nomi>`
+   (qurilmalar ro‘yxati: `flutter devices`).
+5. Birinchi ochilishda iPhone «Ishonchsiz dasturchi» desa: Sozlamalar → Umumiy → VPN va qurilma boshqaruvi → Apple ID’ingiz → «Ishonish».
+
+## 2. Hisoblar
+
+| Kim | Kirish | Qayerda |
+|---|---|---|
+| Mijoz | istalgan `+998 …` raqam, SMS kod **1111** (yangi raqamda shartlarga rozilik belgisi) | ilova yoki sayt |
+| Administrator | `admin` / `DarmonGo2026!` | `https://darmongo.uz/admin` |
+| Filial xodimi (DG-01) | `filial01` / `Filial2026!` | `https://darmongo.uz/admin` |
+
+## 3. Namoyish (taxminan 10 daqiqa)
+
+1. **Ochilish va bosh sahifa (I01, I02).** Yuqoridagi pill — «Filial yoki manzil» (M2): «Yunusobod (DG-01)» ni tanlang.
+   Mahsulot kartalarida shu filialdagi mavjudlik ko‘rinadi.
+2. **Katalog va qidiruv (S02–S04).** «Katalog» → «Og‘riq va isitma» → filtrlar (M6). Qidiruvda «para» → Paratsetamol, modda bo‘yicha natijalar.
+3. **Mahsulot (S13, S14).** Paratsetamol → qadoq/blister rejimi, filialdagi qoldiq, «Qaysi filialda bor» → xarita.
+4. **Olib ketish buyurtmasi (S15–S19).** «Savatga» → «Savat» → «Rasmiylashtirish» → kirish (yangi raqam, kod 1111, ism) →
+   filial → «Filialda to‘lash» → «Buyurtmani tasdiqlash». S19 da 4 xonali **olish kodi**. Birinchi buyurtmadan keyin M9 —
+   «Ruxsat berish» (ilova ichidagi bildirishnomalar uchun).
+5. **Kuzatish (S20) va bildirishnomalar.** «Buyurtmani kuzatish» — holat o‘zi o‘zgaradi (10 soniyada «Tayyor»). Yuqoridagi qo‘ng‘iroqchada
+   son paydo bo‘ladi; ilova ochiq turganda tizim bildirishnomasi ham chiqadi (30 soniyagacha kechikish bilan) — bosilsa buyurtma ochiladi.
+6. **Yetkazish va onlayn to‘lov (S16–S18).** Yangi mahsulot → «Yetkazib berish» → manzil va xaritada nuqta → Payme (demo — darhol to‘langan) →
+   S20 da kuryer xaritada harakatlanadi (~1 daqiqa). Kuryer buyurtmasida «Naqd» nofaol (D-54).
+7. **Retseptli dori (D-57).** Azitromitsin 500 mg (Rx) savatda bo‘lsa yetkazish taqiqlanadi → «Olib ketishni tanlash» → e-retsept raqami (masalan `DMED-2026-0001`).
+8. **1 bosishda sotib olish (M4, D-55).** Mahsulot sahifasida — tanlangan filialdan olib ketish, to‘lov filialda.
+9. **Kabinet (I04).** Buyurtmalarim (S23: Faol / Yakunlangan / Bekor qilingan; «Qayta buyurtma»), tafsilot (S24), manzillar (S22b/S22c),
+   sevimlilar (S25, «Hammasini savatga»), retseptlar (S26), cheklar (S27), bildirishnomalar (S27b), sozlamalar (S27c).
+   Bekor qilish (M7) faqat «Qabul qilindi» holatida mumkin. Avto-demo buyurtmani ≈3 soniyada «Yig‘ilmoqda» ga o‘tkazadi
+   (`demo_ready_seconds` ÷ 3) — namoyishda bekor qilish uchun vaqt juda qisqa (§4).
+10. **Til (S27c).** «Русский» → butun ilova rus tilida, profil tili saqlanadi (SMS ham shu tilda). Qaytib «O‘zbekcha».
+11. **Dorixonalar (S28, S29).** «Eng yaqini» (joylashuv ruxsati), «Tuman», xarita → filial sahifasi → «Shu filialni tanlash» →
+    mahsulot sahifasidagi mavjudlik matni shu filial bo‘yicha o‘zgaradi; «Yo‘nalish olish» — Google Maps.
+12. **Admin bilan birga.** Sayt admin panelida (A-ekranlar) buyurtma holatini qo‘lda o‘zgartiring — ilovada qo‘ng‘iroqcha soni va bildirishnoma
+    30 soniya ichida keladi, ochiq buyurtma sahifasi yangilanadi.
+13. **Internet yo‘q (I06).** Telefonda «Samolyot rejimi» → ilova «Internet yo‘q» ekrani, qayta ulansa — davom etadi.
+
+## 4. Ma’lum cheklovlar (MVP)
+- Push yo‘q (D-63): bildirishnoma faqat ilova ochiq turganda; yopiq ilovaga xabar kelmaydi.
+- Aksiyalar, maqolalar, sharhlar, bonus, hamkorlik va vakansiyalar — MVP’da yo‘q (D-56).
+- Mahsulot fotolari yo‘q — joy egallovchi bloklar.
+- Fiskal chek havolasi kassa dasturi ulangach chiqadi («Tez orada»).
+- Avto-demo tezligi (`demo_ready_seconds`, standart 10) admin paneldagi A11 shaklida yo‘q — faqat API orqali (`PUT /api/v1/admin/settings`)
+  o‘zgaradi. Bekor qilishni bemalol ko‘rsatish uchun uni, masalan, 120 ga oshirish kerak (bekor qilish oynasi ≈40 soniya).
