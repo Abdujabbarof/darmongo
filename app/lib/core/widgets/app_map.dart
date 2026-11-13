@@ -26,10 +26,12 @@ class MapPinData {
 /// Xarita — OpenStreetMap, kalitsiz (CLAUDE.md). Belgilar saytdagi MapPin bilan bir xil.
 /// [fit] — bir nechta belgi bo‘lsa, hammasi ko‘rinadigan qilib yaqinlashtiriladi (sayt `fitBounds`, maxZoom 14);
 /// kuryer belgisi siljiganda xarita qayta markazlashmaydi. [labels] — belgilar ustida yorliq (dizayndagi «Filial», «Uy»).
+/// [route] — S20 kuryer yo‘li (ko‘chalar bo‘ylab; sayt `route`): firuza chiziq to‘q firuza hoshiya bilan, ko‘rinadigan sohaga kiradi.
 class AppMap extends StatelessWidget {
   const AppMap({
     super.key,
     required this.pins,
+    this.route,
     this.focus,
     this.focusNear,
     this.onPick,
@@ -42,6 +44,7 @@ class AppMap extends StatelessWidget {
   });
 
   final List<MapPinData> pins;
+  final List<LatLng>? route;
   final LatLng? focus;
 
   /// [focus] bilan: markaz atrofidagi shuncha eng yaqin belgi ham ko‘rinadigan masshtab (sayt `focusNear`, S16).
@@ -66,7 +69,9 @@ class AppMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final anchors = pins.where((p) => p.kind != PinKind.courier).toList();
-    final fitAll = fit && focus == null && anchors.length > 1;
+    final path = route != null && route!.length > 1 ? route! : null;
+    final fitPoints = [for (final p in anchors) LatLng(p.lat, p.lng), ...?path];
+    final fitAll = fit && focus == null && fitPoints.length > 1;
     // Markaz va unga eng yaqin [focusNear] ta belgi birga ko‘rinadi (yuqorida yorliq uchun joy)
     List<LatLng>? fitNear;
     final f = focus;
@@ -83,7 +88,7 @@ class AppMap extends StatelessWidget {
     final key = fitNear != null
         ? fitNear.map((c) => '${c.latitude},${c.longitude}').join('|')
         : fitAll
-            ? anchors.map((p) => '${p.lat},${p.lng}').join('|')
+            ? anchors.map((p) => '${p.lat},${p.lng}').join('|') + (path != null ? '|r${path.length}' : '')
             : '${center.latitude},${center.longitude}';
     final ordered = [...pins.where((p) => p.kind != PinKind.courier), ...pins.where((p) => p.kind == PinKind.courier)];
     return Semantics(
@@ -97,12 +102,12 @@ class AppMap extends StatelessWidget {
             key: ValueKey(key),
             options: MapOptions(
               initialCenter: center,
-              initialZoom: focus != null || (fit && anchors.length == 1) ? 14 : zoom,
+              initialZoom: focus != null || (fit && fitPoints.length == 1) ? 14 : zoom,
               initialCameraFit: fitNear != null
                   ? CameraFit.coordinates(coordinates: fitNear, padding: const EdgeInsets.fromLTRB(36, 72, 36, 24), maxZoom: 14)
                   : fitAll
                       ? CameraFit.coordinates(
-                          coordinates: [for (final p in anchors) LatLng(p.lat, p.lng)],
+                          coordinates: fitPoints,
                           padding: EdgeInsets.fromLTRB(40, labels ? 64 : 48, 40, 28),
                           maxZoom: 14,
                         )
@@ -117,9 +122,25 @@ class AppMap extends StatelessWidget {
                   userAgentPackageName: 'uz.darmongo.app',
                   maxZoom: 19,
                 ),
+              if (path != null)
+                PolylineLayer(polylines: [
+                  // Dizayn: firuza (#4DD0E1) chiziq; haqiqiy xarita fonida ko‘rinishi uchun to‘q firuza hoshiya (sayt bilan bir xil, jurnal §26)
+                  Polyline(
+                    points: path,
+                    color: DG.primary,
+                    strokeWidth: 5,
+                    borderColor: const Color(0xE600838F),
+                    borderStrokeWidth: 1.5,
+                    strokeCap: StrokeCap.round,
+                    strokeJoin: StrokeJoin.round,
+                  ),
+                ]),
               MarkerLayer(markers: [for (final p in ordered) _marker(p)]),
               if (tilesEnabled)
-                const SimpleAttributionWidget(source: Text('OpenStreetMap', style: TextStyle(fontSize: 10)), backgroundColor: Color(0xCCFFFFFF)),
+                SimpleAttributionWidget(
+                  source: Text(path != null ? 'OpenStreetMap, OSRM' : 'OpenStreetMap', style: const TextStyle(fontSize: 10)),
+                  backgroundColor: const Color(0xCCFFFFFF),
+                ),
             ],
           ),
         ),

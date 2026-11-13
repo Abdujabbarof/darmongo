@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { apiFetch } from "@/lib/api/client";
 import type { Order } from "@/lib/api/types";
 import { formatTime, telHref } from "@/lib/format";
+import { type LatLng, pointAlong } from "@/lib/route";
 import { Map } from "@/components/site/Map";
 import { useSite } from "@/components/site/SiteProvider";
 import { buttonClass } from "@/components/ui/Button";
@@ -12,7 +13,11 @@ import { Icon } from "@/components/ui/Icon";
 import { CancelOrder } from "./CancelOrder";
 import { FINAL, OrderDetails, Timeline, useOrderHead } from "./OrderParts";
 
-/** S20 — kuzatish: GET /orders/{id} har 10 soniyada; yakuniy holatda (yetkazildi, bekor…) to‘xtaydi. */
+/**
+ * S20 — kuzatish: GET /orders/{id} har 10 soniyada; yakuniy holatda (yetkazildi, bekor…) to‘xtaydi.
+ * Yo‘lda: kuryer yo‘li ko‘chalar bo‘ylab (`/api/order-route/{id}`, bir marta); simulyatsiyada kuryer shu chiziq bo‘ylab
+ * `progress` ulushida ko‘rsatiladi. Marshrut xizmati javob bermasa — chiziqsiz, kuryer backend bergan nuqtada.
+ */
 export function OrderTracker({ initial, names }: { initial: Order; names?: Record<number, string> }) {
   const t = useTranslations("order");
   const { settings } = useSite();
@@ -24,13 +29,27 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
     refetchOnWindowFocus: true,
   });
   const delivery = order.fulfillment === "delivery";
+  const courier = delivery && order.status === "in_transit" ? order.courier : null;
+  const { data: route } = useQuery({
+    queryKey: ["order-route", order.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/order-route/${order.id}`);
+      if (!res.ok) throw new Error(`order-route ${res.status}`);
+      return ((await res.json()) as { points: LatLng[] }).points;
+    },
+    enabled: !!courier,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  const path = courier && route && route.length > 1 ? route : undefined;
+  const courierAt: LatLng | null = courier ? (courier.simulated && path ? pointAlong(path, courier.progress) : [courier.lat, courier.lng]) : null;
 
   const head = useOrderHead(order);
 
   const pins = [
     { id: "branch", lat: order.branch.lat, lng: order.branch.lng, label: t("pinBranch") },
     ...(delivery && order.dest_lat !== null && order.dest_lng !== null ? [{ id: "home", lat: order.dest_lat, lng: order.dest_lng, label: t("home"), active: true, kind: "home" as const }] : []),
-    ...(delivery && order.courier && order.status === "in_transit" ? [{ id: "courier", lat: order.courier.lat, lng: order.courier.lng, label: t("pinCourier"), active: true, kind: "courier" as const }] : []),
+    ...(courierAt ? [{ id: "courier", lat: courierAt[0], lng: courierAt[1], label: t("pinCourier"), active: true, kind: "courier" as const }] : []),
   ];
   const code = delivery ? order.handover_code : order.pickup_code;
   const final = FINAL.includes(order.status);
@@ -38,7 +57,7 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
   return (
     <div className="grid grid-cols-1 gap-5 desk:grid-cols-[480px_minmax(0,1fr)] desk:gap-6">
       <div className="relative h-[300px] overflow-hidden rounded-[22px] bg-map tab:h-[360px] desk:order-2 desk:h-[700px]">
-        <Map pins={pins} label={t("mapLabel")} />
+        <Map pins={pins} route={path} labels label={t("mapLabel")} />
         <p className="pointer-events-none absolute bottom-3 left-3 z-[500] hidden rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink2 desk:block">{t("mapLive")}</p>
       </div>
       <div className="flex min-w-0 flex-col gap-4 desk:order-1">
@@ -56,13 +75,13 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
           )}
         </section>
 
-        {delivery && order.courier && order.status === "in_transit" && (
+        {courier && (
           <section className="flex items-center gap-4 rounded-[20px] bg-neutral p-5" data-testid="courier">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-line2">
               <Icon name="scooter" size={22} />
             </span>
             <span className="min-w-0">
-              <span className="block text-base font-bold">{t("courier", { name: order.courier.name })}</span>
+              <span className="block text-base font-bold">{t("courier", { name: courier.name })}</span>
               <span className="block text-[13px] text-ink2">{t("courierSub")}</span>
             </span>
           </section>

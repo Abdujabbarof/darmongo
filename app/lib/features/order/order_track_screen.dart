@@ -1,11 +1,15 @@
 // S20 — Buyurtmani kuzatish: GET /orders/{id} har 10 soniyada (yakuniy holatda to‘xtaydi), ilova qayta ochilganda ham.
+// Yo‘lda: kuryer yo‘li ko‘chalar bo‘ylab (`core/routing.dart`, bir marta); simulyatsiyada kuryer shu chiziq bo‘ylab `progress` ulushida.
+// Marshrut xizmati javob bermasa — chiziqsiz, kuryer backend bergan nuqtada.
 // Sayt `app/[locale]/(site)/buyurtma/[id]/page.tsx` + `components/order/OrderTracker.tsx`; M7 — `cancel_sheet.dart`.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/format.dart';
 import '../../core/locale.dart';
+import '../../core/routing.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_bars.dart';
 import '../../core/widgets/app_map.dart';
@@ -58,12 +62,17 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
     final delivery = o.isDelivery;
     final fin = o.status.isFinal;
     final courier = delivery && o.courier != null && o.status == OrderStatus.inTransit ? o.courier : null;
+    final routeKey = courier != null && o.destLat != null && o.destLng != null ? (o.branch.lat, o.branch.lng, o.destLat!, o.destLng!) : null;
+    final route = routeKey == null ? null : ref.watch(orderRouteProvider(routeKey)).value;
+    final path = route != null && route.length > 1 ? route : null;
+    final courierAt = courier == null ? null : (courier.simulated && path != null ? pointAlong(path, courier.progress) : LatLng(courier.lat, courier.lng));
     final code = o.code;
     final pins = [
       MapPinData(id: 'branch', lat: o.branch.lat, lng: o.branch.lng, label: l.orderPinBranch),
       if (delivery && o.destLat != null && o.destLng != null)
         MapPinData(id: 'home', lat: o.destLat!, lng: o.destLng!, label: l.orderHome, active: true, kind: PinKind.home),
-      if (courier != null) MapPinData(id: 'courier', lat: courier.lat, lng: courier.lng, label: l.orderPinCourier, active: true, kind: PinKind.courier),
+      if (courierAt != null)
+        MapPinData(id: 'courier', lat: courierAt.latitude, lng: courierAt.longitude, label: l.orderPinCourier, active: true, kind: PinKind.courier),
     ];
     const gap = SizedBox(height: 16);
 
@@ -78,7 +87,7 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
           const SizedBox(height: 10),
           Align(alignment: Alignment.centerLeft, child: StatusBadge(order: o)),
           const SizedBox(height: 20),
-          SizedBox(height: 300, child: AppMap(key: const ValueKey('track-map'), pins: pins, fit: true, labels: true, semanticLabel: l.orderMapLabel)),
+          SizedBox(height: 300, child: AppMap(key: const ValueKey('track-map'), pins: pins, route: path, fit: true, labels: true, semanticLabel: l.orderMapLabel)),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(20),

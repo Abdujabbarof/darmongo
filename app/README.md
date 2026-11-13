@@ -13,6 +13,7 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 
 - API manzili: `--dart-define=API_BASE_URL=…`. Berilmasa: Android emulyator — `http://10.0.2.2:8080`, iOS simulyator — `http://localhost:8080`.
 - Haqiqiy telefon / demo: `flutter run --dart-define=API_BASE_URL=https://darmongo.uz` (serverda `/api/v1` ochiq bo‘lishi kerak — BE-38).
+- Kuryer yo‘li (S20): `--dart-define=ROUTING_URL=…` (OSRM). Berilmasa — OSRM demo serveri, faqat sinov uchun (`deploy/README.md`).
 - APK: `flutter build apk --release --dart-define=API_BASE_URL=https://darmongo.uz` → `build/app/outputs/flutter-apk/app-release.apk`
   (demo uchun debug kaliti bilan imzolanadi; Google Play uchun alohida release kaliti kerak). O‘rnatish va iPhone — `docs/APP_DEMO.md`.
 - Telefonda lokal backend bilan (Wi‑Fi): `flutter build apk --release --dart-define=API_BASE_URL=http://<Mac manzili>:8080` —

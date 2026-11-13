@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
-import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 
 // Leaflet + OpenStreetMap (kalitsiz). Pin — dizayndagi tomchi shakli (map_box), rasm fayllarisiz.
 // kind: branch — dorixona (ichida «+»), home — uy/manzil, courier — kuryer (siyoh doira va skuter, map_box `courier`),
@@ -13,6 +13,12 @@ export type MapPinKind = "branch" | "home" | "courier" | "point";
 export type MapPin = { id: string | number; lat: number; lng: number; label?: string; active?: boolean; muted?: boolean; kind?: MapPinKind };
 
 const TASHKENT: [number, number] = [41.3111, 69.2797];
+
+// S20 kuryer yo‘li — marshrut OSRM’dan (/api/order-route); xizmat nomi xarita mualliflik qatorida.
+// Dizayn: firuza (#4DD0E1) chiziq. Haqiqiy xarita fonida (oq ko‘chalar) ko‘rinishi uchun to‘q firuza hoshiya — jurnal §26.
+const OSRM_ATTRIBUTION = '<a href="https://project-osrm.org/">OSRM</a>';
+const ROUTE_CASING: L.PathOptions = { color: "#00838F", weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" };
+const ROUTE_LINE: L.PathOptions = { color: "#4DD0E1", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" };
 
 // Tomchi ichidagi belgi (markaz — 14,13): dorixona «+», uy.
 const GLYPH: Record<"branch" | "home", (fill: string) => string> = {
@@ -61,19 +67,28 @@ function pinIcon(kind: MapPinKind, active: boolean, muted = false): L.DivIcon {
 }
 
 function FitAndClick({
-  pins,
+  pins: all,
+  route,
+  top,
   onPick,
   focus,
   focusNear,
 }: {
   pins: MapPin[];
+  route?: [number, number][];
+  /** Yuqoridagi bo‘sh joy (doimiy yorliqlar sig‘sin). */
+  top: number;
   onPick?: (lat: number, lng: number) => void;
   focus?: [number, number];
   focusNear?: number;
 }) {
   const map = useMap();
   useMapEvents({ click: (e) => onPick?.(e.latlng.lat, e.latlng.lng) });
-  const key = pins.map((p) => `${p.lat},${p.lng}`).join("|");
+  // Kuryer belgisi har 10 soniyada siljiydi — xarita unga qarab qayta moslashmaydi (foydalanuvchi kattalashtirgan bo‘lsa ham joyida qoladi);
+  // yo‘l chizig‘i esa ko‘rinadigan sohaga kiradi.
+  const fixed = all.filter((p) => p.kind !== "courier");
+  const pins = fixed.length ? fixed : all;
+  const key = pins.map((p) => `${p.lat},${p.lng}`).join("|") + (route?.length ? `|r${route.length}` : "");
   useEffect(() => {
     // fitBounds — animatsiyasiz: Leaflet masshtab animatsiyasi paytida kelgan keyingi setView/fitBounds’ni tashlab yuboradi —
     // yuklanishda «hamma belgi» dan keyin darhol «tanlangan filial» kelsa, xarita butun shaharda qolib ketardi.
@@ -98,8 +113,9 @@ function FitAndClick({
       map.setView(focus, Math.max(map.getZoom(), 14));
       return;
     }
-    if (pins.length > 1) map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [28, 28], maxZoom: 14, ...now });
-    else if (pins.length === 1) map.setView([pins[0].lat, pins[0].lng], 14);
+    const pts = [...pins.map((p) => [p.lat, p.lng] as [number, number]), ...(route ?? [])];
+    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [28, top], paddingBottomRight: [28, 28], maxZoom: 14, ...now });
+    else if (pts.length === 1) map.setView(pts[0], 14);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, focus?.[0], focus?.[1]]);
   return null;
@@ -107,8 +123,10 @@ function FitAndClick({
 
 export default function MapView({
   pins,
+  route,
   onPick,
   onPinClick,
+  labels,
   labelActive,
   focus,
   focusNear,
@@ -116,9 +134,13 @@ export default function MapView({
   className,
 }: {
   pins: MapPin[];
+  /** S20: kuryer yo‘li — filialdan uygacha ko‘chalar bo‘ylab ([lat, lng] lar). */
+  route?: [number, number][];
   onPick?: (lat: number, lng: number) => void;
   /** Belgini bosish (S16 — xaritadan filial tanlash). */
   onPinClick?: (id: MapPin["id"]) => void;
+  /** Filial va uy belgilari ustida nomi doim ko‘rinadi (dizayn S20: «Filial», «Uy»; ilova `labels`). */
+  labels?: boolean;
   /** Faol belgi ustida nomi doim ko‘rinadi (dizayn S16: tanlangan filial yorlig‘i). */
   labelActive?: boolean;
   focus?: [number, number];
@@ -136,8 +158,14 @@ export default function MapView({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
+        {route && route.length > 1 && (
+          <>
+            <Polyline positions={route} interactive={false} className="dg-route" pathOptions={ROUTE_CASING} />
+            <Polyline positions={route} interactive={false} className="dg-route" attribution={OSRM_ATTRIBUTION} pathOptions={ROUTE_LINE} />
+          </>
+        )}
         {pins.map((p) => {
-          const fixed = !!labelActive && !!p.active;
+          const fixed = (!!labels && p.kind !== "courier" && p.kind !== "point") || (!!labelActive && !!p.active);
           return (
             <Marker
               key={p.id}
@@ -156,7 +184,7 @@ export default function MapView({
             </Marker>
           );
         })}
-        <FitAndClick pins={pins} onPick={onPick} focus={focus} focusNear={focusNear} />
+        <FitAndClick pins={pins} route={route} top={labels ? 64 : 28} onPick={onPick} focus={focus} focusNear={focusNear} />
       </MapContainer>
     </div>
   );

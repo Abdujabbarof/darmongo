@@ -7,12 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:darmongo/app.dart';
 import 'package:darmongo/core/api/api_client.dart';
 import 'package:darmongo/core/geo.dart';
+import 'package:darmongo/core/routing.dart';
 import 'package:darmongo/core/session.dart';
 import 'package:darmongo/core/storage/storage.dart';
 import 'package:darmongo/features/branch/branch_sheet.dart';
@@ -221,13 +223,32 @@ class FakeNotifier implements LocalNotifier {
 }
 
 class TestEnv {
-  TestEnv({FakeApi? api, this.geo, this.token, this.prefs = const {}, FakeNotifier? notifier}) : api = api ?? FakeApi(), notifier = notifier ?? FakeNotifier();
+  TestEnv({FakeApi? api, this.geo, this.token, this.prefs = const {}, FakeNotifier? notifier, FakeRoutes? routes})
+      : api = api ?? FakeApi(),
+        notifier = notifier ?? FakeNotifier(),
+        routes = routes ?? FakeRoutes();
 
   final FakeApi api;
   final FakeGeo? geo;
   final String? token;
   final Map<String, Object> prefs;
   final FakeNotifier notifier;
+
+  /// S20 kuryer yo‘li (OSRM o‘rniga); standart — javob yo‘q (tarmoqqa chiqmaydi, goldenlar o‘zgarmaydi).
+  final FakeRoutes routes;
+}
+
+/// Marshrut xizmati: [result] — qaytariladigan yo‘l (null — xizmat javob bermadi); [calls] — so‘rovlar soni.
+class FakeRoutes implements RouteService {
+  FakeRoutes([this.result]);
+  List<LatLng>? result;
+  int calls = 0;
+
+  @override
+  Future<List<LatLng>?> route(LatLng from, LatLng to) async {
+    calls++;
+    return result;
+  }
 }
 
 /// Ilovani test muhitida ochadi (soxta API, xotiradagi token, plaginlarsiz).
@@ -249,6 +270,7 @@ Future<void> pumpApp(WidgetTester tester,
       onlineProvider.overrideWith((ref) => Stream.value(true)),
       if (e.geo != null) geoServiceProvider.overrideWithValue(e.geo!),
       localNotifierProvider.overrideWithValue(e.notifier),
+      routeServiceProvider.overrideWithValue(e.routes),
       apiProvider.overrideWith((ref) => ApiClient(
             baseUrl: 'http://test',
             dio: dio,

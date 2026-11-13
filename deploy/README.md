@@ -28,6 +28,25 @@ cd /opt/darmongo && git sparse-checkout set --no-cone '/*' '!/app/'
 cd /opt/darmongo && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
+## Kuryer yo‘li — marshrut xizmati (OSRM)
+Sayt va ilova S20 da kuryer yo‘lini ko‘chalar bo‘ylab chizadi (jurnal §26). Standart — OSRM demo serveri (`https://router.project-osrm.org`):
+**faqat sinov uchun** (soniyasiga 1 so‘rov, kafolatsiz; filial va mijoz manzili koordinatalari shu serverga boradi). Haqiqiy mijozlar uchun —
+o‘zimizning OSRM (serverda, bir marta; xotira ≈2 GB):
+```bash
+mkdir -p /opt/osrm && cd /opt/osrm
+wget https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
+IMG=ghcr.io/project-osrm/osrm-backend:v5.27.1
+docker run --rm -t -v /opt/osrm:/data $IMG osrm-extract -p /opt/car.lua /data/uzbekistan-latest.osm.pbf
+docker run --rm -t -v /opt/osrm:/data $IMG osrm-partition /data/uzbekistan-latest.osrm
+docker run --rm -t -v /opt/osrm:/data $IMG osrm-customize /data/uzbekistan-latest.osrm
+# compose tarmog‘iga ulab ishga tushirish (tarmoq nomi — `docker network ls`, odatda darmongo_default)
+docker run -d --restart unless-stopped --name osrm --network darmongo_default -v /opt/osrm:/data:ro $IMG osrm-routed --algorithm mld /data/uzbekistan-latest.osrm
+```
+So‘ng `.env.prod` da `ROUTING_URL=http://osrm:5000` va «yangilash» buyrug‘i (sayt marshrutni server orqali so‘raydi — brauzer OSRM’ni ko‘rmaydi).
+Mobil ilova OSRM’ga telefondan murojaat qiladi: `--dart-define=ROUTING_URL=…` bilan yig‘iladi — buning uchun OSRM tashqaridan ochilishi kerak
+(masalan, Caddy’da `handle_path /osrm/* { reverse_proxy osrm:5000 }` va `ROUTING_URL=https://darmongo.uz/osrm`).
+Xarita yozuvida «OpenStreetMap, OSRM» ko‘rsatiladi. Xarita yangilanishi: `.pbf` ni qayta yuklab, yuqoridagi uch qadam va `docker restart osrm`.
+
 ## Foydali buyruqlar (serverda, `/opt/darmongo` papkasida)
 | Vazifa | Buyruq |
 |---|---|

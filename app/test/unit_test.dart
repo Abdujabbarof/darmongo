@@ -1,10 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:darmongo/core/api/models.dart';
 import 'package:darmongo/core/format.dart';
 import 'package:darmongo/core/locale.dart';
+import 'package:darmongo/core/routing.dart';
 import 'package:darmongo/features/branch/branch_state.dart';
 
 void main() {
@@ -80,5 +82,55 @@ void main() {
     });
     expect(p.find('offer')!.titleFor('ru'), 'Публичная оферта');
     expect(p.find('offer')!.titleFor('uz'), 'Ommaviy oferta');
+  });
+
+  group('S20 kuryer yo‘li (web/lib/route.ts bilan bir xil)', () {
+    test('routeFromOsrm: [lng, lat] → LatLng, filial va uy chetlarga', () {
+      const from = LatLng(41.31221, 69.27112);
+      const to = LatLng(41.31108, 69.27969);
+      final osrm = {
+        'code': 'Ok',
+        'routes': [
+          {
+            'geometry': {
+              'coordinates': [
+                [69.2712, 41.3123],
+                [69.2797, 41.3123],
+                [69.2797, 41.3111],
+              ],
+            },
+          },
+        ],
+      };
+      expect(routeFromOsrm(osrm, from, to), const [from, LatLng(41.3123, 69.2712), LatLng(41.3123, 69.2797), LatLng(41.3111, 69.2797), to]);
+      expect(routeFromOsrm({'code': 'NoRoute', 'routes': []}, from, to), isNull);
+      expect(
+          routeFromOsrm({
+            'code': 'Ok',
+            'routes': [
+              {
+                'geometry': {
+                  'coordinates': [
+                    [69.27, 41.31],
+                  ],
+                },
+              },
+            ],
+          }, from, to),
+          isNull);
+      expect(routeFromOsrm(null, from, to), isNull);
+      expect(routeFromOsrm('xato', from, to), isNull);
+    });
+
+    test('pointAlong: masofa bo‘yicha ulush', () {
+      const l = [LatLng(0, 0), LatLng(0, 1), LatLng(1, 1)];
+      expect(pointAlong(l, 0), const LatLng(0, 0));
+      expect(pointAlong(l, 0.25), const LatLng(0, 0.5));
+      expect(pointAlong(l, 0.75), const LatLng(0.5, 1));
+      expect(pointAlong(l, 1), const LatLng(1, 1));
+      expect(pointAlong(l, 7), const LatLng(1, 1));
+      expect(pointAlong(l, double.nan), const LatLng(0, 0));
+      expect(pointAlong(const [LatLng(0, 0), LatLng(0, 0), LatLng(0, 2)], 0.5), const LatLng(0, 1));
+    });
   });
 }

@@ -5,10 +5,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:darmongo/core/api/api_client.dart';
 import 'package:darmongo/core/format.dart';
+import 'package:darmongo/core/routing.dart';
 import 'package:darmongo/core/session.dart';
 import 'package:darmongo/core/widgets/ui.dart';
 import 'package:darmongo/features/cart/cart.dart';
@@ -349,6 +352,55 @@ void main() {
       await settle(tester);
       await reveal(tester, find.byKey(const ValueKey('courier')));
       await reveal(tester, find.byKey(const ValueKey('track-code')));
+    });
+
+    // Kuryer yo‘li (jurnal §26): «Yo‘lda» buyurtmasi, kuryer yo‘lning yarmida (backend `progress`).
+    Map<String, dynamic> transitAt(double progress) {
+      final o = jsonDecode(FakeApi.fixture('order_transit')) as Map<String, dynamic>;
+      (o['courier'] as Map<String, dynamic>)['progress'] = progress;
+      return o;
+    }
+
+    Marker courierMarker(WidgetTester tester) => tester
+        .widget<MarkerLayer>(find.byType(MarkerLayer))
+        .markers
+        .singleWhere((m) => m.child is Semantics && (m.child as Semantics).properties.label == l.orderPinCourier);
+
+    testWidgets('S20: kuryer yo‘li ko‘chalar bo‘ylab, kuryer chiziqda; yo‘l bir marta so‘raladi', (tester) async {
+      setPhone(tester);
+      final o = transitAt(0.5);
+      final b = o['branch'] as Map<String, dynamic>;
+      final route = [
+        LatLng((b['lat'] as num).toDouble(), (b['lng'] as num).toDouble()),
+        LatLng((b['lat'] as num).toDouble(), (o['dest_lng'] as num).toDouble()),
+        LatLng((o['dest_lat'] as num).toDouble(), (o['dest_lng'] as num).toDouble()),
+      ];
+      final routes = FakeRoutes(route);
+      final api = FakeApi(extra: {'GET /orders/347': (RequestOptions _) => jsonEncode(o)});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token', routes: routes), initial: '/profile/order/347');
+      final layer = find.byWidgetPredicate((w) => w is PolylineLayer);
+      expect(layer, findsOneWidget);
+      expect((tester.widget(layer) as PolylineLayer).polylines.single.points, route);
+      expect(courierMarker(tester).point, pointAlong(route, 0.5));
+      // Yorliqlar doim: «Filial», «Uy»
+      expect(find.text(l.orderPinBranch), findsOneWidget);
+      expect(find.text(l.orderHome), findsOneWidget);
+      // 10 soniyalik yangilanishda yo‘l qayta so‘ralmaydi
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      expect(routes.calls, 1);
+      expect(courierMarker(tester).point, pointAlong(route, 0.5));
+    });
+
+    testWidgets('S20: marshrut xizmati javob bermasa — chiziqsiz, kuryer backend nuqtasida', (tester) async {
+      setPhone(tester);
+      final o = transitAt(0.5);
+      final c = o['courier'] as Map<String, dynamic>;
+      final api = FakeApi(extra: {'GET /orders/347': (RequestOptions _) => jsonEncode(o)});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/347');
+      expect(find.byWidgetPredicate((w) => w is PolylineLayer), findsNothing);
+      expect(courierMarker(tester).point, LatLng((c['lat'] as num).toDouble(), (c['lng'] as num).toDouble()));
+      await reveal(tester, find.byKey(const ValueKey('courier')));
     });
 
     testWidgets('M7: bekor qilish → holat «Bekor qilindi»', (tester) async {

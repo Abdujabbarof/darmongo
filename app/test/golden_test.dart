@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:darmongo/core/geo.dart';
 import 'package:darmongo/core/theme/theme.dart';
@@ -198,6 +199,18 @@ void main() {
     setPhone(tester);
     await pumpApp(tester, env: buyer(api: FakeApi(extra: {'GET /orders/347': FakeApi.fx('order_transit')})), initial: '/cart/order/347');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S20.png'));
+  });
+
+  testWidgets('S20 kuryer yo‘li', (tester) async {
+    setPhone(tester);
+    final o = jsonDecode(FakeApi.fixture('order_transit')) as Map<String, dynamic>;
+    (o['courier'] as Map<String, dynamic>)['progress'] = 0.6;
+    // Filial (41.379, 69.278) → uy (41.3611, 69.2851): ko‘chalar bo‘ylab zinapoya
+    const route = [LatLng(41.379, 69.278), LatLng(41.379, 69.2815), LatLng(41.370, 69.2815), LatLng(41.370, 69.2851), LatLng(41.3611, 69.2851)];
+    await pumpApp(tester,
+        env: TestEnv(api: FakeApi(extra: {'GET /orders/347': jsonEncode(o)}), token: 'test-token', prefs: cart, routes: FakeRoutes(route)),
+        initial: '/cart/order/347');
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/S20_route.png'));
   });
 
   testWidgets('M7', (tester) async {

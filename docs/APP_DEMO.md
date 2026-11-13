@@ -56,7 +56,8 @@ Tezlikni admin panelda o‘zgartirish mumkin: **Sozlamalar → «Avto-demo»** �
 5. **Kuzatish (S20) va bildirishnomalar.** «Buyurtmani kuzatish» — holat o‘zi o‘zgaradi (10 soniyada «Tayyor»). Yuqoridagi qo‘ng‘iroqchada
    son paydo bo‘ladi; ilova ochiq turganda tizim bildirishnomasi ham chiqadi (30 soniyagacha kechikish bilan) — bosilsa buyurtma ochiladi.
 6. **Yetkazish va onlayn to‘lov (S16–S18).** Yangi mahsulot → «Yetkazib berish» → manzil va xaritada nuqta → Payme (demo — darhol to‘langan) →
-   S20 da kuryer xaritada harakatlanadi (~1 daqiqa). Kuryer buyurtmasida «Naqd» nofaol (D-54).
+   S20 da kuryer filialdan uygacha ko‘chalar bo‘ylab chizilgan yo‘l ustida harakatlanadi (~1 daqiqa; yo‘l OSRM orqali — internet kerak,
+   bo‘lmasa chiziqsiz). Kuryer buyurtmasida «Naqd» nofaol (D-54).
 7. **Retseptli dori (D-57).** Azitromitsin 500 mg (Rx) savatda bo‘lsa yetkazish taqiqlanadi → «Olib ketishni tanlash» → e-retsept raqami (masalan `DMED-2026-0001`).
 8. **1 bosishda sotib olish (M4, D-55).** Mahsulot sahifasida — tanlangan filialdan olib ketish, to‘lov filialda.
 9. **Kabinet (I04).** Buyurtmalarim (S23: Faol / Yakunlangan / Bekor qilingan; «Qayta buyurtma»), tafsilot (S24), manzillar (S22b/S22c),

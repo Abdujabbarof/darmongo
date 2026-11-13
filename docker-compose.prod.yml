@@ -43,6 +43,8 @@ services:
       API_INTERNAL_URL: http://api:8080
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
       COOKIE_SECURE: "true"
+      # S20 kuryer yo‘li: o‘zimizning OSRM (deploy/README.md); bo‘sh — OSRM demo serveri (faqat sinov uchun)
+      ROUTING_URL: ${ROUTING_URL:-}
     depends_on:
       - api
 

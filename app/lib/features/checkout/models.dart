@@ -277,11 +277,17 @@ class OrderEvent {
 }
 
 class Courier {
-  const Courier({required this.name, required this.lat, required this.lng, required this.remainingMinutes});
+  const Courier({required this.name, required this.lat, required this.lng, required this.remainingMinutes, this.progress = 0, this.simulated = false});
   final String name;
   final double lat;
   final double lng;
   final double remainingMinutes;
+
+  /// Yo‘lning bosib o‘tilgan ulushi (0..1) — simulyatsiyada kuryer xaritadagi yo‘l bo‘ylab shu nuqtada (S20).
+  final double progress;
+
+  /// Backend simulyatsiyasi (demo): [lat]/[lng] filial→uy to‘g‘ri chiziqda; haqiqiy kuryerda — GPS nuqtasi.
+  final bool simulated;
 }
 
 /// `GET /orders/{id}` — S19, S20 (4-bosqichda S24).
@@ -384,7 +390,14 @@ class Order {
       items: _maps(j['items']).map(OrderItem.fromJson).toList(),
       events: [for (final e in _maps(j['events'])) OrderEvent(OrderStatus.of(e['status']), _date(e['created_at']))],
       courier: c is Map<String, dynamic>
-          ? Courier(name: _str(c['name']), lat: _double(c['lat']), lng: _double(c['lng']), remainingMinutes: _double(c['remaining_minutes_estimate']))
+          ? Courier(
+              name: _str(c['name']),
+              lat: _double(c['lat']),
+              lng: _double(c['lng']),
+              remainingMinutes: _double(c['remaining_minutes_estimate']),
+              progress: _double(c['progress']).clamp(0, 1).toDouble(),
+              simulated: _bool(c['simulated']),
+            )
           : null,
       pickupCode: _str(j['pickup_code']),
       handoverCode: _str(j['handover_code']),

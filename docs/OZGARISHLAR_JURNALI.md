@@ -606,3 +606,39 @@ double checkmark … ushani bossa modal chiqadi hammasini o‘qidim qilasizmi de
 Testlar: Flutter — S27b testi qayta yozildi (✓✓ sarlavhada, katta tugma yo‘q, «Ortga» so‘rov yubormaydi, «Ha» — bitta POST, ✓✓ yo‘qoladi),
 yangi xato testi (birinchi POST tarmoq xatosi → xabar, qayta urinishda bitta POST yana), golden S27b yangilandi, yangi `S27b_readall`;
 448/448, analyze toza. Sayt: typecheck va lint toza.
+
+## 26. Sayt va ilova — S20 kuryer yo‘li ko‘chalar bo‘ylab, 13.11.2026
+
+Foydalanuvchi A variantni tanladi (marshrut xizmati — OSRM). §24 dagi ochiq masala («S20: kuryer yo‘li chizig‘i») yopildi.
+
+- Dizayn S20 (`map_box(route=…)`): filialdan uygacha ko‘chalar bo‘ylab firuza chiziq, kuryer shu chiziq ustida. Endi sayt va ilovada «Yo‘lda»
+  holatida chiziladi. Marshrut — OSRM `route/v1/driving` (`overview=full`, GeoJSON); OSRM eng yaqin ko‘chadan boshlaydi, shuning uchun filial va
+  uy nuqtalari chiziq chetlariga qo‘shiladi.
+- Sayt: brauzer `GET /api/order-route/{id}` ga (Next serveri) murojaat qiladi. Server buyurtmani mijoz tokeni bilan oladi — faqat o‘z yetkazish
+  buyurtmasi (tokensiz — 401; boshqa mijozniki, olib ketish, noto‘g‘ri id — 404), so‘ng OSRM’ga so‘raydi. Javob server xotirasida 24 soat
+  keshlanadi (filial→manzil bo‘yicha), xato keshlanmaydi. Brauzer koordinata yubormaydi, OSRM mijoz IP manzilini ko‘rmaydi.
+  Xizmat manzili — `ROUTING_URL` (runtime; standart — OSRM demo serveri).
+- Ilova: OSRM’ga to‘g‘ridan-to‘g‘ri (`core/routing.dart`, `--dart-define=ROUTING_URL`), ekran ochiq turganda bir marta.
+- Kuryer nuqtasi: backend simulyatsiyasi (`attachCourier`) filial→uy to‘g‘ri chiziq bo‘yicha `lat/lng` va `progress` (0..1) beradi.
+  `simulated: true` bo‘lsa, xaritada kuryer yo‘l bo‘ylab `progress` ulushidagi nuqtada (`pointAlong`, masofa bo‘yicha); haqiqiy kuryer (GPS)
+  ulanganda — backend nuqtasi. Backend o‘zgarmadi.
+- Yo‘l faqat «Yo‘lda» holatida va bir marta so‘raladi (10 soniyalik yangilanishda qayta so‘ralmaydi). Xizmat javob bermasa (internet yo‘q, xato,
+  8 soniya) — chiziqsiz, kuryer backend nuqtasida (avvalgidek).
+- Dizayn aniqligi:
+  - chiziq — firuza `#4DD0E1` 5 px va to‘q firuza `#00838F` hoshiya (jami 8 px): dizayndagi 4 px firuza chiziq haqiqiy OSM fonida (oq ko‘chalar)
+    deyarli ko‘rinmasdi;
+  - «Filial» va «Uy» yorliqlari saytda ham doim ko‘rinadi (dizayn S20; ilovada shunday edi) — avval saytda faqat kursor ostida chiqardi;
+  - xarita mualliflik qatorida «OSRM» (demo server foydalanish shartlari).
+- O‘xshash joy tuzatildi: sayt xaritasi kuryer har 10 soniyada siljiganda xaritani qayta moslardi (foydalanuvchi kattalashtirgan bo‘lsa ham
+  joyiga qaytarardi) — endi kuryer belgisi moslashga kirmaydi (ilovada shunday edi), yo‘l chizig‘i esa kiradi.
+- Ishga tushirish: OSRM demo serveri faqat sinov uchun (soniyasiga 1 so‘rov, koordinatalar uchinchi tomonga boradi). `deploy/README.md` —
+  o‘zimizning OSRM (O‘zbekiston xaritasi, Geofabrik) va `ROUTING_URL`; `docker-compose.prod.yml` uni saytga uzatadi, `.env.prod.example` da
+  bo‘sh qator; `web/.env.example`, `app/README.md`, `docs/APP_DEMO.md` yangilandi.
+
+Testlar: Playwright — yangi `order-route.spec.ts` 5/5: `routeFromOsrm`/`pointAlong`; `/api/order-route` ruxsatlari (401; 404 — boshqa mijoz,
+olib ketish, noto‘g‘ri id; o‘z buyurtmasi — 200, OSRM bo‘lmasa 503); 1440 va 390 px da soxta «L» yo‘l bilan — 2 ta chiziq, «Filial»/«Uy»
+yorliqlari, «OSRM», kuryer piksel bo‘yicha yo‘l o‘rtasida (±4 px, `progress` 0.5), yo‘l bir marta so‘raladi; xizmat 503 — chiziqsiz, kuryer
+ko‘rinadi. To‘liq to‘plam: 1183 o‘tdi; Avto-demo 120 soniyada turgani uchun E2E 2 va S23/S24/M7 yiqildi (ularga bog‘liq E2E 3 va S27b ham) —
+sozlama 10 ga qaytgach qayta ishga tushiriladi; checkout va account’dagi qolgan testlar alohida 9/9 va 6/6. Lint, typecheck, build toza.
+Flutter 453/453 (yangi: `routeFromOsrm`/`pointAlong`; S20 — chiziq nuqtalari, kuryer `pointAlong(route, 0.5)` da, 10 soniyalik yangilanishda
+qayta so‘ralmaydi; xizmat javob bermasa — chiziqsiz; golden `S20_route`), analyze toza. Haqiqiy OSRM bilan skrinshotlar olindi; LAN APK yangilandi.
