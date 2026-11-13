@@ -15,6 +15,9 @@ flutter run                           # emulyator yoki simulyator tanlanadi
 - Haqiqiy telefon / demo: `flutter run --dart-define=API_BASE_URL=https://darmongo.uz` (serverda `/api/v1` ochiq bo‘lishi kerak — BE-38).
 - APK: `flutter build apk --release --dart-define=API_BASE_URL=https://darmongo.uz` → `build/app/outputs/flutter-apk/app-release.apk`
   (demo uchun debug kaliti bilan imzolanadi; Google Play uchun alohida release kaliti kerak). O‘rnatish va iPhone — `docs/APP_DEMO.md`.
+- Telefonda lokal backend bilan (Wi‑Fi): `flutter build apk --release --dart-define=API_BASE_URL=http://<Mac manzili>:8080` —
+  manzil `http://` bo‘lsa, release manifestiga shifrlanmagan HTTP ruxsati o‘zi qo‘shiladi (`build.gradle.kts` → `src/lanHttp/`).
+  https yig‘masi o‘zgarmaydi. Batafsil — `docs/APP_DEMO.md` §1.
 - Android: `compileSdk = 37` va core library desugaring yoqilgan — `flutter_local_notifications` talabi
   (SDK’da `platforms;android-37.0` bo‘lishi kerak). Emulyatorda debug yig‘ma 10–20 soniyada ochiladi (JIT), release — tez.
 

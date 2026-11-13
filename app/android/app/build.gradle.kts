@@ -1,8 +1,20 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// LAN sinovi (docs/APP_DEMO.md §1): API manzili http:// bo‘lsa — telefon Mac’dagi lokal backend’ga Wi‑Fi orqali ulanadi,
+// masalan `--dart-define=API_BASE_URL=http://192.168.1.5:8080` — release ham shifrlanmagan HTTP’ga ruxsat oladi
+// (src/lanHttp/AndroidManifest.xml, debug’dagi kabi). https:// bilan yig‘ishda hech narsa o‘zgarmaydi.
+// Flutter --dart-define qiymatlarini Gradle’ga `dart-defines` xossasida beradi: har biri base64, vergul bilan.
+val apiOverHttp = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .filter { it.isNotBlank() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .any { it.startsWith("API_BASE_URL=http://") }
 
 android {
     namespace = "uz.darmongo.app"
@@ -36,6 +48,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    sourceSets {
+        getByName("release") {
+            if (apiOverHttp) manifest.srcFile("src/lanHttp/AndroidManifest.xml")
         }
     }
 }

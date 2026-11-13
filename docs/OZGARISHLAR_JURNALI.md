@@ -547,3 +547,42 @@ Foydalanuvchi: «ha, ikkalasini qo‘sh» — §20 dagi ochiq masala (bekor qili
 Testlar: Playwright `admin.spec.ts` — yangi A11 «Avto-demo» testi (izoh, chegara xatosi, saqlash → API, qayta yuklash; oxirida asl qiymat
 qaytariladi), admin 10/10; A11 moslashuvchanligi 12/12; a11y 126/126.
 
+## 23. Mobil ilova — telefonda lokal sinov (LAN APK), 13.11.2026
+
+Foydalanuvchi: «android qurilmamda apk olib install qb test qlb korsam boladimi keyn IOSda test qlamiz».
+
+- Muammo: Android release yig‘masi shifrlanmagan HTTP’ni bloklaydi (Android 9+; ruxsat faqat `src/debug` manifestida) — telefon Mac’dagi lokal
+  backend’ga (`http://<Mac manzili>:8080`) ulana olmasdi. §20 dagi APK esa `https://darmongo.uz` ga ulanadi, server hali eski (§20 ochiq masala).
+- Yechim: `android/app/build.gradle.kts` Flutter’ning `dart-defines` xossasidan `API_BASE_URL=http://…` ni aniqlaydi — shunda release uchun
+  `src/lanHttp/AndroidManifest.xml` (`usesCleartextTraffic=true`) ishlatiladi. `https://` bilan yig‘ishda hech narsa o‘zgarmaydi.
+- Tekshiruv: LAN yig‘masining birlashtirilgan manifestida `usesCleartextTraffic="true"`; `libapp.so` da `http://192.168.100.111:8080` bor,
+  `darmongo.uz` yo‘q; `-Pdart-defines=<API_BASE_URL=https://darmongo.uz>` bilan manifestda ruxsat yo‘q.
+- APK telefonga Mac’dagi vaqtinchalik fayl serveri orqali berildi (bitta Wi‑Fi). Qadamlar — `docs/APP_DEMO.md` §1 «Lokal sinov», `app/README.md`.
+- iOS: `Info.plist` da `NSAllowsLocalNetworking` bor — iPhone sinovida tekshiriladi.
+
+## 24. Sayt va ilova — S28 «Eng yaqini»: xaritada joylashuv va eng yaqin filial, 13.11.2026
+
+Foydalanuvchi (telefonda, S28 xarita): «joylashuvni bossam meni joylashuvimni ko‘rsatmayapti».
+
+- Sabab: «Eng yaqini» joylashuvni olib, ro‘yxatni masofa bo‘yicha saralardi, lekin xarita uni ishlatmasdi — na joylashuv belgisi, na eng yaqin filial
+  (sayt va ilova bir xil). Dizayn S28 da «Eng yaqini» yoqilganda eng yaqin filial belgisi faol va nomi yozilgan — bu bajarilmagan edi.
+- Tuzatildi (sayt `Branches.tsx`, ilova `pharmacies_screen.dart`): joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi; ro‘yxatda «Eng yaqin» belgisi
+  turgan filial xaritada faol, nomi doim ko‘rinadi (tuman yoki qidiruv tanlansa — ro‘yxatdagidek, ajratilmaydi); xarita nuqta va eng yaqin 3 ta
+  filialni birga ko‘rsatadi (`focusNear`, S16 dagidek). Saytda kursor ostidagi qator filiali ustun.
+- Dizayn aniqligi: dizaynda foydalanuvchi belgisi yo‘q. `point` turi (avval M2 da tomchi) xaritalardagi odatiy doiraga almashtirildi — to‘q firuza
+  `#00838F`, oq hoshiya, och firuza halqa; filial tomchilaridan ajralib turadi. M2 (filial tanlash) ham shu belgini ishlatadi.
+- Yangi matn: `branches.youAreHere` — «Siz shu yerdasiz» / «Вы здесь».
+- O‘xshash joylar: joylashuv olinadigan boshqa ekranlar (M2, S16/S17 manzil, S22c) uni xaritada allaqachon ko‘rsatadi.
+- Ilova `AppMap`: `focusNear` rejimida xarita kaliti ko‘rinadigan nuqtalardan — tuman o‘zgarsa xarita qayta moslashadi; barcha belgilarda
+  `map-pin-<id>` kaliti (testlar uchun).
+
+Testlar: Playwright — yangi «S28: «Eng yaqini» — xaritada joylashuv nuqtasi va eng yaqin filial nomi» (1440 va 390 px, 3 marta), S28/S29,
+S28 moslashuvchanlik va a11y 40/40, xaritalar (shell) 15/15, checkout S15/S16/S21/M4 7/7; Flutter — yangi S28 xarita testi, 446/446;
+lint, typecheck, analyze toza. Avto-demo 120 soniyada turgani uchun (foydalanuvchi sinovi) buyurtma holatini 30–45 soniya kutadigan 4 ta test
+(E2E 2, E2E 3, S23/S24/M7, S27b) yiqildi — sozlama 10 ga qaytgach qayta ishga tushiriladi.
+
+Ochiq:
+- S20: dizayndagi kuryer yo‘li chizig‘i (`map_box(route=…)`, filialdan uygacha ko‘chalar bo‘ylab) sayt va ilovada chizilmagan; kuryer belgisi
+  backend simulyatsiyasida filial→uy to‘g‘ri chiziq bo‘yicha siljiydi (`attachCourier`, `lerp`). Yo‘l bo‘ylab chizish — marshrut xizmati kerak,
+  foydalanuvchi bilan kelishiladi.
+- S28 (desktop) dizayn izohi «Pin bosilganda filial kartasi ochiladi» — hali bajarilmagan.

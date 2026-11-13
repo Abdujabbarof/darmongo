@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- LAN sinovi: faqat release va API manzili http:// bo‘lganda ulanadi (build.gradle.kts, `apiOverHttp`).
+         Telefon Mac’dagi lokal backend’ga Wi‑Fi orqali ulanadi — docs/APP_DEMO.md §1. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>

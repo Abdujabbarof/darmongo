@@ -12,6 +12,19 @@ Tezlikni admin panelda o‘zgartirish mumkin: **Sozlamalar → «Avto-demo»** �
 1. `app/build/app/outputs/flutter-apk/app-release.apk` faylini telefonga yuboring (Telegram, kabel yoki Google Drive).
 2. Telefonda faylni oching → «Noma’lum manbalardan o‘rnatish»ga ruxsat bering → «O‘rnatish».
 3. APK demo uchun debug kaliti bilan imzolangan (APP_TZ §10). Google Play uchun alohida release kaliti kerak bo‘ladi.
+   Play Protect «xavfli ilova» desa: «Batafsil» → «Baribir o‘rnatish».
+
+**Lokal sinov — telefon Mac’dagi serverga Wi‑Fi orqali ulanadi** (darmongo.uz yangilanmaguncha):
+1. Mac va telefon bitta Wi‑Fi tarmog‘ida bo‘lsin, Mac uyquga ketmasin (qopqog‘ini yopmang). Mac terminalida, `~/Desktop/DarmonGo`
+   papkasida: `docker compose up -d db api`.
+2. Mac’ning tarmoqdagi manzili — Mac terminalida: `ipconfig getifaddr en0` (masalan, `192.168.100.111`). Telefon brauzerida
+   `http://<manzil>:8080/healthz` ochilsa, `{"status":"ok",…}` chiqishi kerak — chiqmasa, telefon Mac’ni ko‘rmayapti (boshqa Wi‑Fi yoki
+   mehmon tarmog‘i).
+3. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida: `flutter build apk --release --dart-define=API_BASE_URL=http://<manzil>:8080`.
+   Manzil `http://` bo‘lgani uchun bu yig‘maga shifrlanmagan HTTP ruxsati o‘zi qo‘shiladi (`android/app/src/lanHttp/`);
+   `https://darmongo.uz` bilan yig‘ilgan APK’da bu ruxsat yo‘q.
+4. APK’ni telefonga o‘tkazib o‘rnating (yuqoridagi 2-qadam). Admin panel — Mac’da `http://localhost:3000/admin`.
+   Mac’ning manzili o‘zgarsa (boshqa Wi‑Fi, router qayta yoqilgan) — APK’ni yangi manzil bilan qayta yig‘ing.
 
 **iPhone** (iOS 15+, Mac va Xcode kerak; bepul Apple ID yetadi, imzo 7 kun amal qiladi — uchrashuvdan 1–2 kun oldin qayta o‘rnating):
 1. iPhone’ni Mac’ga kabel bilan ulang, iPhone’da «Ishonish» ni bosing. iPhone’da: Sozlamalar → Maxfiylik va xavfsizlik → Dasturchi rejimi → yoqing (qayta yuklanadi).

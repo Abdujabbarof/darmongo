@@ -132,12 +132,23 @@ class _PharmaciesScreenState extends ConsumerState<PharmaciesScreen> {
         );
       }
       if (map) {
+        // Dizayn S28: «Eng yaqini» yoqilganda eng yaqin filial belgisi faol va nomi yozilgan (ro‘yxatdagi «Eng yaqin» bilan bir xil shart).
+        // Joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi; xarita shu nuqta va eng yaqin 3 ta filialni birga ko‘rsatadi (sayt bilan bir xil).
+        final c = coords;
+        final nearestId = sorted && s.isEmpty && district.isEmpty ? filtered.first.id : null;
         return SizedBox(
           height: 420,
           child: AppMap(
             key: const ValueKey('branches-map'),
-            pins: [for (final b in filtered) MapPinData(id: b.id, lat: b.lat, lng: b.lng)],
+            pins: [
+              for (final b in filtered)
+                MapPinData(id: b.id, lat: b.lat, lng: b.lng, active: b.id == nearestId, label: b.id == nearestId ? shortBranchName(b.name) : null),
+              if (c != null) MapPinData(id: 'me', lat: c.lat, lng: c.lng, kind: PinKind.point, label: l.branchesYouAreHere),
+            ],
             fit: true,
+            focus: c == null ? null : LatLng(c.lat, c.lng),
+            focusNear: c == null ? null : 3,
+            labelActive: true,
             semanticLabel: l.branchesMapLabel,
           ),
         );

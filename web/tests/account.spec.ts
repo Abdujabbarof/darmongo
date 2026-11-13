@@ -201,3 +201,37 @@ test("S28/S29: dorixonalar — qidiruv, tuman, filial sahifasi va tanlash", asyn
   const cookie = (await page.context().cookies()).find((c) => c.name === "dg_branch");
   expect(decodeURIComponent(cookie!.value)).toContain('"mode":"pickup"');
 });
+
+test("S28: «Eng yaqini» — xaritada joylashuv nuqtasi va eng yaqin filial nomi", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 41.34, longitude: 69.28 });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/dorixonalar");
+    if (width < 600) await page.getByTestId("branches").getByText("Xarita", { exact: true }).click();
+    const map = page.getByRole("region", { name: /xarita/i });
+    await expect(map.locator(".leaflet-marker-icon").first()).toBeVisible();
+    await expect(map.locator(".dg-me")).toHaveCount(0);
+
+    await page.getByTestId("chip-nearest").click();
+    await expect(map.locator(".dg-me")).toBeVisible();
+    // Faol belgi — ro‘yxatdagi «Eng yaqin» filial, nomi doim ko‘rinadi
+    const label = map.locator(".leaflet-tooltip.dg-pin-label");
+    await expect(label).toHaveCount(1);
+    const name = (await label.textContent())!.trim();
+    if (width >= 600) await expect(page.getByTestId("branch-row").first()).toContainText(name);
+    // Nuqta va eng yaqin filial xaritada ko‘rinadi (ramkadan chiqmaydi)
+    const box = (await map.boundingBox())!;
+    for (const el of [map.locator(".dg-me"), label]) {
+      const b = (await el.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(box.x);
+      expect(b.y).toBeGreaterThanOrEqual(box.y);
+      expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+      expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height);
+    }
+
+    await page.getByTestId("chip-nearest").click();
+    await expect(map.locator(".dg-me")).toHaveCount(0);
+    await expect(label).toHaveCount(0);
+  }
+});

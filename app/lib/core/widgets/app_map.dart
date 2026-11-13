@@ -5,7 +5,8 @@ import 'package:latlong2/latlong.dart';
 import '../theme/tokens.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Belgi turi (sayt `MapPinKind`): branch — dorixona («+»), home — uy/manzil, courier — kuryer (siyoh doira, skuter), point — nuqta.
+/// Belgi turi (sayt `MapPinKind`): branch — dorixona («+»), home — uy/manzil, courier — kuryer (siyoh doira, skuter),
+/// point — foydalanuvchi joylashuvi («siz shu yerdasiz» doirasi, tomchi emas).
 enum PinKind { branch, home, courier, point }
 
 class MapPinData {
@@ -78,7 +79,12 @@ class AppMap extends StatelessWidget {
       if (near.isNotEmpty) fitNear = [f, ...near.take(focusNear!)];
     }
     final center = focus ?? (anchors.isNotEmpty ? LatLng(anchors.first.lat, anchors.first.lng) : tashkent);
-    final key = fitAll ? anchors.map((p) => '${p.lat},${p.lng}').join('|') : '${center.latitude},${center.longitude}';
+    // Ko‘rinish o‘zgarganda (masalan, S28 da tuman filtri) xarita qayta o‘rnatiladi — kalit ko‘rinadigan nuqtalardan
+    final key = fitNear != null
+        ? fitNear.map((c) => '${c.latitude},${c.longitude}').join('|')
+        : fitAll
+            ? anchors.map((p) => '${p.lat},${p.lng}').join('|')
+            : '${center.latitude},${center.longitude}';
     final ordered = [...pins.where((p) => p.kind != PinKind.courier), ...pins.where((p) => p.kind == PinKind.courier)];
     return Semantics(
       label: semanticLabel,
@@ -130,6 +136,14 @@ class AppMap extends StatelessWidget {
         child: Semantics(label: p.label, child: const _CourierPin()),
       );
     }
+    if (p.kind == PinKind.point) {
+      return Marker(
+        point: LatLng(p.lat, p.lng),
+        width: 32,
+        height: 32,
+        child: Semantics(label: p.label, child: KeyedSubtree(key: ValueKey('map-pin-${p.id}'), child: const _MePin())),
+      );
+    }
     final showLabel = p.label != null && (labels || (labelActive && p.active));
     final Widget pin = Semantics(
       label: p.label,
@@ -147,12 +161,27 @@ class AppMap extends StatelessWidget {
       width: showLabel ? 140 : 28,
       height: showLabel ? 34 + 28 : 34,
       alignment: Alignment.topCenter,
-      child: onPinTap == null ? pin : GestureDetector(key: ValueKey('map-pin-${p.id}'), onTap: () => onPinTap!(p.id), child: pin),
+      child: onPinTap == null
+          ? KeyedSubtree(key: ValueKey('map-pin-${p.id}'), child: pin)
+          : GestureDetector(key: ValueKey('map-pin-${p.id}'), onTap: () => onPinTap!(p.id), child: pin),
     );
   }
 }
 
-/// Saytdagi belgi (web/components/site/MapView.tsx): tomchi 28×34, faol — asosiy rang, tanlab bo‘lmaydigan (muted) — ink3, aks holda ink2; ichida «+», uy yoki nuqta.
+/// Foydalanuvchi joylashuvi (sayt `point`): to‘q firuza doira, oq hoshiya va och firuza halqa — filial tomchilaridan ajralib turadi.
+class _MePin extends StatelessWidget {
+  const _MePin();
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.string(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#4DD0E1" fill-opacity=".3"/>'
+        '<circle cx="16" cy="16" r="8" fill="#00838F" stroke="#fff" stroke-width="3"/></svg>',
+        width: 32,
+        height: 32,
+      );
+}
+
+/// Saytdagi belgi (web/components/site/MapView.tsx): tomchi 28×34, faol — asosiy rang, tanlab bo‘lmaydigan (muted) — ink3, aks holda ink2; ichida «+» yoki uy.
 class _Pin extends StatelessWidget {
   const _Pin({required this.kind, required this.active, this.muted = false});
   final PinKind kind;
@@ -163,7 +192,6 @@ class _Pin extends StatelessWidget {
   Widget build(BuildContext context) {
     final fill = active ? '#4DD0E1' : (muted ? '#8FA1A7' : '#52666D'); // primary / ink3 / ink2
     final glyph = switch (kind) {
-      PinKind.point => '<circle cx="14" cy="13" r="4.5" fill="#fff"/>',
       PinKind.home =>
         '<path d="M8 12.6 14 7.6l6 5V19a.8.8 0 0 1-.8.8H8.8A.8.8 0 0 1 8 19z" fill="#fff"/><rect x="12.3" y="15" width="3.4" height="4.8" rx=".6" fill="$fill"/>',
       _ => '<path d="M14 7.5v11M8.5 13h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>',

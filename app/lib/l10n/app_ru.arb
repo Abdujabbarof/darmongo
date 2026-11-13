@@ -864,6 +864,7 @@
   "branchesLocating": "Определяем местоположение…",
   "branchesLocateDenied": "Доступ к геолокации запрещён",
   "branchesLocateUnavailable": "Не удалось определить местоположение",
+  "branchesYouAreHere": "Вы здесь",
   "branchesView": "Вид",
   "branchesList": "Список",
   "branchesMap": "Карта",

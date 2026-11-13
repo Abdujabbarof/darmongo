@@ -5281,6 +5281,12 @@ abstract class L {
   /// **'Joylashuvni aniqlab bo‘lmadi'**
   String get branchesLocateUnavailable;
 
+  /// No description provided for @branchesYouAreHere.
+  ///
+  /// In uz, this message translates to:
+  /// **'Siz shu yerdasiz'**
+  String get branchesYouAreHere;
+
   /// No description provided for @branchesView.
   ///
   /// In uz, this message translates to:

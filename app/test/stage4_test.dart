@@ -441,6 +441,31 @@ void main() {
       expect(_key('branches-map'), findsOneWidget);
     });
 
+    testWidgets('S28 xarita: «Eng yaqini» — joylashuv nuqtasi va eng yaqin filial nomi (tuman tanlansa — faqat nuqta)', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: TestEnv(geo: FakeGeo(const GeoOk(41.34, 69.28))), initial: '/profile/pharmacies');
+      await tester.tap(find.descendant(of: _key('branches-view'), matching: find.text(l.branchesMap)));
+      await settle(tester);
+      expect(_key('map-pin-me'), findsNothing);
+      await tapKey(tester, 'chip-nearest');
+      expect(_key('map-pin-me'), findsOneWidget);
+      // branches_near: birinchi faol — Bodomzor (1,1 km)
+      expect(find.descendant(of: _key('branches-map'), matching: find.text('Bodomzor')), findsOneWidget);
+      expect(find.bySemanticsLabel(l.branchesYouAreHere), findsOneWidget);
+      // Tuman tanlansa ro‘yxatda «Eng yaqin» yo‘q — xaritada ham ajratilmaydi (Bodomzor — Yunusobodda, belgisi qoladi), nuqta qoladi
+      await tapKey(tester, 'chip-district');
+      await tester.scrollUntilVisible(_key('district-Yunusobod'), 120,
+          scrollable: find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first);
+      await tester.tap(_key('district-Yunusobod'));
+      await settle(tester);
+      expect(_key('map-pin-me'), findsOneWidget);
+      expect(_key('map-pin-6'), findsOneWidget);
+      expect(find.descendant(of: _key('branches-map'), matching: find.text('Bodomzor')), findsNothing);
+      // «Eng yaqini» o‘chirilsa — nuqta yo‘qoladi
+      await tapKey(tester, 'chip-nearest');
+      expect(_key('map-pin-me'), findsNothing);
+    });
+
     testWidgets('S29: ma’lumot, «Shu filialni tanlash», yaqin filiallar', (tester) async {
       setPhone(tester);
       await pumpApp(tester, env: TestEnv(), initial: '/profile/pharmacies/1');

@@ -7,9 +7,10 @@ import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
 import type { Branch } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { branchDisplayName as displayName, formatKm } from "@/lib/format";
+import { branchDisplayName as displayName, formatKm, shortBranchName } from "@/lib/format";
 import { locate } from "@/lib/geo";
 import { Map } from "@/components/site/Map";
+import type { MapPin } from "@/components/site/MapView";
 import { useSite } from "@/components/site/SiteProvider";
 import { Button } from "@/components/ui/Button";
 import { Segment } from "@/components/ui/Controls";
@@ -113,7 +114,15 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
     } else setGeoMsg(r.reason === "denied" ? t("locateDenied") : t("locateUnavailable"));
   }
 
-  const pins = filtered.map((b) => ({ id: b.id, lat: b.lat, lng: b.lng, label: focus === b.id ? displayName(b.name) : undefined, active: focus === b.id }));
+  // Xarita (dizayn S28: «Eng yaqini» yoqilganda eng yaqin filial belgisi faol va nomi yozilgan). Faol belgi — kursor ostidagi
+  // qator filiali, aks holda ro‘yxatda «Eng yaqin» belgisi turgan filial. Joylashuv aniqlansa — «siz shu yerdasiz» nuqtasi
+  // va xarita shu nuqta bilan eng yaqin 3 ta filialni birga ko‘rsatadi.
+  const nearestId = sorted && !q && !district ? filtered[0]?.id : undefined;
+  const activeId = focus ?? nearestId;
+  const pins: MapPin[] = [
+    ...filtered.map((b) => ({ id: b.id, lat: b.lat, lng: b.lng, label: activeId === b.id ? shortBranchName(b.name) : undefined, active: activeId === b.id })),
+    ...(coords ? [{ id: "me", lat: coords.lat, lng: coords.lng, kind: "point" as const, label: t("youAreHere") }] : []),
+  ];
   const focusB = filtered.find((b) => b.id === focus);
   const chip = (on: boolean) =>
     cn("flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] tab:h-9", on ? "border-ink bg-ink font-bold text-white" : "border-line2 bg-white hover:border-ink3");
@@ -191,7 +200,13 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
               view === "list" && "max-tab:hidden",
             )}
           >
-            <Map pins={pins} label={t("mapLabel")} focus={focusB ? [focusB.lat, focusB.lng] : undefined} />
+            <Map
+              pins={pins}
+              label={t("mapLabel")}
+              labelActive
+              focus={focusB ? [focusB.lat, focusB.lng] : coords ? [coords.lat, coords.lng] : undefined}
+              focusNear={!focusB && coords ? 3 : undefined}
+            />
           </div>
         </div>
       )}

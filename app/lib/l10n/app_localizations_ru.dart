@@ -3233,6 +3233,9 @@ class LRu extends L {
       'Не удалось определить местоположение';
 
   @override
+  String get branchesYouAreHere => 'Вы здесь';
+
+  @override
   String get branchesView => 'Вид';
 
   @override

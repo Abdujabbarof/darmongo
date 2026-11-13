@@ -7,19 +7,18 @@ import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "
 
 // Leaflet + OpenStreetMap (kalitsiz). Pin — dizayndagi tomchi shakli (map_box), rasm fayllarisiz.
 // kind: branch — dorixona (ichida «+»), home — uy/manzil, courier — kuryer (siyoh doira va skuter, map_box `courier`),
-// point — oddiy nuqta (masalan, foydalanuvchi joylashuvi). Standart — branch.
+// point — foydalanuvchi joylashuvi (xaritalardagi odatiy «siz shu yerdasiz» doirasi, tomchi emas). Standart — branch.
 // muted — och kulrang belgi (S16: hamma dori bo‘lmagan, tanlab bo‘lmaydigan filial).
 export type MapPinKind = "branch" | "home" | "courier" | "point";
 export type MapPin = { id: string | number; lat: number; lng: number; label?: string; active?: boolean; muted?: boolean; kind?: MapPinKind };
 
 const TASHKENT: [number, number] = [41.3111, 69.2797];
 
-// Tomchi ichidagi belgi (markaz — 14,13): dorixona «+», uy, oddiy nuqta.
-const GLYPH: Record<Exclude<MapPinKind, "courier">, (fill: string) => string> = {
+// Tomchi ichidagi belgi (markaz — 14,13): dorixona «+», uy.
+const GLYPH: Record<"branch" | "home", (fill: string) => string> = {
   branch: () => `<path d="M14 7.5v11M8.5 13h11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>`,
   home: (fill) =>
     `<path d="M8 12.6 14 7.6l6 5V19a.8.8 0 0 1-.8.8H8.8A.8.8 0 0 1 8 19z" fill="#fff"/><rect x="12.3" y="15" width="3.4" height="4.8" rx=".6" fill="${fill}"/>`,
-  point: () => `<circle cx="14" cy="13" r="4.5" fill="#fff"/>`,
 };
 
 const icons = new Map<string, L.DivIcon>();
@@ -37,6 +36,15 @@ function pinIcon(kind: MapPinKind, active: boolean, muted = false): L.DivIcon {
       iconAnchor: [20, 20],
       tooltipAnchor: [0, -22],
       html: `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0F2A33" stroke="#fff" stroke-width="2"/><g transform="translate(10 10) scale(.8333)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/><path d="M6.5 17h8.5l2-10.5h3"/><rect x="3" y="7" width="8" height="5.5" rx="1.4"/></g></svg>`,
+    });
+  } else if (kind === "point") {
+    // Foydalanuvchi joylashuvi: to‘q firuza doira (#00838F), oq hoshiya va och firuza halqa — filial tomchilaridan ajralib turadi.
+    icon = L.divIcon({
+      className: "dg-me",
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+      tooltipAnchor: [0, -16],
+      html: `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#4DD0E1" fill-opacity=".3"/><circle cx="16" cy="16" r="8" fill="#00838F" stroke="#fff" stroke-width="3"/></svg>`,
     });
   } else {
     const fill = active ? "#4DD0E1" : muted ? "#8FA1A7" : "#52666D"; // primary / ink3 / ink2
@@ -135,7 +143,7 @@ export default function MapView({
               key={p.id}
               position={[p.lat, p.lng]}
               icon={pinIcon(p.kind ?? "branch", !!p.active, !!p.muted)}
-              zIndexOffset={p.kind === "courier" ? 1000 : p.active ? 500 : 0}
+              zIndexOffset={p.kind === "courier" ? 1000 : p.kind === "point" ? 600 : p.active ? 500 : 0}
               keyboard={false}
               eventHandlers={onPinClick ? { click: () => onPinClick(p.id) } : undefined}
             >

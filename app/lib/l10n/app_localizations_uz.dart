@@ -3024,6 +3024,9 @@ class LUz extends L {
   String get branchesLocateUnavailable => 'Joylashuvni aniqlab bo‘lmadi';
 
   @override
+  String get branchesYouAreHere => 'Siz shu yerdasiz';
+
+  @override
   String get branchesView => 'Ko‘rinish';
 
   @override
