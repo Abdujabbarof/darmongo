@@ -480,6 +480,17 @@ void main() {
     // Yakun (jurnal §29): yetkazildi — ✓, «Rahmat!», «Xaridni davom ettirish» (bosh sahifa), «Buyurtmalarim»; karta tepada, xarita oxirida.
     Finder inDone(String text) => find.descendant(of: find.byKey(const ValueKey('order-done')), matching: find.text(text));
 
+    /// Tebranishlarni yozib boradi (platforma kanali soxtalashtiriladi).
+    List<Object?> recordHaptics(WidgetTester tester) {
+      final haptics = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      return haptics;
+    }
+
     testWidgets('S20 yakun: yetkazilgan buyurtma — ✓, «Rahmat!», tugmalar; karta xaritadan oldin', (tester) async {
       setPhone(tester);
       await pumpApp(tester, env: TestEnv(token: 'test-token'), initial: '/profile/order/350');
@@ -522,12 +533,7 @@ void main() {
 
     testWidgets('S20 yakun: ochiq ekranda «Yetkazildi»ga o‘tsa — tebranish, qisqa xabar, blok va belgi yangilanadi', (tester) async {
       setPhone(tester);
-      final haptics = <Object?>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
-        return null;
-      });
-      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final haptics = recordHaptics(tester);
       final delivered = jsonDecode(FakeApi.fixture('order_delivered')) as Map<String, dynamic>;
       delivered['id'] = 347;
       var n = 0;
@@ -554,8 +560,99 @@ void main() {
       expect(toast, findsNothing);
     });
 
-    testWidgets('M7: bekor qilish → holat «Bekor qilindi»', (tester) async {
+    // Bekor qilindi (jurnal §30): ✕, «Buyurtma bekor qilindi», o‘sha tugmalar; bosqichlar yo‘q; to‘lov qatori backend holatidan.
+    Finder inCancelled(String text) => find.descendant(of: find.byKey(const ValueKey('order-cancelled')), matching: find.text(text));
+    Map<String, dynamic> cancelledAs(int id) => (jsonDecode(FakeApi.fixture('order_cancelled')) as Map<String, dynamic>)..['id'] = id;
+
+    testWidgets('S20 yakun: bekor qilingan buyurtma — ✕, tugmalar, bosqichlarsiz; karta xaritadan oldin; naqd — «To‘lanmagan»', (tester) async {
       setPhone(tester);
+      final api = FakeApi(extra: {'GET /orders/346': (RequestOptions _) => jsonEncode(cancelledAs(346))});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/346');
+      final block = find.byKey(const ValueKey('order-cancelled'));
+      expect(block, findsOneWidget);
+      expect(find.byKey(const ValueKey('order-done')), findsNothing);
+      expect(find.descendant(of: block, matching: find.byWidgetPredicate((w) => w is DGIcon && w.name == 'close')), findsOneWidget);
+      expect(inCancelled(l.orderHeadCancelled), findsOneWidget);
+      expect(inCancelled(l.orderContinue), findsOneWidget);
+      expect(inCancelled(l.accountOrders), findsOneWidget);
+      expect(find.text(l.orderThanks), findsNothing);
+      expect(find.byType(Timeline), findsNothing); // bekor qilinganda bosqichlar ko‘rsatilmaydi
+      expect(find.byKey(const ValueKey('track-code')), findsNothing);
+      expect(find.byKey(const ValueKey('order-cancel-toast')), findsNothing); // ochilganda allaqachon bekor qilingan — xabar yo‘q
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusCancelled)), findsOneWidget);
+      // Birinchi ekranda: blok va ikkala tugma; xarita ro‘yxat oxirida
+      expect(tester.getRect(find.byKey(const ValueKey('order-list'))).bottom, lessThan(844 - 34));
+      final pos = tester.state<ScrollableState>(_v.first).position;
+      final cardAt = pos.pixels + tester.getRect(block).top;
+      // Naqd, bekor qilingan (backend `not_charged`) — «Filialda to‘lanadi» emas
+      await reveal(tester, find.text(l.orderUnpaid(l.orderPmCash)));
+      expect(find.text(l.orderPayAtBranch), findsNothing);
+      expect(find.byKey(const ValueKey('cancel-open')), findsNothing);
+      await reveal(tester, find.byKey(const ValueKey('track-map')));
+      expect(pos.pixels + tester.getRect(find.byKey(const ValueKey('track-map'))).top, greaterThan(cardAt));
+      expect(tester.takeException(), isNull);
+
+      // «Xaridni davom ettirish» — bosh sahifa
+      pos.jumpTo(0);
+      await settle(tester);
+      await tapKey(tester, 'order-continue');
+      expect(routerOf(tester).state.uri.path, '/');
+    });
+
+    testWidgets('S20 yakun: bekor qilingan — «Buyurtmalarim»; onlayn to‘lov — «Pul qaytarildi»; ruscha', (tester) async {
+      setPhone(tester);
+      final refunded = (jsonDecode(FakeApi.fixture('order_delivery')) as Map<String, dynamic>)
+        ..['status'] = 'cancelled'
+        ..['payment_status'] = 'refunded'
+        ..['can_cancel'] = false;
+      final api = FakeApi(extra: {'GET /orders/347': (RequestOptions _) => jsonEncode(refunded)});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/347');
+      expect(find.byKey(const ValueKey('order-cancelled')), findsOneWidget);
+      await reveal(tester, find.text(l.orderRefunded(l.orderPmPayme)));
+      expect(find.text(l.orderUnpaid(l.orderPmPayme)), findsNothing);
+      tester.state<ScrollableState>(_v.first).position.jumpTo(0);
+      await settle(tester);
+      await tapKey(tester, 'order-list');
+      expect(routerOf(tester).state.uri.path, '/profile/orders');
+
+      final ru = LRu();
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token', prefs: {'dg_lang': 'ru'}), initial: '/profile/order/347');
+      expect(inCancelled(ru.orderHeadCancelled), findsOneWidget);
+      expect(inCancelled(ru.orderContinue), findsOneWidget);
+      expect(inCancelled(ru.accountOrders), findsOneWidget);
+      await reveal(tester, find.text(ru.orderRefunded(ru.orderPmPayme)));
+    });
+
+    testWidgets('S20 yakun: ochiq ekranda filial bekor qilsa — tebranish, qisqa xabar, ✕ bloki', (tester) async {
+      setPhone(tester);
+      final haptics = recordHaptics(tester);
+      var n = 0;
+      final api = FakeApi(extra: {'GET /orders/346': (RequestOptions _) => ++n == 1 ? FakeApi.fixture('order_pickup') : jsonEncode(cancelledAs(346))});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/346');
+      expect(find.byKey(const ValueKey('order-cancelled')), findsNothing);
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusConfirmed)), findsOneWidget);
+
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      final toast = find.byKey(const ValueKey('order-cancel-toast'));
+      expect(toast, findsOneWidget);
+      expect(find.descendant(of: toast, matching: find.text(l.orderHeadCancelled)), findsOneWidget);
+      expect(find.byKey(const ValueKey('order-done-toast')), findsNothing);
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      expect(find.byKey(const ValueKey('order-cancelled')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusCancelled)), findsOneWidget);
+
+      // Yakuniy holatda yangilanish to‘xtaydi — xabar va tebranish takrorlanmaydi; xabar 6 soniyada yo‘qoladi
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      expect(n, 2);
+      expect(haptics, hasLength(1));
+      expect(toast, findsNothing);
+    });
+
+    testWidgets('M7: bekor qilish → holat «Bekor qilindi», ✕ bloki, qisqa xabar va tebranish', (tester) async {
+      setPhone(tester);
+      final haptics = recordHaptics(tester);
       final env = TestEnv(token: 'test-token');
       await pumpApp(tester, env: env, initial: '/profile/order/346');
       await tapKey(tester, 'cancel-open');
@@ -564,9 +661,13 @@ void main() {
       await settle(tester);
       expect(sent(env.api, 'POST', '/orders/346/cancel'), hasLength(1));
       expect(find.byKey(const ValueKey('cancel-open')), findsNothing);
+      // Bekor qilish tugmasi ro‘yxat pastida — natija qisqa xabar bilan ham ko‘rinadi
+      expect(find.descendant(of: find.byKey(const ValueKey('order-cancel-toast')), matching: find.text(l.orderHeadCancelled)), findsOneWidget);
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
       tester.state<ScrollableState>(_v.first).position.jumpTo(0);
       await tester.pumpAndSettle();
       expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusCancelled)), findsOneWidget);
+      expect(find.byKey(const ValueKey('order-cancelled')), findsOneWidget);
     });
 
     testWidgets('M7: kech qolindi → ma’lumot kartasi', (tester) async {

@@ -3949,6 +3949,12 @@ abstract class L {
   /// **'To‘lanmagan — {method}'**
   String orderUnpaid(Object method);
 
+  /// No description provided for @orderRefunded.
+  ///
+  /// In uz, this message translates to:
+  /// **'Pul qaytarildi — {method}'**
+  String orderRefunded(Object method);
+
   /// No description provided for @orderPayAtBranch.
   ///
   /// In uz, this message translates to:

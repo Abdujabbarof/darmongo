@@ -632,11 +632,15 @@ class OrderDetails extends ConsumerWidget {
     final place = o.isDelivery
         ? [o.address, if (o.apartment.isNotEmpty) l.orderApartment(o.apartment)].where((s) => s.isNotEmpty).join(', ')
         : '${branchDisplayName(o.branch.name)}, ${o.branch.address}';
+    // Bekor qilinganda backend to‘lov holatini o‘zgartiradi: onlayn `paid` → `refunded`, naqd `cash_on_delivery` → `not_charged` (jurnal §30).
+    final method = paymentName(l, o.paymentMethod);
     final pay = o.paid
-        ? l.orderPaid(paymentName(l, o.paymentMethod))
-        : o.paymentMethod == PaymentMethod.cash
-            ? l.orderPayAtBranch
-            : l.orderUnpaid(paymentName(l, o.paymentMethod));
+        ? l.orderPaid(method)
+        : o.paymentStatus == 'refunded'
+            ? l.orderRefunded(method)
+            : o.paymentMethod == PaymentMethod.cash && o.paymentStatus != 'not_charged'
+                ? l.orderPayAtBranch
+                : l.orderUnpaid(method);
     Widget dt(String label, String value) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

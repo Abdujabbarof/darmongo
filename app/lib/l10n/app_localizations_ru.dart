@@ -2396,6 +2396,11 @@ class LRu extends L {
   }
 
   @override
+  String orderRefunded(Object method) {
+    return 'Деньги возвращены — $method';
+  }
+
+  @override
   String get orderPayAtBranch => 'Оплата в филиале — наличные';
 
   @override

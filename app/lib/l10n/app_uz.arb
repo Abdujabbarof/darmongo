@@ -642,6 +642,7 @@
   "orderPayment": "To‘lov",
   "orderPaid": "To‘langan — {method}",
   "orderUnpaid": "To‘lanmagan — {method}",
+  "orderRefunded": "Pul qaytarildi — {method}",
   "orderPayAtBranch": "Filialda to‘lanadi — naqd",
   "orderPmPayme": "Payme",
   "orderPmClick": "Click",
@@ -1903,6 +1904,13 @@
     }
   },
   "@orderUnpaid": {
+    "placeholders": {
+      "method": {
+        "type": "Object"
+      }
+    }
+  },
+  "@orderRefunded": {
     "placeholders": {
       "method": {
         "type": "Object"

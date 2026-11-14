@@ -727,7 +727,7 @@ ettirish yo‘li kerak. Tanlov: «Blok va tugmalar».
   siyoh fonda ✓ va sarlavha, `CartToast` uslubida, saytda pastki menyu ustida. Ilovada — SnackBar va yengil tebranish
   (`HapticFeedback.lightImpact`). Sahifa allaqachon yetkazilgan buyurtma bilan ochilsa, xabar chiqmaydi. Saytda xabar ekran o‘quvchidan
   yashirilgan, chunki holat kartasining o‘zi `aria-live`.
-- Bekor qilingan, qaytarilgan va yetkazilmagan buyurtmalarning ko‘rinishi o‘zgarmadi.
+- Bekor qilingan, qaytarilgan va yetkazilmagan buyurtmalarning ko‘rinishi o‘zgarmadi (keyin — §30).
 - Shu sahifada topilgan va tuzatilgan o‘xshash xatolar (sayt, avvaldan bor edi):
   - sarlavha ostidagi holat belgisi server render’ida qotib qolardi: ochiq sahifada holat o‘zgarsa ham eski holat («Yo‘lda») ko‘rinib
     turardi. Endi belgi `OrderTracker` ichida va so‘rov bilan birga yangilanadi (ilovada avvaldan to‘g‘ri edi);
@@ -755,3 +755,56 @@ Testlar:
 - Flutter, `layout3_test.dart`: S20 `order_delivered` barcha o‘lchamlarda tekshiriladi.
 - Natijalar: Playwright to‘liq to‘plami — 1207/1207; lint, typecheck, build toza. Flutter — 459/459, analyze toza; S20 goldenlari
   (`S20.png`, `S20_route.png`) o‘zgarmadi.
+
+## 30. Sayt va ilova — S20: bekor qilingan buyurtmada ✕ bloki va «Xaridni davom ettirish»; to‘lov qatori, 14.11.2026
+
+Foydalanuvchi (§29 dan keyingi taklifga javob): bekor qilingan buyurtma sahifasiga ham shunday blok qo‘shilsin.
+
+- Holat `cancelled`, `returned` yoki `failed` bo‘lganda (sarlavha «Buyurtma bekor qilindi», ru «Заказ отменён») holat kartasining tepasida:
+  - ✕ — och qizil doirada qizil belgi (`danger-t` / `danger`, M7 oynasi va holat belgisi uslubida), 56 px;
+  - sarlavha («Rahmat!» matni yo‘q);
+  - §29 dagi tugmalar: «Xaridni davom ettirish» → bosh sahifa, «Buyurtmalarim» → buyurtmalar ro‘yxati.
+  Bosqichlar shkalasi bekor qilinganda avvalgidek ko‘rsatilmaydi.
+- Mobil va planshetda karta xaritadan oldin, xarita sahifa oxirida (ilovada ham): §29 dagi tartib endi barcha yakuniy holatlarga tegishli.
+  Desktop’da joylashuv o‘zgarmaydi.
+- Sahifa ochiq turganda holat bekor qilinganga o‘tsa — filial bekor qilganda ham, mijozning o‘zi M7 orqali bekor qilganda ham — 6 soniyalik
+  qisqa xabar chiqadi: siyoh fonda ✕ va «Buyurtma bekor qilindi». Ilovada yengil tebranish ham bor. Mijozning o‘zi bekor qilganda xabar
+  natijani tasdiqlaydi: bekor qilish tugmasi sahifa pastida, holat kartasi esa tepada. Sahifa allaqachon bekor qilingan buyurtma bilan
+  ochilsa, xabar chiqmaydi.
+- Shu sahifada topilgan va tuzatilgan o‘xshash xato (sayt, ilova va admin; avvaldan bor edi). Bekor qilinganda backend to‘lov holatini
+  o‘zgartiradi: onlayn `paid` → `refunded`, naqd `cash_on_delivery` → `not_charged`. «Buyurtma tafsilotlari»dagi to‘lov qatori buni
+  hisobga olmasdi:
+  - onlayn to‘lovli bekor qilingan buyurtma «To‘lanmagan — Payme» deb ko‘rsatilardi, endi «Pul qaytarildi — Payme» (`order.refunded`,
+    ru «Деньги возвращены — Payme»);
+  - naqd to‘lovli bekor qilingan buyurtma «Filialda to‘lanadi — naqd» deb ko‘rsatilardi, endi «To‘lanmagan — Naqd»;
+  - admin buyurtma kartasida qaytarilgan onlayn to‘lov «Payme — to‘lanmagan» edi, endi «Payme — pul qaytarilgan» (`admin.refunded`,
+    ru «деньги возвращены»).
+- Dizayn aniqligi: dizaynda «pul qaytarildi» matni yo‘q. Matn M7 oynasidagi «Onlayn to‘langan pul kartangizga qaytariladi» va mavjud
+  «To‘langan — …» qatori uslubida yozildi.
+- Backend o‘zgarmadi. Filial bekor qilganda backend sababni (`cancel_reason`) ham qaytaradi, lekin u erkin o‘zbekcha matn; mijozga
+  ko‘rsatilmaydi.
+
+Testlar:
+- Playwright, `order-route.spec.ts`:
+  - «S20 yakun: bekor qilingan buyurtma…» (1440 va 390): mijozning o‘zi bekor qilgan yetkazish buyurtmasi. Tekshiriladi:
+    - blok, ✕, matnlar (uz/ru) va havolalar;
+    - «Rahmat!», bosqichlar, kod, bekor qilish tugmasi va xabar yo‘q;
+    - to‘lov qatori «Pul qaytarildi — Payme» / «Деньги возвращены — Payme»;
+    - mobilda karta xaritadan oldin va birinchi ekranda, desktop’da xarita o‘ngda;
+    - tugmalar ≥ 44 px, gorizontal aylantirish yo‘q;
+    - «Xaridni davom ettirish» → bosh sahifa;
+    - 1440 da admin kartasida «Payme — pul qaytarilgan».
+  - «S20 yakun: sahifa ochiq turganda filial bekor qilsa…» (390): xabar chiqadi, belgi «Bekor qilindi»ga o‘tadi, blok paydo bo‘ladi,
+    karta xaritadan oldinga o‘tadi; xabar pastki menyu ustida turadi va ~6 soniyada yo‘qoladi.
+- Playwright, `checkout.spec.ts`: E2E 4 (mijozning o‘zi bekor qiladi) — blok, tugma va qisqa xabar bor, ✓ bloki yo‘q, to‘lov qatori
+  «To‘lanmagan — Naqd».
+- Flutter, `stage3_test.dart` ('S20 va M7'):
+  - bekor qilingan naqd buyurtma: blok, ✕ va tugmalar bor; bosqichlar, «Rahmat!», kod va xabar yo‘q; to‘lov qatori «To‘lanmagan — Naqd»;
+    karta xaritadan oldin; «Xaridni davom ettirish» → `/`;
+  - onlayn to‘lovi qaytarilgan buyurtma: «Pul qaytarildi — Payme»; «Buyurtmalarim» → `/profile/orders`; ruscha matnlar;
+  - ochiq ekranda «Qabul qilindi» → «Bekor qilindi»: qisqa xabar, bitta tebranish, blok paydo bo‘ladi; yangilanish to‘xtaydi, xabar
+    takrorlanmaydi;
+  - M7: bekor qilgandan keyin blok, qisqa xabar va tebranish.
+- Flutter, `layout3_test.dart`: S20 `order_cancelled` (ro‘yxatda avvaldan bor) yangi blok bilan barcha o‘lchamlarda o‘tadi.
+- Natijalar: Playwright to‘liq to‘plami — 1210/1210; lint, typecheck, build toza. Flutter — 462/462, analyze toza; S20, S20_route
+  va S24 goldenlari o‘zgarmadi.

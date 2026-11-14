@@ -1,9 +1,10 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { pointAlong, routeFromOsrm, type LatLng } from "../lib/route";
-import { API, login } from "./helpers";
+import { API, login, staffLogin } from "./helpers";
 
 // S20 — kuryer yo‘li (jurnal §26): marshrut `/api/order-route/{id}` (OSRM), kuryer yo‘l bo‘ylab, «Filial»/«Uy» yorliqlari doim.
 // S20 — yakun (jurnal §29): yetkazildi / berildi — ✓, «Rahmat!», «Xaridni davom ettirish» va «Buyurtmalarim»; ochiq sahifada — qisqa xabar.
+// S20 — bekor qilindi (jurnal §30): ✕, «Buyurtma bekor qilindi», o‘sha tugmalar, bosqichlarsiz; to‘lov qatori «Pul qaytarildi».
 // Marshrut xizmati testda soxtalashtiriladi (tarmoqqa bog‘liq bo‘lmasin); buyurtma qo‘lda boshqariladi (`auto_demo: false`).
 
 const randomPhone = () => `+99894${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`;
@@ -282,4 +283,106 @@ test("S20 yakun: sahifa ochiq turganda «Yetkazildi» — qisqa xabar, blok va t
   expect(t.y + t.height).toBeLessThanOrEqual(nav.y);
   await expect(toast).toHaveCount(0, { timeout: 10_000 });
   await expect(page.getByTestId("order-done")).toBeVisible();
+});
+
+/** Mijozning o‘zi bekor qiladi (M7, faqat «Qabul qilindi» holatida). */
+async function cancelByCustomer(req: APIRequestContext, token: string, id: number) {
+  const r = await req.post(`${API}/orders/${id}/cancel`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(r.status(), await r.text()).toBe(200);
+}
+
+for (const w of [1440, 390]) {
+  test(`S20 yakun: bekor qilingan buyurtma — ✕, davom ettirish va buyurtmalarim, pul qaytarildi (uz/ru) — ${w}px`, async ({ page, context, baseURL }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: w, height: 900 });
+    const token = await login(context, baseURL!, randomPhone());
+    const o = await createOrder(page.request, token, "delivery");
+    await cancelByCustomer(page.request, token, o.id);
+
+    await page.goto(`/buyurtma/${o.id}`);
+    const block = page.getByTestId("order-cancelled");
+    await expect(block).toBeVisible();
+    await expect(page.getByTestId("order-head")).toHaveText("Buyurtma bekor qilindi");
+    await expect(page.getByTestId("order-status")).toHaveText("Bekor qilindi");
+    await expect(block).not.toContainText("Rahmat");
+    await expect(page.getByTestId("order-continue")).toHaveText("Xaridni davom ettirish");
+    await expect(page.getByTestId("order-continue")).toHaveAttribute("href", "/");
+    await expect(page.getByTestId("order-list")).toHaveText("Buyurtmalarim");
+    await expect(page.getByTestId("order-list")).toHaveAttribute("href", "/profil/buyurtmalar");
+    await expect(page.getByTestId("order-done")).toHaveCount(0);
+    await expect(page.getByTestId("timeline")).toHaveCount(0); // bekor qilinganda bosqichlar ko‘rsatilmaydi
+    await expect(page.getByTestId("track-code")).toHaveCount(0);
+    await expect(page.getByTestId("cancel-open")).toHaveCount(0);
+    await expect(page.getByTestId("order-cancel-toast")).toHaveCount(0); // ochilganda allaqachon bekor qilingan — xabar yo‘q
+    // Onlayn to‘langan buyurtma bekor qilinganda backend `refunded` — «To‘lanmagan» emas
+    await expect(page.getByTestId("order-pay")).toHaveText("Pul qaytarildi — Payme");
+
+    // Joylashuv: mobilda karta xaritadan oldin (birinchi ekranda), desktop’da — chapda, xarita o‘ngda
+    const card = await box(page, '[data-testid="order-cancelled"]');
+    const map = await box(page, ".leaflet-container");
+    if (w < 1024) {
+      expect(card.y + card.height).toBeLessThan(map.y);
+      expect(card.y + card.height).toBeLessThan(900);
+    } else {
+      expect(card.x + card.width).toBeLessThan(map.x);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    for (const id of ["order-continue", "order-list"]) expect((await page.getByTestId(id).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+    await page.getByTestId("order-continue").click();
+    await expect(page).toHaveURL(new RegExp(`^${baseURL}/?$`));
+
+    if (w === 1440) {
+      // Admin buyurtma kartasida ham: «Payme — pul qaytarilgan» («to‘lanmagan» emas)
+      await staffLogin(context, baseURL!, "admin");
+      const admin = await context.newPage();
+      await admin.setViewportSize({ width: 1280, height: 900 });
+      await admin.goto(`/admin/buyurtmalar/${o.id}`);
+      await expect(admin.getByTestId("admin-order-status")).toHaveText("Bekor qilindi");
+      await expect(admin.getByText("Payme — pul qaytarilgan")).toBeVisible();
+      await admin.close();
+    }
+
+    // Ruscha (NEXT_LOCALE cookie o‘rnatiladi — shuning uchun oxirida)
+    await page.goto(`/ru/buyurtma/${o.id}`);
+    await expect(page.getByTestId("order-head")).toHaveText("Заказ отменён");
+    await expect(page.getByTestId("order-status")).toHaveText("Отменён");
+    await expect(page.getByTestId("order-continue")).toHaveText("Продолжить покупки");
+    await expect(page.getByTestId("order-continue")).toHaveAttribute("href", "/ru");
+    await expect(page.getByTestId("order-list")).toHaveText("Мои заказы");
+    await expect(page.getByTestId("order-pay")).toHaveText("Деньги возвращены — Payme");
+  });
+}
+
+test("S20 yakun: sahifa ochiq turganda filial bekor qilsa — qisqa xabar, ✕ bloki va tugmalar — 390px", async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const token = await login(context, baseURL!, randomPhone());
+  const staff = await staffToken(page.request);
+  const o = await createOrder(page.request, token, "delivery");
+
+  await page.goto(`/buyurtma/${o.id}`);
+  await expect(page.getByTestId("order-status")).toHaveText("Qabul qilindi");
+  await expect(page.getByTestId("order-cancelled")).toHaveCount(0);
+  await expect(page.getByTestId("cancel-open")).toBeVisible();
+  expect((await box(page, ".leaflet-container")).y).toBeLessThan((await box(page, '[data-testid="order-head"]')).y);
+
+  await setStatus(page.request, staff, o.id, "cancelled");
+  const toast = page.getByTestId("order-cancel-toast");
+  await expect(toast).toBeVisible({ timeout: 20_000 }); // 10 soniyalik yangilanish
+  await expect(toast).toHaveText("Buyurtma bekor qilindi");
+  await expect(page.getByTestId("order-done-toast")).toHaveCount(0);
+  await expect(page.getByTestId("order-status")).toHaveText("Bekor qilindi");
+  await expect(page.getByTestId("order-cancelled")).toBeVisible();
+  await expect(page.getByTestId("order-continue")).toBeVisible();
+  await expect(page.getByTestId("cancel-open")).toHaveCount(0);
+  await expect(page.getByTestId("order-pay")).toHaveText("Pul qaytarildi — Payme");
+  const card = await box(page, '[data-testid="order-cancelled"]');
+  expect(card.y + card.height).toBeLessThan((await box(page, ".leaflet-container")).y);
+  // Xabar pastki menyu ustida va ~6 soniyada yo‘qoladi
+  const t = (await toast.boundingBox())!;
+  const nav = (await page.locator("[data-bottom-nav]").boundingBox())!;
+  expect(t.y + t.height).toBeLessThanOrEqual(nav.y);
+  await expect(toast).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByTestId("order-cancelled")).toBeVisible();
 });

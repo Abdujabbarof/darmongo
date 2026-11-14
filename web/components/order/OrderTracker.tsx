@@ -20,8 +20,9 @@ import { FINAL, OrderDetails, StatusBadge, Timeline, useOrderHead } from "./Orde
  * S20 — kuzatish: GET /orders/{id} har 10 soniyada; yakuniy holatda (yetkazildi, bekor…) to‘xtaydi.
  * Yo‘lda: kuryer yo‘li ko‘chalar bo‘ylab (`/api/order-route/{id}`, bir marta); simulyatsiyada kuryer shu chiziq bo‘ylab
  * `progress` ulushida ko‘rsatiladi. Marshrut xizmati javob bermasa — chiziqsiz, kuryer backend bergan nuqtada.
- * Yetkazildi / berildi (jurnal §29, foydalanuvchi tanlovi): holat kartasi tepasida ✓, «Rahmat!» va «Xaridni davom ettirish» (bosh sahifa),
- * «Buyurtmalarim»; mobilda karta xaritadan oldin. Avtomatik o‘tish yo‘q. Sahifa ochiq turganda holat o‘zgarsa — qisqa xabar.
+ * Yakuniy holat (jurnal §29, §30, foydalanuvchi tanlovi): holat kartasi tepasida belgi, sarlavha, «Xaridni davom ettirish» (bosh sahifa) va
+ * «Buyurtmalarim». Yetkazildi / berildi — ✓ va «Rahmat!», bosqichlar blok ostida; bekor qilindi (qaytarildi, amalga oshmadi) — ✕, bosqichlarsiz.
+ * Mobilda karta xaritadan oldin. Avtomatik o‘tish yo‘q. Sahifa ochiq turganda holat yakuniyga o‘tsa — qisqa xabar.
  * Sarlavha ostidagi holat belgisi ham shu yerda — so‘rov bilan birga yangilanadi (olib ketishda «Olishga tayyor» / «Topshirildi», S23/S24 kabi).
  */
 export function OrderTracker({ initial, names }: { initial: Order; names?: Record<number, string> }) {
@@ -62,13 +63,13 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
   const final = FINAL.includes(order.status);
   const done = order.status === "delivered";
 
-  // Sahifa ochiq turganda «yetkazildi»ga o‘tsa — qisqa xabar (holat bloki ekrandan tashqarida bo‘lishi mumkin). Ekran o‘quvchiga
-  // holat kartasining o‘zi (aria-live) aytadi, xabar faqat ko‘rinish uchun.
+  // Sahifa ochiq turganda yakuniy holatga o‘tsa (yetkazildi yoki bekor qilindi — filial ham, mijozning o‘zi ham) — qisqa xabar: holat bloki
+  // ekrandan tashqarida bo‘lishi mumkin. Ekran o‘quvchiga holat kartasining o‘zi (aria-live) aytadi, xabar faqat ko‘rinish uchun.
   const [seen, setSeen] = useState(order.status);
   const [toast, setToast] = useState(false);
   if (seen !== order.status) {
     setSeen(order.status);
-    if (done && !FINAL.includes(seen)) setToast(true);
+    if (final && !FINAL.includes(seen)) setToast(true);
   }
   useEffect(() => {
     if (!toast) return;
@@ -82,23 +83,26 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
         <StatusBadge status={order.status} fulfillment={order.fulfillment} />
       </div>
       <div className="grid grid-cols-1 gap-5 desk:grid-cols-[480px_minmax(0,1fr)] desk:gap-6">
-        <div className={cn("relative h-[300px] overflow-hidden rounded-[22px] bg-map tab:h-[360px] desk:order-2 desk:h-[700px]", done && "order-2")}>
+        <div className={cn("relative h-[300px] overflow-hidden rounded-[22px] bg-map tab:h-[360px] desk:order-2 desk:h-[700px]", final && "order-2")}>
           <Map pins={pins} route={path} labels label={t("mapLabel")} />
           {!final && (
             <p className="pointer-events-none absolute bottom-3 left-3 z-[500] hidden rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink2 desk:block">{t("mapLive")}</p>
           )}
         </div>
-        <div className={cn("flex min-w-0 flex-col gap-4 desk:order-1", done && "order-1")}>
+        <div className={cn("flex min-w-0 flex-col gap-4 desk:order-1", final && "order-1")}>
           <section className="rounded-[20px] border border-line p-5 tab:p-6" aria-live="polite">
-            {done ? (
-              <div className="flex flex-col items-center text-center" data-testid="order-done">
-                <span className="flex size-14 items-center justify-center rounded-full bg-primary" aria-hidden>
-                  <Icon name="check" size={28} strokeWidth={2.6} />
+            {final ? (
+              <div className="flex flex-col items-center text-center" data-testid={done ? "order-done" : "order-cancelled"}>
+                <span
+                  className={cn("flex size-14 items-center justify-center rounded-full", done ? "bg-primary" : "bg-danger-t text-danger")}
+                  aria-hidden
+                >
+                  <Icon name={done ? "check" : "close"} size={28} strokeWidth={2.6} />
                 </span>
                 <h2 className="mt-4 text-lg font-bold tab:text-xl" data-testid="order-head">
                   {head}
                 </h2>
-                <p className="mt-1 text-sm text-ink2">{t("thanks")}</p>
+                {done && <p className="mt-1 text-sm text-ink2">{t("thanks")}</p>}
                 <div className="mt-5 flex w-full flex-col gap-3">
                   <Link href="/" className={buttonClass("primary", "lg", "w-full")} data-testid="order-continue">
                     {t("continue")}
@@ -161,10 +165,10 @@ export function OrderTracker({ initial, names }: { initial: Order; names?: Recor
           <div
             aria-hidden
             className="fixed inset-x-[var(--pad)] bottom-[calc(16px+var(--bottom-nav-h)+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[480px] tab:bottom-6"
-            data-testid="order-done-toast"
+            data-testid={done ? "order-done-toast" : "order-cancel-toast"}
           >
             <div className="flex min-h-[56px] items-center gap-3 rounded-[18px] bg-ink px-5 py-2 text-white shadow-lg">
-              <Icon name="check" size={18} strokeWidth={2.4} className="shrink-0 text-primary" />
+              <Icon name={done ? "check" : "close"} size={18} strokeWidth={2.4} className={cn("shrink-0", done ? "text-primary" : "text-danger")} />
               <span className="min-w-0 flex-1 text-sm font-medium">{head}</span>
             </div>
           </div>

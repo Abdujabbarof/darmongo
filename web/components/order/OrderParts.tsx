@@ -113,7 +113,16 @@ export function OrderDetails({ order, names }: { order: Order; names?: Record<nu
     order.fulfillment === "delivery"
       ? [order.address, order.apartment && t("apartment", { n: order.apartment })].filter(Boolean).join(", ")
       : `${order.branch.name.replace(/^DarmonGo\s*[—–-]\s*/, "DarmonGo ")}, ${order.branch.address}`;
-  const paid = order.payment_status === "paid";
+  // Bekor qilinganda backend to‘lov holatini o‘zgartiradi: onlayn `paid` → `refunded`, naqd `cash_on_delivery` → `not_charged` (jurnal §30).
+  const method = t(`pm_${order.payment_method}`);
+  const pay =
+    order.payment_status === "paid"
+      ? t("paid", { method })
+      : order.payment_status === "refunded"
+        ? t("refunded", { method })
+        : order.payment_method === "cash" && order.payment_status !== "not_charged"
+          ? t("payAtBranch")
+          : t("unpaid", { method });
   return (
     <section className="rounded-[20px] border border-line p-5 tab:p-6" aria-labelledby="details-title" data-testid="order-details">
       <h2 id="details-title" className="text-[17px] font-bold">
@@ -126,7 +135,9 @@ export function OrderDetails({ order, names }: { order: Order; names?: Record<nu
         </div>
         <div>
           <dt className="text-xs text-ink2">{t("payment")}</dt>
-          <dd className="mt-1">{paid ? t("paid", { method: t(`pm_${order.payment_method}`) }) : order.payment_method === "cash" ? t("payAtBranch") : t("unpaid", { method: t(`pm_${order.payment_method}`) })}</dd>
+          <dd className="mt-1" data-testid="order-pay">
+            {pay}
+          </dd>
         </div>
       </dl>
       <ul className="mt-4 space-y-2 text-[13px]">

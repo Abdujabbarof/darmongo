@@ -122,7 +122,9 @@ export function OrderCard({ initial }: { initial: AdminOrder }) {
   const all = steps(o, t);
   const codeStep = all.find((s) => s.code);
   const time = (iso: string) => (relDay(iso) === 0 ? formatTime(iso) : formatDate(iso, locale, { time: true }));
-  const pay = o.payment_method === "cash" ? t("payCash") : `${t(`pay_${o.payment_method}`)} — ${o.payment_status === "paid" ? t("paid") : t("unpaid")}`;
+  // Bekor qilingan / qaytarilgan buyurtmada onlayn to‘lov `refunded` — «to‘lanmagan» emas (jurnal §30)
+  const payState = o.payment_status === "paid" ? t("paid") : o.payment_status === "refunded" ? t("refunded") : t("unpaid");
+  const pay = o.payment_method === "cash" ? t("payCash") : `${t(`pay_${o.payment_method}`)} — ${payState}`;
   const events = [...o.events].reverse();
 
   return (

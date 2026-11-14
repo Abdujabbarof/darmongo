@@ -177,7 +177,12 @@ test("E2E 4: bekor qilish — qabul qilingan buyurtma; yig‘ish boshlangach —
   await page.getByTestId("cancel-confirm").click();
   await expect(page.getByTestId("order-head")).toHaveText("Buyurtma bekor qilindi");
   await expect(page.getByTestId("cancel-open")).toHaveCount(0);
+  // Yakun bloki (jurnal §30): ✕ va tugmalar; o‘zi bekor qilganda ham qisqa xabar (bekor qilish tugmasi sahifa pastida edi)
+  await expect(page.getByTestId("order-cancelled")).toBeVisible();
+  await expect(page.getByTestId("order-continue")).toBeVisible();
+  await expect(page.getByTestId("order-cancel-toast")).toHaveText("Buyurtma bekor qilindi");
   await expect(page.getByTestId("order-done")).toHaveCount(0); // ✓ bloki faqat yetkazildi / berildi holatida
+  await expect(page.getByTestId("order-pay")).toHaveText("To‘lanmagan — Naqd"); // naqd: backend `not_charged`, «Filialda to‘lanadi» emas
   expect((await orderStatus(page.request, token, id)).status).toBe("cancelled");
 
   // Filial yig‘ishni boshlagan (sahifa ochiq turganda) — S40b «endi bekor qilib bo‘lmaydi»

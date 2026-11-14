@@ -2249,6 +2249,11 @@ class LUz extends L {
   }
 
   @override
+  String orderRefunded(Object method) {
+    return 'Pul qaytarildi — $method';
+  }
+
+  @override
   String get orderPayAtBranch => 'Filialda to‘lanadi — naqd';
 
   @override

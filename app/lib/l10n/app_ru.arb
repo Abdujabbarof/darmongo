@@ -642,6 +642,7 @@
   "orderPayment": "Оплата",
   "orderPaid": "Оплачено — {method}",
   "orderUnpaid": "Не оплачено — {method}",
+  "orderRefunded": "Деньги возвращены — {method}",
   "orderPayAtBranch": "Оплата в филиале — наличные",
   "orderPmPayme": "Payme",
   "orderPmClick": "Click",
