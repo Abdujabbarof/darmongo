@@ -808,3 +808,26 @@ Testlar:
 - Flutter, `layout3_test.dart`: S20 `order_cancelled` (ro‘yxatda avvaldan bor) yangi blok bilan barcha o‘lchamlarda o‘tadi.
 - Natijalar: Playwright to‘liq to‘plami — 1210/1210; lint, typecheck, build toza. Flutter — 462/462, analyze toza; S20, S20_route
   va S24 goldenlari o‘zgarmadi.
+
+## 31. Serverga joylash: darmongo.uz yangilandi, mobil ilova uchun `/api/v1` ochildi, 15.11.2026
+
+Foydalanuvchi joylashni so‘radi: sayt va telefondagi ilova server bilan ishlashi kerak. Serverdagi buyruqlarni foydalanuvchi o‘zi bajardi
+(`sudo` bilan); buyruqlar oldindan Mac’da sinab ko‘rildi.
+
+- Kod: `ec4bd93` → `2f6a25a` (§18–§30). Backend o‘zgarmagan — migratsiya yo‘q, API tasviri keshdan yig‘ildi; baza qayta ishga tushmadi.
+- Repo yopiq (private), serverda GitHub kirish huquqi aniq emas edi, shuning uchun kod Mac’dan git bundle bilan yuborildi (`scp`, so‘ng
+  `git pull --ff-only ~/darmongo.bundle main`). Serverdagi `origin/main` eski commitda qoladi; keyingi oddiy `git pull` uni yangilaydi.
+- Server tuzilmasi `deploy/README.md` dagi Caddy variantidan farq qiladi: 80/443 ni host nginx egallagan (serverda boshqa saytlar ham bor),
+  Caddy ishga tushirilmaydi. Portlar serverdagi `docker-compose.server.yml` da (git’da yo‘q): sayt `127.0.0.1:3100`, API — yangi
+  `127.0.0.1:3101`. nginx’ga `/etc/nginx/snippets/darmongo-api.conf` (`/api/v1/` va `/healthz` → 3101) qo‘shilib, darmongo.uz sozlamasiga
+  `include` qatori bilan ulandi. Tahrir avval Mac’da nginx konteynerida sinaldi: bo‘sh joy yoki tab bilan yozilgan fayl, takroriy ishga
+  tushirish, `nginx -t` xatosida eski faylning avtomatik qaytishi. `deploy/README.md` dagi «Server nginx’da bo‘lsa» bo‘limi shu holatga
+  yangilandi (yangilash buyruqlari, bundle usuli).
+- Nusxalar serverda, foydalanuvchi uy papkasida: baza `darmongo_backup_2026-11-14.sql` (11 MB), `darmongo.uz.nginx.bak`,
+  `docker-compose.server.yml.bak`.
+- Tekshiruv (tashqaridan): `/healthz`, `/api/v1/settings/public`, `/api/v1/branches`, `/api/v1/home` — 200 JSON; sayt yangi versiyada;
+  `/swagger` tashqaridan yopiq (404); serverdagi boshqa saytlar odatdagidek javob beradi.
+- Ilova: iOS release `--dart-define=API_BASE_URL=https://darmongo.uz` bilan yig‘ilib, foydalanuvchining iPhone’iga o‘rnatildi; Android APK
+  ham yig‘ildi (repoga kirmaydi). §20 dagi «APK serverga ulanmaydi» muammosi yopildi.
+- Ochiq: `ROUTING_URL` bo‘sh — S20 marshruti OSRM demo serveridan (faqat sinov uchun). Haqiqiy SMS va to‘lov hozircha kerak emas
+  (foydalanuvchi qarori). Server OS yangilanishlari va qayta yuklashni server egasi hal qiladi.

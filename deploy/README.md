@@ -27,6 +27,7 @@ cd /opt/darmongo && git sparse-checkout set --no-cone '/*' '!/app/'
 ```bash
 cd /opt/darmongo && git pull && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
+Server oldida nginx turgan bo‘lsa (hozirgi darmongo.uz), Caddy ishga tushirilmaydi — «Server nginx’da bo‘lsa» bo‘limidagi buyruqlar ishlatiladi.
 
 ## Kuryer yo‘li — marshrut xizmati (OSRM)
 Sayt va ilova S20 da kuryer yo‘lini ko‘chalar bo‘ylab chizadi (jurnal §26). Standart — OSRM demo serveri (`https://router.project-osrm.org`):
@@ -55,24 +56,51 @@ Xarita yozuvida «OpenStreetMap, OSRM» ko‘rsatiladi. Xarita yangilanishi: `.p
 | Admin parolini almashtirish | `.env.prod` da `ADMIN_PASSWORD` ni o‘zgartirib, yuqoridagi «yangilash» buyrug‘i — API ishga tushganda parolni yangilaydi |
 | Baza nusxasi | `docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db pg_dump -U darmongo darmongo > backup.sql` |
 
+Server nginx’da bo‘lsa, bu buyruqlarga `-f docker-compose.server.yml` ham qo‘shiladi (pastdagi `dc` funksiyasi).
+
 ## Xavfsizlik
 - `APP_ENV=production` da API demo `JWT_SECRET` yoki qisqa/demo parollar bilan **ishga tushmaydi** (BE-37).
 - `.env.prod` git’ga kirmaydi (`.gitignore`). Swagger tashqaridan ochiq emas; API faqat `/api/v1/*` va `/healthz` orqali.
 - Demo cheklovlari saqlanadi: SMS kodi `1111`, onlayn to‘lov simulyatsiya — haqiqiy mijozlar uchun SMS va to‘lov xizmatlari ulanishi kerak.
 
-## Server nginx’da bo‘lsa (Caddy o‘rniga)
-Mobil ilova uchun xuddi shu yo‘llar nginx’da ochiladi (`server { … }` blokiga, `location /` dan oldin). `127.0.0.1:8080` — API konteyneri hostga
-chiqarilgan port; boshqacha bo‘lsa, o‘shani yozing:
+## Server nginx’da bo‘lsa (Caddy o‘rniga) — hozirgi darmongo.uz
+darmongo.uz serverida 80/443 portlarni host nginx egallagan (serverda boshqa saytlar ham bor), shuning uchun Caddy ishga tushirilmaydi.
+Konteyner portlari faqat server ichida ochiladi — `docker-compose.server.yml` (serverning o‘zida, git’da yo‘q):
+```yaml
+services:
+  web:
+    ports:
+      - "127.0.0.1:3100:3000"
+  api:
+    ports:
+      - "127.0.0.1:3101:8080"
+```
+nginx: sayt sozlamasi — `/etc/nginx/sites-available/darmongo.uz` (`location /` → `127.0.0.1:3100`). Mobil ilova yo‘llari alohida faylda —
+`/etc/nginx/snippets/darmongo-api.conf`; u `location / {` dan oldingi `include snippets/darmongo-api.conf;` qatori bilan ulangan:
 ```nginx
 location /api/v1/ {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:3101;
+    proxy_http_version 1.1;
     proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-    client_max_body_size 10m;
 }
 location = /healthz {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:3101;
 }
 ```
-Keyin: `nginx -t && systemctl reload nginx`. Tekshiruv: `curl https://darmongo.uz/healthz` — JSON qaytishi kerak (HTML emas).
+nginx fayllari o‘zgarsa: `sudo nginx -t && sudo systemctl reload nginx`.
+
+Yangilash (serverda, `/opt/darmongo` papkasida). Caddy ishga tushmasligi uchun xizmatlar aniq ko‘rsatiladi:
+```bash
+dc() { sudo docker compose -f docker-compose.prod.yml -f docker-compose.server.yml --env-file .env.prod "$@"; }
+sudo docker exec darmongo-db-1 pg_dump -U darmongo darmongo > ~/darmongo_backup_$(date +%F).sql
+sudo git pull --ff-only
+dc build api web && dc up -d db api web
+```
+Repo yopiq (private). Serverda GitHub kirish huquqi bo‘lmasa, kod Mac’dan bitta faylda yuboriladi: Mac’da
+`git bundle create darmongo.bundle <serverdagi_commit>..main`, `scp` bilan serverga, so‘ng serverda `git pull` o‘rniga
+`sudo git bundle verify ~/darmongo.bundle && sudo git pull --ff-only ~/darmongo.bundle main`.
+
+Tekshiruv: `curl https://darmongo.uz/healthz` va `curl https://darmongo.uz/api/v1/settings/public` — JSON qaytishi kerak (HTML emas).
