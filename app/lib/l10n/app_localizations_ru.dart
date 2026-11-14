@@ -2478,6 +2478,9 @@ class LRu extends L {
   String get orderContinue => 'Продолжить покупки';
 
   @override
+  String get orderThanks => 'Спасибо! Будьте здоровы!';
+
+  @override
   String get orderAppTitle => 'Следите за статусом в приложении';
 
   @override

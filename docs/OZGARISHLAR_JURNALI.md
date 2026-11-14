@@ -708,3 +708,50 @@ Testlar:
   - S28: izoh → belgi bosilsa karta va faol belgi nomi → karta bosilsa S29.
   - S28 «Eng yaqini» testiga karta tekshiruvi qo‘shildi.
 - Flutter natijalari: 456/456, analyze toza.
+
+## 29. Sayt va ilova — S20: buyurtma yetkazilganda «Rahmat!» bloki va «Xaridni davom ettirish», 14.11.2026
+
+Foydalanuvchi: buyurtma «Yetkazildi» bo‘lgach S20 kuzatish sahifasi o‘sha holicha turib qoladi — yakun ko‘rsatkichi va xaridni davom
+ettirish yo‘li kerak. Tanlov: «Blok va tugmalar».
+
+- Dizayn aniqligi: S20 dizaynida faqat jarayondagi holat bor, yakuniy holatning ko‘rinishi — foydalanuvchi qarori.
+- Holat `delivered` bo‘lganda (yetkazishda «Buyurtma yetkazildi», olib ketishda «Buyurtma berildi») holat kartasining tepasida:
+  - ✓ — firuza doira, S19 uslubida, kichikroq (56 px);
+  - sarlavha va «Rahmat! Sog‘ bo‘ling.» (`order.thanks`, ru «Спасибо! Будьте здоровы!»);
+  - «Xaridni davom ettirish» (asosiy tugma, `order.continue`) → bosh sahifa;
+  - «Buyurtmalarim» (chiziqli, `account.orders`) → buyurtmalar ro‘yxati (sayt `/profil/buyurtmalar`, ilova `/profile/orders`).
+  Bosqichlar shkalasi blok ostida, chiziq bilan ajratilgan.
+- Mobil va planshetda (< 1024) yetkazilgan buyurtmada karta xaritadan oldin turadi, blok birinchi ekranda ko‘rinadi, xarita sahifa oxiriga
+  tushadi (ilovada ham). Desktop’da joylashuv o‘zgarmaydi: karta chapda, xarita o‘ngda.
+- Avtomatik o‘tish yo‘q. Sahifa ochiq turganda holat «Yetkazildi»ga o‘tsa (10 soniyalik yangilanish), 6 soniyalik qisqa xabar chiqadi:
+  siyoh fonda ✓ va sarlavha, `CartToast` uslubida, saytda pastki menyu ustida. Ilovada — SnackBar va yengil tebranish
+  (`HapticFeedback.lightImpact`). Sahifa allaqachon yetkazilgan buyurtma bilan ochilsa, xabar chiqmaydi. Saytda xabar ekran o‘quvchidan
+  yashirilgan, chunki holat kartasining o‘zi `aria-live`.
+- Bekor qilingan, qaytarilgan va yetkazilmagan buyurtmalarning ko‘rinishi o‘zgarmadi.
+- Shu sahifada topilgan va tuzatilgan o‘xshash xatolar (sayt, avvaldan bor edi):
+  - sarlavha ostidagi holat belgisi server render’ida qotib qolardi: ochiq sahifada holat o‘zgarsa ham eski holat («Yo‘lda») ko‘rinib
+    turardi. Endi belgi `OrderTracker` ichida va so‘rov bilan birga yangilanadi (ilovada avvaldan to‘g‘ri edi);
+  - olib ketish buyurtmasida belgi «Olishga tayyor» / «Topshirildi» o‘rniga «Tayyor» / «Yetkazildi» ko‘rsatardi (S23/S24 da to‘g‘ri edi),
+    chunki `fulfillment` uzatilmagan edi. E2E 3 testi yangilandi;
+  - yakuniy holatda xaritadagi «Kuryer joylashuvi xaritada jonli ko‘rsatiladi» izohi endi ko‘rsatilmaydi.
+- Demo ma’lumot: test buyurtmalari zaxirani kamaytirib boradi. 14.11 da shu sababli ikki test yiqildi: S15 savat testi
+  (`insufficient_stock`) va S14 xarita testi (Aspirin 9 ta filialda qolgan, test kamida 10 ta belgi kutadi). §12 tartibida demo kirim
+  qilindi: DG-01 ga Aspirin, Paratsetamol va Nurofen 50 qadoqdan, Aspirin tugagan 15 filialga 10 qadoqdan (hujjat «DEMO-…»).
+  Buyurtmalar bekor qilinmadi.
+
+Testlar:
+- Playwright, `order-route.spec.ts`:
+  - «S20 yakun: yetkazilgan buyurtma…» (1440 va 390): blok va matnlar (uz/ru), havolalar `/` va `/profil/buyurtmalar` (ruschada `/ru` va
+    `/ru/profil/buyurtmalar`), bosqichlar bor, kuryer, kod va xabar yo‘q. Mobilda karta xaritadan oldin va birinchi ekranda, desktop’da
+    xarita o‘ngda. Tugmalar ≥ 44 px, gorizontal aylantirish yo‘q. «Xaridni davom ettirish» → bosh sahifa.
+  - «S20 yakun: sahifa ochiq turganda «Yetkazildi»…» (390): xabar chiqadi, holat belgisi «Yetkazildi»ga o‘tadi, blok paydo bo‘ladi, karta
+    xaritadan oldinga o‘tadi; xabar pastki menyu ustida turadi va ~6 soniyada yo‘qoladi.
+- Playwright, `checkout.spec.ts`: E2E 3 (olib ketish, topshirildi) — blok bor, belgi «Topshirildi»; E2E 4 (bekor qilingan) — blok yo‘q.
+- Flutter, `stage3_test.dart` ('S20 va M7'):
+  - yetkazilgan buyurtma: blok, matnlar va tugmalar; karta xaritadan oldin, xarita oxirida; «Xaridni davom ettirish» → `/`;
+  - «Buyurtmalarim» → `/profile/orders`; ruscha matnlar;
+  - ochiq ekranda «Yo‘lda» → «Yetkazildi»: SnackBar, bitta tebranish, blok va belgi yangilanadi; yakuniy holatda yangilanish to‘xtaydi,
+    xabar takrorlanmaydi.
+- Flutter, `layout3_test.dart`: S20 `order_delivered` barcha o‘lchamlarda tekshiriladi.
+- Natijalar: Playwright to‘liq to‘plami — 1207/1207; lint, typecheck, build toza. Flutter — 459/459, analyze toza; S20 goldenlari
+  (`S20.png`, `S20_route.png`) o‘zgarmadi.

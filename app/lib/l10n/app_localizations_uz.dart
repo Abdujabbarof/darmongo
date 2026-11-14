@@ -2331,6 +2331,9 @@ class LUz extends L {
   String get orderContinue => 'Xaridni davom ettirish';
 
   @override
+  String get orderThanks => 'Rahmat! Sog‘ bo‘ling.';
+
+  @override
   String get orderAppTitle => 'Holatni ilovada kuzating';
 
   @override

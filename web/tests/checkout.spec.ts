@@ -151,8 +151,10 @@ test("E2E 3: Rx → yetkazish taqiqlanadi → olib ketish → admin: e-retsept v
   await admin.close();
 
   await page.goto(`/buyurtma/${id}`);
-  await expect(page.getByTestId("order-status")).toHaveText("Yetkazildi");
+  await expect(page.getByTestId("order-status")).toHaveText("Topshirildi"); // olib ketish — S23/S24 dagidek
   await expect(page.getByTestId("order-head")).toHaveText("Buyurtma berildi");
+  await expect(page.getByTestId("order-done")).toContainText("Rahmat! Sog‘ bo‘ling."); // jurnal §29
+  await expect(page.getByTestId("order-continue")).toBeVisible();
 });
 
 test("E2E 4: bekor qilish — qabul qilingan buyurtma; yig‘ish boshlangach — taqiqlanadi", async ({ page, context, baseURL }) => {
@@ -175,6 +177,7 @@ test("E2E 4: bekor qilish — qabul qilingan buyurtma; yig‘ish boshlangach —
   await page.getByTestId("cancel-confirm").click();
   await expect(page.getByTestId("order-head")).toHaveText("Buyurtma bekor qilindi");
   await expect(page.getByTestId("cancel-open")).toHaveCount(0);
+  await expect(page.getByTestId("order-done")).toHaveCount(0); // ✓ bloki faqat yetkazildi / berildi holatida
   expect((await orderStatus(page.request, token, id)).status).toBe("cancelled");
 
   // Filial yig‘ishni boshlagan (sahifa ochiq turganda) — S40b «endi bekor qilib bo‘lmaydi»

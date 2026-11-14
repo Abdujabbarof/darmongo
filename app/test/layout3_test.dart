@@ -247,7 +247,7 @@ Future<void> _order(_Run r) async {
     await r.open('/cart/order/$id/accepted', env: _env());
     await r.scrollAll('S19 #$id');
   }
-  for (final (id, fx) in [(346, 'order_pickup'), (347, 'order_transit'), (347, 'order_delivery_ready'), (348, 'order_rx_ready'), (346, 'order_cancelled')]) {
+  for (final (id, fx) in [(346, 'order_pickup'), (347, 'order_transit'), (347, 'order_delivery_ready'), (348, 'order_rx_ready'), (350, 'order_delivered'), (346, 'order_cancelled')]) {
     await r.open('/profile/order/$id', env: _env(api: FakeApi(extra: {'GET /orders/$id': FakeApi.fx(fx)})));
     await r.scrollAll('S20 $fx');
   }

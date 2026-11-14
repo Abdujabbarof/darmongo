@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_map/flutter_map.dart';
@@ -474,6 +475,83 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is PolylineLayer), findsNothing);
       expect(courierMarker(tester).point, LatLng((c['lat'] as num).toDouble(), (c['lng'] as num).toDouble()));
       await reveal(tester, find.byKey(const ValueKey('courier')));
+    });
+
+    // Yakun (jurnal §29): yetkazildi — ✓, «Rahmat!», «Xaridni davom ettirish» (bosh sahifa), «Buyurtmalarim»; karta tepada, xarita oxirida.
+    Finder inDone(String text) => find.descendant(of: find.byKey(const ValueKey('order-done')), matching: find.text(text));
+
+    testWidgets('S20 yakun: yetkazilgan buyurtma — ✓, «Rahmat!», tugmalar; karta xaritadan oldin', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: TestEnv(token: 'test-token'), initial: '/profile/order/350');
+      expect(find.byKey(const ValueKey('order-done')), findsOneWidget);
+      expect(inDone(l.orderHeadDelivered), findsOneWidget);
+      expect(inDone(l.orderThanks), findsOneWidget);
+      expect(inDone(l.orderContinue), findsOneWidget);
+      expect(inDone(l.accountOrders), findsOneWidget);
+      expect(find.byKey(const ValueKey('order-done-toast')), findsNothing); // ochilganda allaqachon yetkazilgan — xabar yo‘q
+      expect(find.byKey(const ValueKey('track-code')), findsNothing);
+      expect(find.byType(Timeline), findsOneWidget); // bosqichlar blok ostida qoladi
+      // Birinchi ekranda: blok va ikkala tugma; xarita ro‘yxat oxirida (sayt mobil tartibi)
+      expect(tester.getRect(find.byKey(const ValueKey('order-list'))).bottom, lessThan(844 - 34));
+      final pos = tester.state<ScrollableState>(_v.first).position;
+      final cardAt = pos.pixels + tester.getRect(find.byKey(const ValueKey('order-done'))).top;
+      await reveal(tester, find.byKey(const ValueKey('track-map')));
+      expect(pos.pixels + tester.getRect(find.byKey(const ValueKey('track-map'))).top, greaterThan(cardAt));
+      expect(tester.takeException(), isNull);
+
+      // «Xaridni davom ettirish» — bosh sahifa
+      pos.jumpTo(0);
+      await settle(tester);
+      await tapKey(tester, 'order-continue');
+      expect(routerOf(tester).state.uri.path, '/');
+    });
+
+    testWidgets('S20 yakun: «Buyurtmalarim» — buyurtmalar ro‘yxati; ruscha matnlar', (tester) async {
+      setPhone(tester);
+      await pumpApp(tester, env: TestEnv(token: 'test-token'), initial: '/profile/order/350');
+      await tapKey(tester, 'order-list');
+      expect(routerOf(tester).state.uri.path, '/profile/orders');
+
+      final ru = LRu();
+      await pumpApp(tester, env: TestEnv(token: 'test-token', prefs: {'dg_lang': 'ru'}), initial: '/profile/order/350');
+      expect(inDone(ru.orderHeadDelivered), findsOneWidget);
+      expect(inDone(ru.orderThanks), findsOneWidget);
+      expect(inDone(ru.orderContinue), findsOneWidget);
+      expect(inDone(ru.accountOrders), findsOneWidget);
+    });
+
+    testWidgets('S20 yakun: ochiq ekranda «Yetkazildi»ga o‘tsa — tebranish, qisqa xabar, blok va belgi yangilanadi', (tester) async {
+      setPhone(tester);
+      final haptics = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final delivered = jsonDecode(FakeApi.fixture('order_delivered')) as Map<String, dynamic>;
+      delivered['id'] = 347;
+      var n = 0;
+      final api = FakeApi(extra: {'GET /orders/347': (RequestOptions o) => ++n == 1 ? FakeApi.fixture('order_transit') : jsonEncode(delivered)});
+      await pumpApp(tester, env: TestEnv(api: api, token: 'test-token'), initial: '/profile/order/347');
+      expect(find.byKey(const ValueKey('order-done')), findsNothing);
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusInTransit)), findsOneWidget);
+
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      final toast = find.byKey(const ValueKey('order-done-toast'));
+      expect(toast, findsOneWidget);
+      expect(find.descendant(of: toast, matching: find.text(l.orderHeadDelivered)), findsOneWidget);
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      expect(find.byKey(const ValueKey('order-done')), findsOneWidget);
+      expect(find.byKey(const ValueKey('courier')), findsNothing);
+      expect(find.descendant(of: find.byKey(const ValueKey('order-status')), matching: find.text(l.orderStatusDelivered)), findsOneWidget);
+
+      // Yakuniy holatda yangilanish to‘xtaydi — xabar va tebranish takrorlanmaydi; xabar 6 soniyada yo‘qoladi
+      await tester.pump(OrderTrackScreen.interval);
+      await settle(tester);
+      expect(n, 2);
+      expect(haptics, hasLength(1));
+      expect(toast, findsNothing);
     });
 
     testWidgets('M7: bekor qilish → holat «Bekor qilindi»', (tester) async {

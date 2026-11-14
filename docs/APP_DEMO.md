@@ -26,15 +26,24 @@ Tezlikni admin panelda o‘zgartirish mumkin: **Sozlamalar → «Avto-demo»** �
 4. APK’ni telefonga o‘tkazib o‘rnating (yuqoridagi 2-qadam). Admin panel — Mac’da `http://localhost:3000/admin`.
    Mac’ning manzili o‘zgarsa (boshqa Wi‑Fi, router qayta yoqilgan) — APK’ni yangi manzil bilan qayta yig‘ing.
 
-**iPhone** (iOS 15+, Mac va Xcode kerak; bepul Apple ID yetadi, imzo 7 kun amal qiladi — uchrashuvdan 1–2 kun oldin qayta o‘rnating):
+**iPhone** (iOS 17 yoki yangiroq; Mac va Xcode kerak — Xcode 27 iOS 16 va eskiroq qurilmalarga o‘rnata olmaydi; bepul Apple ID yetadi,
+imzo 7 kun amal qiladi — uchrashuvdan 1–2 kun oldin qayta o‘rnating). Hozircha ilova Mac’dagi serverga Wi‑Fi orqali ulanadi: avval
+yuqoridagi «Lokal sinov»ning 1–2-qadamlari (`docker compose up -d db api` va Mac manzili).
 1. iPhone’ni Mac’ga kabel bilan ulang, iPhone’da «Ishonish» ni bosing. iPhone’da: Sozlamalar → Maxfiylik va xavfsizlik → Dasturchi rejimi → yoqing (qayta yuklanadi).
 2. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida: `open ios/Runner.xcworkspace`.
 3. Xcode’da: chapda **Runner** → **Signing & Capabilities** → **Team**: Apple ID’ingizni qo‘shing (Add Account…) va tanlang.
-   Bundle Identifier band deb chiqsa — oxiriga harf qo‘shing (masalan `uz.darmongo.app.demo`).
-4. Yuqorida qurilma sifatida iPhone’ni tanlang. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida:
-   `flutter run --release --dart-define=API_BASE_URL=https://darmongo.uz -d <iPhone nomi>`
-   (qurilmalar ro‘yxati: `flutter devices`).
+   Bundle Identifier band deb chiqsa — oxiriga harf qo‘shing (masalan `uz.darmongo.app.demo`). Bu sozlama faqat shu Mac uchun —
+   `ios/Runner.xcodeproj/project.pbxproj` dagi o‘zgarishni git’ga qo‘shmang.
+4. Mac terminalida, `~/Desktop/DarmonGo/app` papkasida — yig‘ish va o‘rnatish:
+   - `flutter build ios --release --dart-define=API_BASE_URL=http://<manzil>:8080`
+   - `xcrun devicectl list devices` — iPhone’ning identifikatori (Identifier ustuni);
+   - `xcrun devicectl device install app --device <identifikator> build/ios/iphoneos/Runner.app`
 5. Birinchi ochilishda iPhone «Ishonchsiz dasturchi» desa: Sozlamalar → Umumiy → VPN va qurilma boshqaruvi → Apple ID’ingiz → «Ishonish».
+6. Ilova serverga birinchi marta ulanayotganda iOS mahalliy tarmoqqa ruxsat so‘raydi → «Ruxsat berish». Rad etilgan bo‘lsa: Sozlamalar →
+   Maxfiylik va xavfsizlik → Mahalliy tarmoq → DarmonGo → yoqing. HTTP manzilga ulanish `Info.plist` da ruxsat etilgan
+   (`NSAllowsLocalNetworking`).
+   Mac’ning manzili o‘zgarsa — 4-qadamni yangi manzil bilan qaytaring. darmongo.uz’da API ochilgach (jurnal §20) `API_BASE_URL=https://darmongo.uz`
+   bilan yig‘ish mumkin.
 
 ## 2. Hisoblar
 

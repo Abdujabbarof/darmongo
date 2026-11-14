@@ -3,6 +3,7 @@ import { pointAlong, routeFromOsrm, type LatLng } from "../lib/route";
 import { API, login } from "./helpers";
 
 // S20 — kuryer yo‘li (jurnal §26): marshrut `/api/order-route/{id}` (OSRM), kuryer yo‘l bo‘ylab, «Filial»/«Uy» yorliqlari doim.
+// S20 — yakun (jurnal §29): yetkazildi / berildi — ✓, «Rahmat!», «Xaridni davom ettirish» va «Buyurtmalarim»; ochiq sahifada — qisqa xabar.
 // Marshrut xizmati testda soxtalashtiriladi (tarmoqqa bog‘liq bo‘lmasin); buyurtma qo‘lda boshqariladi (`auto_demo: false`).
 
 const randomPhone = () => `+99894${String(Math.floor(1_000_000 + Math.random() * 8_999_999))}`;
@@ -185,4 +186,100 @@ test("S20 yo‘l: marshrut xizmati javob bermasa — chiziqsiz, kuryer ko‘rina
 
   const r = await page.request.get(`${API}/orders/${o.id}`, { headers: { Authorization: `Bearer ${token}` } });
   await setStatus(page.request, staff, o.id, "delivered", ((await r.json()) as Ord).handover_code);
+});
+
+/** Topshirish kodi bilan «Yetkazildi» (kuryer kodni mijozdan oladi). */
+async function deliver(req: APIRequestContext, token: string, staff: string, id: number) {
+  const r = await req.get(`${API}/orders/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+  await setStatus(req, staff, id, "delivered", ((await r.json()) as Ord).handover_code);
+}
+
+async function box(page: Page, selector: string) {
+  const b = await page.locator(selector).first().boundingBox();
+  if (!b) throw new Error(`topilmadi: ${selector}`);
+  return b;
+}
+
+for (const w of [1440, 390]) {
+  test(`S20 yakun: yetkazilgan buyurtma — ✓, «Rahmat!», davom ettirish va buyurtmalarim (uz/ru) — ${w}px`, async ({ page, context, baseURL }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: w, height: 900 });
+    const token = await login(context, baseURL!, randomPhone());
+    const staff = await staffToken(page.request);
+    const o = await inTransitOrder(page.request, token, staff);
+    await deliver(page.request, token, staff, o.id);
+
+    await page.goto(`/buyurtma/${o.id}`);
+    const done = page.getByTestId("order-done");
+    await expect(done).toBeVisible();
+    await expect(page.getByTestId("order-head")).toHaveText("Buyurtma yetkazildi");
+    await expect(done).toContainText("Rahmat! Sog‘ bo‘ling.");
+    await expect(page.getByTestId("order-continue")).toHaveText("Xaridni davom ettirish");
+    await expect(page.getByTestId("order-continue")).toHaveAttribute("href", "/");
+    await expect(page.getByTestId("order-list")).toHaveText("Buyurtmalarim");
+    await expect(page.getByTestId("order-list")).toHaveAttribute("href", "/profil/buyurtmalar");
+    await expect(page.getByTestId("timeline")).toBeVisible(); // bosqichlar blok ostida qoladi
+    await expect(page.getByTestId("courier")).toHaveCount(0);
+    await expect(page.getByTestId("track-code")).toHaveCount(0);
+    await expect(page.getByTestId("order-done-toast")).toHaveCount(0); // ochilganda allaqachon yetkazilgan — xabar yo‘q
+
+    // Joylashuv: mobilda karta xaritadan oldin (birinchi ekranda), desktop’da — chapda, xarita o‘ngda
+    const card = await box(page, '[data-testid="order-done"]');
+    const map = await box(page, ".leaflet-container");
+    if (w < 1024) {
+      expect(card.y + card.height).toBeLessThan(map.y);
+      expect(card.y + card.height).toBeLessThan(900);
+    } else {
+      expect(card.x + card.width).toBeLessThan(map.x);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    for (const id of ["order-continue", "order-list"]) expect((await page.getByTestId(id).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+    // «Xaridni davom ettirish» — bosh sahifa
+    await page.getByTestId("order-continue").click();
+    await expect(page).toHaveURL(new RegExp(`^${baseURL}/?$`));
+
+    // Ruscha (NEXT_LOCALE cookie o‘rnatiladi — shuning uchun oxirida)
+    await page.goto(`/ru/buyurtma/${o.id}`);
+    await expect(page.getByTestId("order-head")).toHaveText("Заказ доставлен");
+    await expect(page.getByTestId("order-done")).toContainText("Спасибо! Будьте здоровы!");
+    await expect(page.getByTestId("order-continue")).toHaveText("Продолжить покупки");
+    await expect(page.getByTestId("order-continue")).toHaveAttribute("href", "/ru");
+    await expect(page.getByTestId("order-list")).toHaveText("Мои заказы");
+    await expect(page.getByTestId("order-list")).toHaveAttribute("href", "/ru/profil/buyurtmalar");
+
+  });
+}
+
+test("S20 yakun: sahifa ochiq turganda «Yetkazildi» — qisqa xabar, blok va tugmalar paydo bo‘ladi — 390px", async ({ page, context, baseURL }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const token = await login(context, baseURL!, randomPhone());
+  const staff = await staffToken(page.request);
+  const o = await inTransitOrder(page.request, token, staff);
+  await page.route(`**/api/order-route/${o.id}`, (r) => r.fulfill({ status: 503, json: { error: "routing_unavailable" } }));
+
+  await page.goto(`/buyurtma/${o.id}`);
+  await expect(page.getByTestId("courier")).toBeVisible();
+  await expect(page.getByTestId("order-status")).toHaveText("Yo‘lda");
+  await expect(page.getByTestId("order-done")).toHaveCount(0);
+  // Yo‘lda: xarita kartadan oldin (o‘zgarmagan tartib)
+  expect((await box(page, ".leaflet-container")).y).toBeLessThan((await box(page, '[data-testid="order-head"]')).y);
+
+  await deliver(page.request, token, staff, o.id);
+  const toast = page.getByTestId("order-done-toast");
+  await expect(toast).toBeVisible({ timeout: 20_000 }); // 10 soniyalik yangilanish
+  await expect(toast).toHaveText("Buyurtma yetkazildi");
+  await expect(page.getByTestId("order-status")).toHaveText("Yetkazildi"); // sarlavha ostidagi belgi ham jonli
+  await expect(page.getByTestId("order-done")).toBeVisible();
+  await expect(page.getByTestId("order-continue")).toBeVisible();
+  await expect(page.getByTestId("courier")).toHaveCount(0);
+  const card = await box(page, '[data-testid="order-done"]');
+  expect(card.y + card.height).toBeLessThan((await box(page, ".leaflet-container")).y);
+  // Xabar pastki menyu ustida, tugmalarni to‘smaydi va ~6 soniyada yo‘qoladi
+  const t = (await toast.boundingBox())!;
+  const nav = (await page.locator("[data-bottom-nav]").boundingBox())!;
+  expect(t.y + t.height).toBeLessThanOrEqual(nav.y);
+  await expect(toast).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByTestId("order-done")).toBeVisible();
 });

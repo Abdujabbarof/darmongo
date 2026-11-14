@@ -1,9 +1,13 @@
 // S20 — Buyurtmani kuzatish: GET /orders/{id} har 10 soniyada (yakuniy holatda to‘xtaydi), ilova qayta ochilganda ham.
 // Yo‘lda: kuryer yo‘li ko‘chalar bo‘ylab (`core/routing.dart`, bir marta); simulyatsiyada kuryer shu chiziq bo‘ylab `progress` ulushida.
 // Marshrut xizmati javob bermasa — chiziqsiz, kuryer backend bergan nuqtada.
+// Yetkazildi / berildi (jurnal §29): holat kartasi tepada — ✓, «Rahmat!», «Xaridni davom ettirish» (bosh sahifa) va «Buyurtmalarim»;
+// xarita ro‘yxat oxirida (sayt mobil tartibi). Ekran ochiq turganda holat «Yetkazildi»ga o‘tsa — yengil tebranish va qisqa xabar.
 // Sayt `app/[locale]/(site)/buyurtma/[id]/page.tsx` + `components/order/OrderTracker.tsx`; M7 — `cancel_sheet.dart`.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -49,6 +53,14 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    // Yangilanishda «Yetkazildi»ga o‘tdi (avval yakuniy bo‘lmagan holat ko‘rilgan) — ochilganda allaqachon yetkazilgan bo‘lsa xabar yo‘q.
+    ref.listen(orderProvider(widget.id), (prev, next) {
+      final was = prev?.value?.status;
+      final o = next.value;
+      if (was == null || was.isFinal || o == null || o.status != OrderStatus.delivered) return;
+      HapticFeedback.lightImpact();
+      _doneToast(context, orderHead(l, o));
+    });
     return Scaffold(
       appBar: InnerAppBar(title: l.orderTrackTitle),
       body: OrderAutoRefresh(id: widget.id, child: OrderLoader(id: widget.id, builder: (o) => _content(context, l, o))),
@@ -75,6 +87,18 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
         MapPinData(id: 'courier', lat: courierAt.latitude, lng: courierAt.longitude, label: l.orderPinCourier, active: true, kind: PinKind.courier),
     ];
     const gap = SizedBox(height: 16);
+    final done = o.status == OrderStatus.delivered;
+    final map = SizedBox(
+      height: 300,
+      child: AppMap(key: const ValueKey('track-map'), pins: pins, route: path, fit: true, labels: true, semanticLabel: l.orderMapLabel),
+    );
+    final head = Semantics(
+      liveRegion: true,
+      child: Text(orderHead(l, o),
+          key: const ValueKey('order-head'),
+          textAlign: done ? TextAlign.center : TextAlign.start,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DG.ink, height: 24 / 18)),
+    );
 
     return RefreshIndicator(
       color: DG.primaryD,
@@ -87,17 +111,46 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
           const SizedBox(height: 10),
           Align(alignment: Alignment.centerLeft, child: StatusBadge(order: o)),
           const SizedBox(height: 20),
-          SizedBox(height: 300, child: AppMap(key: const ValueKey('track-map'), pins: pins, route: path, fit: true, labels: true, semanticLabel: l.orderMapLabel)),
-          const SizedBox(height: 20),
+          if (!done) ...[map, const SizedBox(height: 20)],
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: DG.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(orderHead(l, o), key: const ValueKey('order-head'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DG.ink, height: 24 / 18)),
-              ),
-              if (!fin || o.status == OrderStatus.delivered) ...[const SizedBox(height: 24), Timeline(order: o)],
+              if (done) ...[
+                Column(key: const ValueKey('order-done'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Center(
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: const BoxDecoration(color: DG.primary, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: const DGIcon('check', size: 28, strokeWidth: 2.6, color: DG.ink),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  head,
+                  const SizedBox(height: 4),
+                  Text(l.orderThanks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: DG.ink2, height: 20 / 14)),
+                  const SizedBox(height: 20),
+                  DGButton(key: const ValueKey('order-continue'), label: l.orderContinue, height: 52, expand: true, onPressed: () => context.go('/')),
+                  const SizedBox(height: 12),
+                  DGButton(
+                    key: const ValueKey('order-list'),
+                    label: l.accountOrders,
+                    kind: ButtonKind.outline,
+                    height: 52,
+                    expand: true,
+                    onPressed: () => context.go('/profile/orders'),
+                  ),
+                ]),
+                const SizedBox(height: 24),
+                const Divider(height: 1, thickness: 1, color: DG.line),
+                const SizedBox(height: 24),
+                Timeline(order: o),
+              ] else ...[
+                head,
+                if (!fin) ...[const SizedBox(height: 24), Timeline(order: o)],
+              ],
               if (!delivery && o.status == OrderStatus.ready && o.pickupDeadline != null) ...[
                 const SizedBox(height: 8),
                 Text(l.orderHoldUntil(formatTime(o.pickupDeadline!)), style: const TextStyle(fontSize: 13, color: DG.ink2)),
@@ -175,8 +228,33 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
             gap,
             DGButton(label: l.orderHelp, kind: ButtonKind.outline, height: 52, expand: true, onPressed: () => launchUrl(Uri.parse(telHref(phone)))),
           ],
+          if (done) ...[const SizedBox(height: 20), map],
         ],
       ),
     );
   }
+}
+
+/// Holat «Yetkazildi»ga o‘tganda — siyoh fonda qisqa xabar, 6 soniya (sayt `order-done-toast`, uslub — `addToCart`).
+void _doneToast(BuildContext context, String text) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(SnackBar(
+    key: const ValueKey('order-done-toast'),
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: DG.ink,
+    elevation: 6,
+    duration: const Duration(seconds: 6),
+    margin: const EdgeInsets.fromLTRB(DG.pad, 0, DG.pad, 16),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    content: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Row(children: [
+        const DGIcon('check', size: 18, strokeWidth: 2.4, color: DG.primary),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: DG.white))),
+      ]),
+    ),
+  ));
 }

@@ -4087,6 +4087,12 @@ abstract class L {
   /// **'Xaridni davom ettirish'**
   String get orderContinue;
 
+  /// No description provided for @orderThanks.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rahmat! Sog‘ bo‘ling.'**
+  String get orderThanks;
+
   /// No description provided for @orderAppTitle.
   ///
   /// In uz, this message translates to:
