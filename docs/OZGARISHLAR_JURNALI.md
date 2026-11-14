@@ -781,8 +781,8 @@ Foydalanuvchi (§29 dan keyingi taklifga javob): bekor qilingan buyurtma sahifas
     ru «деньги возвращены»).
 - Dizayn aniqligi: dizaynda «pul qaytarildi» matni yo‘q. Matn M7 oynasidagi «Onlayn to‘langan pul kartangizga qaytariladi» va mavjud
   «To‘langan — …» qatori uslubida yozildi.
-- Backend o‘zgarmadi. Filial bekor qilganda backend sababni (`cancel_reason`) ham qaytaradi, lekin u erkin o‘zbekcha matn; mijozga
-  ko‘rsatilmaydi.
+- Backend o‘zgarmadi. Filial bekor qilganda backend sababni (`cancel_reason`) ham qaytaradi, lekin u xodim yozgan erkin matn
+  (bir tilda). Mijozga ko‘rsatilmaydi — foydalanuvchi qarori (14.11): hozircha kerak emas.
 
 Testlar:
 - Playwright, `order-route.spec.ts`:
