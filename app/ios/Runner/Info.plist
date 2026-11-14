@@ -4,6 +4,8 @@
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Eng yaqin DarmonGo filialini topish va yetkazish manzilini aniqlash uchun.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sinov rejimida shu Wi‑Fi tarmog‘idagi kompyuterdagi DarmonGo serveriga ulanish uchun.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
