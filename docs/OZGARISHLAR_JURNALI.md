@@ -829,5 +829,7 @@ Foydalanuvchi joylashni so‘radi: sayt va telefondagi ilova server bilan ishlas
   `/swagger` tashqaridan yopiq (404); serverdagi boshqa saytlar odatdagidek javob beradi.
 - Ilova: iOS release `--dart-define=API_BASE_URL=https://darmongo.uz` bilan yig‘ilib, foydalanuvchining iPhone’iga o‘rnatildi; Android APK
   ham yig‘ildi (repoga kirmaydi). §20 dagi «APK serverga ulanmaydi» muammosi yopildi.
+- Integratsiya testlari (Android emulyator, lokal backend) qayta ishga tushirildi: `purchase_test.dart` 1–3 — 3/3 (§20 dagi ochiq
+  masala yopildi: yordamchilar `support.dart` ga ko‘chirilgandan keyin birinchi marta), `cabinet_test.dart` 4–6 — 3/3.
 - Ochiq: `ROUTING_URL` bo‘sh — S20 marshruti OSRM demo serveridan (faqat sinov uchun). Haqiqiy SMS va to‘lov hozircha kerak emas
   (foydalanuvchi qarori). Server OS yangilanishlari va qayta yuklashni server egasi hal qiladi.
