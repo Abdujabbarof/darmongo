@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api/client";
 import type { Branch } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { branchDisplayName as displayName, formatKm, shortBranchName } from "@/lib/format";
+import { branchDisplayName as displayName, formatKm, shortBranchName, yandexRouteUrl } from "@/lib/format";
 import { locate } from "@/lib/geo";
 import { Map } from "@/components/site/Map";
 import { MapCardClose, MapHint, mapCardClass } from "@/components/site/MapCard";
@@ -264,7 +264,8 @@ export function BranchActions({ b }: { b: Branch }) {
         {chosen ? t("chosen") : t("choose")}
       </Button>
       <a
-        href={`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`}
+        // Yandex Xaritalar — S19 / S20 dagi «Yandex’da yo‘l» bilan bir xil (oldin Google Maps edi; jurnal W-58)
+        href={yandexRouteUrl(b.lat, b.lng)}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line2 bg-white px-6 text-[15px] font-bold hover:border-ink3 tab:min-h-[50px]"

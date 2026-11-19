@@ -746,6 +746,8 @@
     "headArrive": "Приедет примерно к {time}",
     "headReadyAt": "Будет готов примерно к {time}",
     "holdUntil": "Хранится до {time}",
+    "yandexRoute": "Маршрут в Яндексе",
+    "newTab": "(в новом окне)",
     "pinBranch": "Филиал",
     "pinCourier": "Курьер",
     "mapLive": "Местоположение курьера обновляется на карте",

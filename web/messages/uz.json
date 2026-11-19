@@ -746,6 +746,8 @@
     "headArrive": "Taxminan {time} da yetib keladi",
     "headReadyAt": "Taxminan {time} da tayyor bo‘ladi",
     "holdUntil": "{time} gacha saqlanadi",
+    "yandexRoute": "Yandex’da yo‘l",
+    "newTab": "(yangi oynada)",
     "pinBranch": "Filial",
     "pinCourier": "Kuryer",
     "mapLive": "Kuryer joylashuvi xaritada jonli ko‘rsatiladi",

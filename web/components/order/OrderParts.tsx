@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Order, OrderStatus } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatPrice, formatTime } from "@/lib/format";
+import { formatPrice, formatTime, yandexRouteUrl } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 
 // Buyurtma bloklari (S19, S20; 4-bosqichda S24 ham) — server va brauzer komponentlari uchun umumiy.
@@ -105,6 +105,27 @@ export function Timeline({ order }: { order: Order }) {
   );
 }
 
+/** Filialgacha yo‘l (S19, S20 — olib ketish; foydalanuvchi talabi, jurnal W-57): Yandex Xaritalar, yangi oynada. */
+export function RouteLink({ lat, lng, className }: { lat: number; lng: number; className?: string }) {
+  const t = useTranslations("order");
+  return (
+    <a
+      href={yandexRouteUrl(lat, lng)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        "tap-44 relative inline-flex items-center gap-1.5 text-sm font-semibold text-primary-d underline underline-offset-2 hover:text-ink",
+        className,
+      )}
+      data-testid="route-link"
+    >
+      <Icon name="pin" size={16} className="shrink-0" />
+      {t("yandexRoute")}
+      <span className="sr-only">{t("newTab")}</span>
+    </a>
+  );
+}
+
 /** Buyurtma tafsilotlari: manzil / filial, to‘lov, qatorlar, jami. */
 export function OrderDetails({ order, names }: { order: Order; names?: Record<number, string> }) {
   const t = useTranslations("order");
@@ -132,6 +153,11 @@ export function OrderDetails({ order, names }: { order: Order; names?: Record<nu
         <div>
           <dt className="text-xs text-ink2">{order.fulfillment === "delivery" ? t("address") : t("branch")}</dt>
           <dd className="mt-1">{place}</dd>
+          {order.fulfillment === "pickup" && !FINAL.includes(order.status) && (
+            <dd className="mt-2">
+              <RouteLink lat={order.branch.lat} lng={order.branch.lng} />
+            </dd>
+          )}
         </div>
         <div>
           <dt className="text-xs text-ink2">{t("payment")}</dt>

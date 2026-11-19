@@ -1007,3 +1007,34 @@ Testlar:
     - faqat lokal API’da (localhost / 127.0.0.1); faol buyurtmalarga tegilmaydi.
   - Birinchi ishga tushirishda 24 filialga 79 ta qator kirim qilindi.
 - Natijalar: lint, typecheck, build — toza; Playwright 1218/1218 (20.11).
+
+## 34. Sayt — olib ketish: «Yandex’da yo‘l», 20.11.2026
+
+Foydalanuvchi: olib ketish sahifasida mijoz filialgacha yo‘lni Yandex orqali ocha olsin — saytdagi xarita bilan yo‘l topib bo‘lmaydi.
+
+Qaror (foydalanuvchi tanlovi — «Yandex Xaritalar»):
+- Havola: `https://yandex.uz/maps/?rtext=~{lat},{lng}&rtt=auto` — joriy joydan filialgacha marshrut.
+  - Telefonda Yandex Xaritalar ilovasi bo‘lsa — ilovada, bo‘lmasa — brauzerda; kompyuterda ham ishlaydi.
+  - Yangi oynada (`target=_blank`, `rel="noopener noreferrer"`), ekran o‘quvchiga «(yangi oynada)».
+- Joylar (faqat olib ketish buyurtmasi):
+  - S19 — filial manzili ostida;
+  - S20 — buyurtma yakunlanmagan bo‘lsa, «Buyurtma tafsilotlari»dagi filial ostida.
+  - Yetkazishda ko‘rsatilmaydi.
+- S29 «Yo‘nalish olish» — Google Maps o‘rniga shu Yandex havolasi: saytda yo‘l uchun bitta xizmat.
+- Matnlar: `order.yandexRoute` («Yandex’da yo‘l» / «Маршрут в Яндексе»), `order.newTab`.
+- Ilova (`app/`) uchun: keyingi bosqichda xuddi shu havola tashqi ilovada (`url_launcher`).
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-57 | S19, S20 (olib ketish) | «Yandex’da yo‘l» havolasi (dizaynda yo‘q) | Foydalanuvchi talabi |
+| W-58 | S29 | «Yo‘nalish olish» — Yandex Xaritalar (oldin Google Maps) | W-57 bilan bir xil xizmat |
+
+Serverdagi mahsulot nomlari (ochiq savol):
+- darmongo.uz katalogida (17 458 ta, hamkor yuklagan) `name` va `name_ru` bir xil — ruscha.
+  Shuning uchun o‘zbekcha sahifada ham dori nomi ruscha chiqadi; lokal demo ma’lumotda nomlar alohida.
+- Kod emas, ma’lumot masalasi: `name` ga o‘zbekcha nom yozilsa, sayt uni darhol ko‘rsatadi.
+- Tavsiya: hozircha shunday qoldirish; o‘zbekcha nomlar kerak bo‘lsa — hamkor bilan kelishiladi.
+
+Testlar:
+- `checkout.spec.ts`: «S19/S20/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo‘q, yangi oynada».
+- Natijalar: lint, typecheck, build — toza; Playwright 1219/1219.

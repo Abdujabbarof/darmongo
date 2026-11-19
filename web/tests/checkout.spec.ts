@@ -243,6 +243,32 @@ test("S21b: SMS kod kataklari markazda — 390 va 1440 px", async ({ page }) => 
   }
 });
 
+// Olib ketish (20.11, jurnal §34, W-57, W-58): filialgacha yo‘l — Yandex Xaritalar, yangi oynada.
+// S19 va S20 da faqat olib ketish buyurtmasida (yetkazishda yo‘q); S29 «Yo‘nalish olish» ham Yandex.
+const YANDEX_ROUTE = /^https:\/\/yandex\.uz\/maps\/\?rtext=~\d+\.\d+,\d+\.\d+&rtt=auto$/;
+test("S19/S20/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo‘q, yangi oynada", async ({ page, baseURL }) => {
+  for (const w of [390, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const path of ["/buyurtma/{order}/qabul-qilindi", "/buyurtma/{order}"]) {
+      await page.goto(await prepare(page, "order-pickup", baseURL!, path));
+      const link = page.getByTestId("route-link");
+      await expect(link, `${path} @${w}`).toBeVisible();
+      await expect(link).toHaveAttribute("href", YANDEX_ROUTE);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toContainText("Yandex’da yo‘l");
+      await page.goto(await prepare(page, "order-delivery", baseURL!, path));
+      // Sahifa bloki chizilgach tekshiramiz (S20 tafsilotlari brauzerda chiziladi)
+      await expect(page.getByTestId(path.endsWith("qabul-qilindi") ? "track-order" : "order-details")).toBeVisible();
+      await expect(page.getByTestId("route-link"), `${path} @${w}: yetkazishda yo‘q`).toHaveCount(0);
+    }
+  }
+  await page.goto("/dorixonalar/1");
+  await expect(page.getByRole("link", { name: /Yo‘nalish olish/ })).toHaveAttribute("href", YANDEX_ROUTE);
+  await page.goto("/ru/dorixonalar/1");
+  await expect(page.getByRole("link", { name: /Построить маршрут/ })).toHaveAttribute("href", YANDEX_ROUTE);
+});
+
 test("S15/S40b: hududdan tashqari manzil — olib ketishga o‘tish", async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await login(context, baseURL!);

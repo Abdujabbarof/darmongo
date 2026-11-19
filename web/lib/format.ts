@@ -42,6 +42,11 @@ export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
+/** Filialgacha yo‘l — Yandex Xaritalar: joriy joydan `lat,lng` gacha (telefonda ilova bo‘lsa — ilovada; jurnal W-57). */
+export function yandexRouteUrl(lat: number, lng: number): string {
+  return `https://yandex.uz/maps/?rtext=~${lat},${lng}&rtt=auto`;
+}
+
 /** Kategoriya yoki mahsulot nomi tanlangan tilda. */
 export function catName(c: { name_uz: string; name_ru: string }, locale: string): string {
   return locale === "ru" && c.name_ru ? c.name_ru : c.name_uz;

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { formatTime, shortBranchName } from "@/lib/format";
 import { getOrder } from "@/lib/order-server";
-import { CodeBoxes } from "@/components/order/OrderParts";
+import { CodeBoxes, RouteLink } from "@/components/order/OrderParts";
 import { StepsBar } from "@/components/checkout/Parts";
 import { Map } from "@/components/site/Map";
 import { buttonClass } from "@/components/ui/Button";
@@ -46,6 +46,7 @@ export default async function AcceptedPage({ params }: P) {
         <section className="mt-8 rounded-[22px] border border-line p-5 tab:p-6">
           <h2 className="text-[17px] font-bold">{pickup ? t("pickupAt", { branch }) : t("deliveryTo")}</h2>
           <p className="mt-1.5 text-[13px] text-ink2">{pickup ? order.branch.address : order.address}</p>
+          {pickup && <RouteLink lat={order.branch.lat} lng={order.branch.lng} className="mt-2" />}
           <ul className="mt-4 space-y-3 text-sm">
             <li className="flex items-center gap-2.5">
               <Icon name="clock" size={16} className="text-primary-d" />
