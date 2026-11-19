@@ -144,14 +144,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   </li>
                 ))}
               </ul>
-              <ul className="grid grid-cols-4 gap-2 tab:gap-4 desk:grid-cols-6 wide:grid-cols-8">
-                {home.brands.slice(0, 8).map((b, i) => (
-                  <li key={b.name} className={i >= 6 ? "hidden wide:block" : i >= 4 ? "hidden desk:block" : undefined}>
+              {/* 8 ta brend hamma o‘lchamda: mobil va planshetda 4×2, desktop’da bir qatorda (oldin mobilda 4 tasi, qolgani yashirin edi) */}
+              <ul className="grid grid-cols-4 gap-2 tab:gap-4 desk:grid-cols-8">
+                {home.brands.slice(0, 8).map((b) => (
+                  <li key={b.name}>
                     <Link
                       href={`/brendlar/${seg(b.name)}`}
-                      className="flex h-12 items-center justify-center rounded-2xl border border-line px-1.5 text-center text-xs font-semibold text-ink2 hover:border-line2 hover:text-ink tab:h-16 tab:text-sm"
+                      className="flex h-12 items-center justify-center rounded-2xl border border-line px-1 text-center text-[11px] font-semibold text-ink2 hover:border-line2 hover:text-ink min-[390px]:px-1.5 min-[390px]:text-xs tab:h-16 tab:text-sm"
                     >
-                      {/* Uzun so‘z («Прокладки») katakdan chiqib kesilmasin — kerak bo‘lsa ikkinchi qatorga o‘tadi */}
+                      {/* 360–389 px da katak 76 px: 11 px yozuv bilan «Akvadetrim» sig‘adi. Juda uzun so‘z katakdan chiqmasin —
+                          oxirgi chora sifatida ikkinchi qatorga o‘tadi */}
                       <span className="line-clamp-2 [overflow-wrap:anywhere]">{b.name}</span>
                     </Link>
                   </li>

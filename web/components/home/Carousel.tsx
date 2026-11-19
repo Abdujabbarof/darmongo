@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 /**
  * Gorizontal karusel (scroll-snap). Karta kengligi: ko‘rinadigan kartalar soni 5 (≥ 1280) / 4 (≥ 1024) / 3 (≥ 600) / 2.
  * Strelkalar desktopda konteyner chetidan tashqarida (dizayndagidek), chetga yetganda o‘chadi.
+ * Balandligi — karta rasmining markazida: rasm 5:4, karta ichki joyi 10 px + ramka 1 px (ProductCard), karta kengligi `cqw` dan.
  */
 export function Carousel({ children, label, className }: { children: ReactNode[]; label: string; className?: string }) {
   const t = useTranslations("home");
@@ -33,7 +34,7 @@ export function Carousel({ children, label, className }: { children: ReactNode[]
   };
 
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative @container", className)}>
       <ul
         ref={ref}
         aria-label={label}
@@ -58,7 +59,7 @@ export function Carousel({ children, label, className }: { children: ReactNode[]
             disabled={off}
             aria-label={t(d === "prev" ? "prevItems" : "nextItems")}
             className={cn(
-              "absolute top-[98px] hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-line2 bg-white hover:border-ink3 disabled:opacity-0 desk:flex",
+              "absolute top-[calc(11px+0.4*((100cqw-60px)/4-22px))] hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-line2 bg-white hover:border-ink3 disabled:opacity-0 desk:flex wide:top-[calc(11px+0.4*((100cqw-80px)/5-22px))]",
               d === "prev" ? "-left-[clamp(22px,calc((100vw-1240px)/2-12px),56px)]" : "-right-[clamp(22px,calc((100vw-1240px)/2-12px),56px)]",
             )}
           >

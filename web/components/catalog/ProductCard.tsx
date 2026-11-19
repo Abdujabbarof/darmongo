@@ -141,20 +141,20 @@ export function ProductCard({ p, view = "grid", className }: { p: Product; view?
       : null;
   const oldPrice = p.old_price && p.old_price > p.pack_price ? formatPrice(p.old_price, locale) : null;
 
+  // Ishlab chiqaruvchi bo‘lmasa — bo‘sh joy qoldirilmaydi (matnlar zich; narx va tugma baribir kartaning pastida)
   const maker = p.manufacturer ? (
     <Link href={`/ishlab-chiqaruvchilar/${seg(p.manufacturer)}`} className="block truncate text-xs text-ink2 underline underline-offset-2 hover:text-ink">
       {p.manufacturer}
     </Link>
-  ) : (
-    <span className="block h-[17px]" aria-hidden />
-  );
+  ) : null;
 
   const cartBtn = (
     <button
       type="button"
       onClick={add}
       disabled={!p.in_stock}
-      className={buttonClass("primary", "sm", "w-full @min-[180px]:text-sm")}
+      // Mobil — ixcham 38 px (bosish maydoni 44); planshet va desktop — 47 px (foydalanuvchi qarori, jurnal W-51)
+      className={buttonClass("primary", "sm", "w-full @min-[180px]:text-sm tab:min-h-[47px]")}
       aria-label={t("addAria", { name })}
     >
       {p.in_stock ? t("toCart") : t("outOfStock")}
@@ -196,27 +196,32 @@ export function ProductCard({ p, view = "grid", className }: { p: Product; view?
 
   // Karta: ingichka ramka (sotib olish blokidagidek) — kartalar bir-biridan ajralib turadi; ustiga kelganda yengil soya.
   // O‘lcham (s/m/l) tashqi `article` kengligidan olinadi — ramka va ichki joy chegaralarni o‘zgartirmaydi.
+  // Ichki joy hamma tomonda bir xil (8 / 10 px): rasm, matn, tugma va «1 bosishda sotib olish» bir chiziqda.
+  // Matnlar tepadan zich (nomga 2 qator oldindan band qilinmaydi); narx va tugma kartaning pastida — qatordagi kartalarda
+  // bir chiziqda turadi (jurnal W-54).
+  // Rasm: kichik kartada 140 px; ≥ 180 px kartada 5:4 — fotolar kvadrat (quti markazda, tepa-pastda oq joy),
+  // kvadrat maydon kartani juda cho‘zib yuborardi (jurnal W-50).
   return (
     <article className={cn("@container relative flex min-w-0 flex-col", className)} data-testid="product-card">
       <div className="flex flex-1 flex-col rounded-[18px] border border-line bg-white p-2 transition-[border-color,box-shadow] duration-150 hover:border-line2 hover:shadow-[0_6px_18px_rgba(15,42,51,0.08)] @min-[180px]:p-2.5">
         <div className="relative">
           <Link href={href} tabIndex={-1} aria-hidden className="block">
-            <ProductImage p={p} className="h-[140px] rounded-[12px] @min-[180px]:h-[164px] @min-[215px]:h-[196px]" />
+            <ProductImage p={p} className="h-[140px] rounded-[12px] @min-[180px]:aspect-[5/4] @min-[180px]:h-auto" />
           </Link>
           <Badge p={p} />
           <FavoriteButton p={p} className="absolute right-[-2px] top-[-2px]" />
         </div>
-        <div className="flex flex-1 flex-col px-1 pb-1">
-          <h3 className="mt-2.5 line-clamp-2 min-h-[36px] text-[13px] leading-[18px] @min-[180px]:mt-3 @min-[180px]:min-h-[38px] @min-[180px]:text-sm @min-[180px]:leading-[19px]">
+        <div className="flex flex-1 flex-col">
+          <h3 className="mt-2 line-clamp-2 text-[13px] leading-[18px] @min-[180px]:mt-2.5 @min-[180px]:text-sm @min-[180px]:leading-[19px]">
             <Link href={href} className="hover:text-primary-d">
               {name}
             </Link>
           </h3>
-          <div className="mt-1.5 flex flex-col gap-1.5">
+          <div className="mt-1.5 flex flex-col gap-1">
             {maker}
             <Availability p={p} />
           </div>
-          <div className="mt-2.5">
+          <div className="mt-auto pt-2.5">
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span className="text-base font-bold @min-[180px]:text-lg">{formatPrice(p.pack_price, locale)}</span>
               {oldPrice && <s className="hidden text-xs text-ink3 @min-[180px]:inline">{oldPrice}</s>}
@@ -228,17 +233,17 @@ export function ProductCard({ p, view = "grid", className }: { p: Product; view?
                 <span className="truncate">{sub}</span>
               </p>
             )}
-          </div>
-          <div className="mt-auto pt-3">
-            {cartBtn}
-            {p.in_stock && (
-              <Link
-                href={`${href}?buy=1`}
-                className="mt-1 hidden min-h-8 items-center justify-center text-xs text-ink2 underline underline-offset-2 hover:text-ink @min-[215px]:flex"
-              >
-                {t("quickBuy")}
-              </Link>
-            )}
+            <div className="mt-2.5">
+              {cartBtn}
+              {p.in_stock && (
+                <Link
+                  href={`${href}?buy=1`}
+                  className="mt-1 hidden min-h-6 items-end justify-center text-xs leading-4 text-ink2 underline underline-offset-2 hover:text-ink @min-[215px]:flex"
+                >
+                  {t("quickBuy")}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -282,13 +287,15 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
       className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6 tab:gap-x-3.5 desk:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] desk:gap-x-5 desk:gap-y-8"
     >
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="flex flex-col gap-2.5 rounded-[18px] border border-line p-2 tab:p-2.5">
-          <div className="skeleton h-[140px] rounded-[12px] tab:h-[164px] desk:h-[196px]" />
-          <div className="skeleton h-3.5 w-[90%] rounded" />
-          <div className="skeleton h-3.5 w-[60%] rounded" />
-          <div className="skeleton mt-1 h-3 w-[45%] rounded" />
-          <div className="skeleton mt-1.5 h-5 w-[50%] rounded" />
-          <div className="skeleton mt-2 h-[38px] rounded-full" />
+        <li key={i} className="@container">
+          <div className="flex flex-col gap-2.5 rounded-[18px] border border-line p-2 @min-[180px]:p-2.5">
+            <div className="skeleton h-[140px] rounded-[12px] @min-[180px]:aspect-[5/4] @min-[180px]:h-auto" />
+            <div className="skeleton h-3.5 w-[90%] rounded" />
+            <div className="skeleton h-3.5 w-[60%] rounded" />
+            <div className="skeleton mt-1 h-3 w-[45%] rounded" />
+            <div className="skeleton mt-1.5 h-5 w-[50%] rounded" />
+            <div className="skeleton mt-2 h-[38px] rounded-full tab:h-[47px]" />
+          </div>
         </li>
       ))}
     </ul>

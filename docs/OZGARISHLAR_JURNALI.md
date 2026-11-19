@@ -921,3 +921,80 @@ Testlar:
   - haqiqiy ma’lumot bilan 6 ta sahifa (darmongo.uz API’si, faqat o‘qish);
   - 360–1440 px da gorizontal aylantirish yo‘q.
 - Natijalar: Playwright to‘liq to‘plami — 1213/1213; lint, typecheck, build toza.
+
+## 33. Sayt — mahsulot kartasi shakli, karta tugmasi, brendlar va savat qatori (mobil), 19.11.2026
+
+Foydalanuvchi (§32 dan keyin lokal tekshiruvda, 5 ta skrinshot bilan):
+- desktop karuselida kartalar «juda uzun va ingichka» bo‘lib qolgan; kontentni kengaytirish kerakmi, 4 tadan qilsak kam bo‘ladimi;
+- karta pastidagi joy («1 bosishda sotib olish» dan ramkagacha) tepa va yonlardagidan katta — desktopdan mobilgacha teng bo‘lsin;
+- karta tugmasi sahifadagi boshqa tugmalardan past — planshet va desktop’da teng bo‘lsin, mobil o‘zgarmasin;
+- «Mashhur brendlar»: desktopda 8 ta, mobilda 4 ta — qolganini ko‘rib bo‘lmaydi;
+- S15 mobil: savat qatorida rasm ostida bo‘sh joy qoladi.
+
+Qarorlar:
+- Kontent kengligi (1240 px, dizayn to‘ri) o‘zgarmadi. Sabab:
+  - mahsulot fotolari kvadrat (1000×1000, quti markazda, tepa-pastda oq joy) — karta kengaysa, rasm ham shuncha balandlashadi va nisbat
+    deyarli o‘zgarmaydi;
+  - 4 ta kartada ro‘yxat siyraklashadi (foydalanuvchi ham shunday dedi).
+- Shuning uchun karta pastroq qilindi:
+  - rasm maydoni ≥ 180 px kartada 5:4 (oldin qat’iy 164 / 196 px); kichik (mobil) kartada 140 px — o‘zgarmadi;
+  - 1440 px da karta 440 → 412 px, nisbati 1,9 → 1,78.
+- Ichki joy hamma tomonda bir xil: 8 px, ≥ 180 px kartada 10 px.
+  - Matn va tugmadagi qo‘shimcha 4 px olib tashlandi.
+  - «1 bosishda sotib olish» 32 → 24 px, matn pastda — ostidagi joy tepa va yonlardagi bilan teng.
+- Karta tugmasi ≥ 600 px da 47 px (dizaynda 38; avval 50 px qilingan edi, lokal tekshiruvdan keyin foydalanuvchi 47 px ni tanladi).
+  Mobilda 38 px (bosish maydoni 44) — o‘zgarmadi.
+- Karusel strelkalari rasm markazida: balandlik karta kengligidan (`cqw`) hisoblanadi (oldin qat’iy 98 px).
+- S01 «Mashhur brendlar»: 8 tasi hamma o‘lchamda — mobil va planshetda 4×2, desktop’da 8 ustun (oldin 4 / 6 / 8, qolgani yashirin).
+  360–389 px da yozuv 11 px, ichki joy 4 px: «Akvadetrim», «Amoksiklav» so‘z o‘rtasidan bo‘linmaydi.
+- S15 (< 600 px): savat qatori 2 qatorli to‘r.
+  - Yuqorida belgi, rasm va matn; pastda miqdor va narx rasm chetidan butun kenglikda.
+  - Rasm ostida bo‘sh joy qolmaydi. 6 xonali narx ham 360 px da miqdor yonida sig‘adi; W-42 dagi «miqdor ostida» endi faqat zaxira.
+  - Planshet va desktop o‘zgarmadi.
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-50 | Mahsulot kartasi | Rasm ≥ 180 px kartada 5:4; ichki joy hamma tomonda teng; «1 bosishda sotib olish» 24 px | Karta juda uzun va ingichka ko‘rinardi (foydalanuvchi) |
+| W-51 | Mahsulot kartasi (≥ 600 px) | Tugma 47 px (dizaynda 38) | Sahifadagi boshqa tugmalardan past ko‘rinardi; o‘lcham — foydalanuvchi qarori |
+| W-52 | S01 | «Mashhur brendlar» 8 tasi: < 1024 px — 4×2, ≥ 1024 px — 8 ustun | Mobilda qolgan brendlarni ko‘rib bo‘lmasdi |
+| W-53 | S15 (< 600 px) | Miqdor va narx rasm ostidan butun kenglikda | Rasm ostida bo‘sh joy qolardi (foydalanuvchi) |
+
+Ikkinchi lokal tekshiruv (o‘sha kuni):
+- Karta matnlari orasidagi joy kattaligi aytildi:
+  - nomga 2 qator oldindan band qilinardi (bir qatorli nomda ostida bo‘sh qator qolardi);
+  - ishlab chiqaruvchi bo‘lmasa, uning o‘rni bo‘sh qolardi.
+  - Endi ikkalasi olib tashlandi, nom rasmdan 8 / 10 px pastda.
+  - Narx va tugma kartaning pastiga qotirildi: qatordagi kartalarda narxlar va tugmalar bir chiziqda turadi.
+    Qisqa matnli kartada qolgan joy matn bilan narx orasida bo‘ladi.
+  - 1440 px da karta 412 → ~383 px.
+- Kirish (S21b): SMS kod kataklari forma markazida. Sarlavha va matnlar chapda qoldi.
+- Alifbo (S01, S05, S06, S11 — umumiy `AlphabetNav`):
+  - kataklar to‘rda (`repeat(auto-fit, katak)`), blok markazda: qatorga sig‘magan qoldiq joy ikki chetga teng bo‘linadi
+    (oldin hammasi o‘ngda qolardi, 360 px da 34 px);
+  - kataklar chapdan o‘ngga to‘ladi, oxirgi qator birinchi ustundan boshlanadi;
+  - «Barchasi» — 2 katak (mobilda 94 px, ≥ 600 px da 80 px).
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-54 | Mahsulot kartasi | Nomga 2 qator band qilinmaydi, ishlab chiqaruvchi bo‘lmasa joy qoldirilmaydi; narx va tugma kartaning pastida | Matnlar orasidagi joy juda katta ko‘rinardi (foydalanuvchi) |
+| W-55 | S21b | SMS kod kataklari markazda (dizaynda chapda) | Foydalanuvchi talabi |
+| W-56 | S01, S05, S06, S11 | Alifbo bloki markazda (dizaynda chapda, qoldiq joy o‘ngda) | O‘ng tomonda ortiqcha joy qolardi (foydalanuvchi) |
+
+Testlar:
+- `catalog.spec.ts`:
+  - «S01: «Mashhur brendlar» — 360–1440 px da 8 tasi ko‘rinadi, nom bir qatorda»;
+  - «S01/S06: alifbo — blok markazda, oxirgi qator chapdan, 360–1440 px»;
+  - «Mahsulot kartasi: matnlar zich, narx va tugma bir chiziqda, tugma 38 / 47 px».
+- `checkout.spec.ts`:
+  - «S15: mobilda miqdor va narx rasm ostida, planshetda — bir qatorda»;
+  - «S21b: SMS kod kataklari markazda — 390 va 1440 px».
+- Test zaxirasi (foydalanuvchi qarori):
+  - Sabab: har bir to‘liq yurish buyurtma yaratadi, band qilingan va yetkazilgan buyurtmalar qoldiqni kamaytiradi.
+    19.11 da «Paratsetamol 500 mg №20» 24 filialdan faqat bittasida qolgan edi:
+    A09/A10 (409), M5 (savat xabarida narx yo‘q) va S16 (xaritada tanlasa bo‘ladigan boshqa filial yo‘q) yiqildi.
+  - Yechim — `tests/global-setup.ts` (Playwright `globalSetup`): har yurishdan oldin 1, 6, 9, 10-mahsulotlar qoldig‘i
+    20 donadan kam bo‘lgan faol filiallarga A08 kirim hujjati yoziladi (`POST /admin/goods-receipts`):
+    - 30 qadoq, seriya `E2E-YYYYMMDD`, muddat — 2 yildan keyingi 31 dekabr, kirim narxi 0;
+    - faqat lokal API’da (localhost / 127.0.0.1); faol buyurtmalarga tegilmaydi.
+  - Birinchi ishga tushirishda 24 filialga 79 ta qator kirim qilindi.
+- Natijalar: lint, typecheck, build — toza; Playwright 1218/1218.

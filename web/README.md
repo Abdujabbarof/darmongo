@@ -66,6 +66,9 @@ BASE_URL=http://localhost:3001 npx playwright test tests/admin.spec.ts   # boshq
 
 Testlar haqiqiy API bilan ishlaydi va bazada sinov ma’lumotlari qoldiradi (buyurtmalar, DG-01 ga sinov kirimi);
 o‘zgartirgan narx, shtrix-kod va filial ma’lumotlarini o‘zi qaytaradi.
+Buyurtmalar qoldiqni kamaytirgani uchun `tests/global-setup.ts` har yurishdan oldin testlardagi mahsulotlar
+(1, 6, 9, 10) qoldig‘i 20 donadan kam bo‘lgan filiallarga kirim qiladi (30 qadoq, seriya `E2E-YYYYMMDD`).
+Bu faqat lokal API’da (localhost) ishlaydi.
 
 | Fayl | Nima tekshiriladi |
 |---|---|

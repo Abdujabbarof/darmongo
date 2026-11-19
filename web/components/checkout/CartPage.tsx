@@ -74,15 +74,21 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
     </button>
   );
 
+  // Mobil (< 600) — 2 qatorli to‘r: yuqorida belgi, rasm va matn; pastda miqdor va narx rasm chetidan butun kenglikda.
+  // Oldin miqdor va narx matn ustunida edi: rasm ostida bo‘sh joy qolar, narx miqdor ostiga tushardi (jurnal W-53).
+  // Planshet va desktop — oldingidek bir qator (`contents` mobilda ichki blokni to‘rga yoyadi).
   return (
-    <li className="relative flex gap-3 rounded-[18px] border border-line bg-white p-3 tab:gap-4 tab:p-4" data-testid="cart-row">
+    <li
+      className="relative grid grid-cols-[auto_72px_minmax(0,1fr)] gap-3 rounded-[18px] border border-line bg-white p-3 tab:flex tab:gap-4 tab:p-4"
+      data-testid="cart-row"
+    >
       <Checkbox
         checked={selected}
         onChange={(v) => cart.setSelected(it.product_id, it.mode, v)}
         aria-label={t("selectAria", { name })}
         className="-ml-1 -mt-2.5 self-start tab:-mt-1.5"
       />
-      <Link href={`/mahsulot/${it.product_id}`} tabIndex={-1} aria-hidden className="shrink-0">
+      <Link href={`/mahsulot/${it.product_id}`} tabIndex={-1} aria-hidden className="shrink-0 self-start">
         {p?.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt="" className="size-[72px] rounded-[14px] bg-img object-contain tab:size-24" />
@@ -90,7 +96,7 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
           <span className="img-placeholder block size-[72px] rounded-[14px] tab:size-24" />
         )}
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 tab:flex-row tab:gap-4">
+      <div className="contents tab:flex tab:min-w-0 tab:flex-1 tab:flex-row tab:gap-4">
         <div className="min-w-0 flex-1 pr-8 tab:pr-0">
           <Link href={`/mahsulot/${it.product_id}`} className="line-clamp-2 text-[15px] font-bold leading-5 hover:text-primary-d">
             {name}
@@ -117,7 +123,7 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
             ) : null}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-3 max-tab:flex-wrap max-tab:gap-x-2 max-tab:gap-y-2 tab:flex-col tab:items-end tab:justify-start">
+        <div className="flex items-center justify-between gap-3 max-tab:col-span-2 max-tab:col-start-2 max-tab:flex-wrap max-tab:gap-x-2 max-tab:gap-y-2 tab:flex-col tab:items-end tab:justify-start">
           <div className="flex items-center gap-4">
             <QtyStepper value={it.qty} onChange={(q) => cart.setQty(it.product_id, it.mode, q)} label={t("qtyAria", { name })} size="sm" className="w-[112px]" />
             <div className="hidden min-w-[110px] text-right tab:block">

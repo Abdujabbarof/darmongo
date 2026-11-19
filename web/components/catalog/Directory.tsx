@@ -30,15 +30,18 @@ export function AlphabetNav({
   );
   const idle = size === 38 ? "border-line2 bg-white hover:border-ink3" : "border-transparent bg-neutral hover:bg-line";
   const letters = digits ? [...LETTERS, ...DIGITS] : LETTERS;
+  // Kataklar to‘rda: chapdan o‘ngga to‘ladi, blok esa doim markazda — qatorga sig‘magan qoldiq joy ikki chetga teng bo‘linadi
+  // (oldin flex-wrap: qoldiq butunlay o‘ngda qolardi, 360 px da 34 px). «Barchasi» — 2 katak (jurnal W-56).
+  const cols = size === 38 ? "tab:grid-cols-[repeat(auto-fit,38px)]" : "tab:grid-cols-[repeat(auto-fit,36px)]";
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-1.5 tab:gap-2">
+      <ul className={cn("grid grid-cols-[repeat(auto-fit,44px)] justify-center gap-1.5 tab:gap-2", cols)}>
         {allLabel && (
-          <li>
+          <li className="col-span-2">
             <Link
               href={href(null)}
               aria-current={active === null ? "page" : undefined}
-              className={cn(cell, "w-auto px-3.5 tab:w-auto", active === null ? "border-ink bg-ink text-white" : idle)}
+              className={cn(cell, "w-full px-2 tab:w-full", active === null ? "border-ink bg-ink text-white" : idle)}
             >
               {allLabel}
             </Link>

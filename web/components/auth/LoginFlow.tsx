@@ -204,7 +204,8 @@ export function LoginFlow({ next }: { next: string }) {
         </button>
         <fieldset className="mt-3">
           <legend className="sr-only">{t("codeLegend")}</legend>
-          <div className="flex gap-3">
+          {/* Kod kataklari markazda (foydalanuvchi talabi, jurnal W-55) — S19 dagi olish kodi kabi */}
+          <div className="flex justify-center gap-3">
             {code.map((d, i) => (
               <input
                 key={i}

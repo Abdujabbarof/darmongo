@@ -261,6 +261,83 @@ test("S01: bosh sahifa — banner, maxsus toifalar tablari, alifbo", async ({ pa
   await expect(page).toHaveURL(/\/dorilar\/p$/);
 });
 
+// S01 (19.11, jurnal §33, W-52): «Mashhur brendlar» — 8 tasi hamma o‘lchamda ko‘rinadi (oldin mobil va planshetda 4 tasi edi),
+// tor ekranda ham nom katakka bir qatorda sig‘adi (so‘z o‘rtasidan bo‘linmaydi).
+test("S01: «Mashhur brendlar» — 360–1440 px da 8 tasi ko‘rinadi, nom bir qatorda", async ({ page }) => {
+  for (const w of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    const tiles = page.locator("section[aria-labelledby=brands] ul.grid > li a");
+    await expect(tiles).toHaveCount(8);
+    for (const t of await tiles.all()) await expect(t, `@${w}`).toBeVisible();
+    const bad = await tiles.evaluateAll((els) =>
+      els
+        .map((a) => {
+          const sp = a.querySelector("span")!;
+          const lh = parseFloat(getComputedStyle(sp).lineHeight) || 16;
+          return { name: sp.textContent ?? "", lines: Math.round(sp.getBoundingClientRect().height / lh) };
+        })
+        .filter((x) => !x.name.includes(" ") && x.lines > 1),
+    );
+    expect(bad, `@${w}: so‘z bo‘linib qolgan`).toEqual([]);
+  }
+});
+
+// Alifbo (19.11, jurnal §33, W-56): kataklar chapdan o‘ngga to‘ladi, blok markazda — chap va o‘ng bo‘sh joy teng,
+// oxirgi qator birinchi ustundan boshlanadi; S06 da «Barchasi» 2 katak.
+test("S01/S06: alifbo — blok markazda, oxirgi qator chapdan, 360–1440 px", async ({ page }) => {
+  const cases: [string, number][] = [
+    ["/", 360], ["/", 390], ["/", 495], ["/", 768], ["/", 1024], ["/", 1440],
+    ["/brendlar", 390], ["/brendlar", 768], ["/ru/brendlar", 390],
+  ];
+  for (const [path, w] of cases) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(path);
+    const g = await page.locator("nav:has(> ul > li:nth-child(26))").first().evaluate((nav) => {
+      const ul = nav.querySelector("ul")!.getBoundingClientRect();
+      const lis = [...nav.querySelectorAll("li")].map((li) => li.getBoundingClientRect());
+      const row1 = lis.filter((b) => Math.abs(b.top - lis[0].top) < 2);
+      const last = lis[lis.length - 1];
+      return { left: row1[0].left - ul.left, right: ul.right - row1[row1.length - 1].right, lastLeft: lis.filter((b) => Math.abs(b.top - last.top) < 2)[0].left, row1Left: row1[0].left };
+    });
+    expect(Math.abs(g.left - g.right), `${path} @${w}: chap ${g.left}, o‘ng ${g.right}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.lastLeft - g.row1Left), `${path} @${w}: oxirgi qator chapdan`).toBeLessThanOrEqual(1);
+  }
+});
+
+// Mahsulot kartasi (19.11, jurnal §33, W-51, W-54): nom 2-qatorni oldindan band qilmaydi, matnlar zich;
+// narx va tugma qatordagi kartalarda bir chiziqda; tugma — mobilda 38 px, ≥ 600 px da 47 px.
+test("Mahsulot kartasi: matnlar zich, narx va tugma bir chiziqda, tugma 38 / 47 px", async ({ page }) => {
+  for (const w of [390, 768, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    // Mobilda karusel yashirin — ko‘rinadigan 2×2 to‘r; planshet va desktop’da karuselning ekrandagi kartalari
+    const cards = page.getByRole("tabpanel").getByTestId("product-card").filter({ visible: true });
+    await expect(cards.first()).toBeVisible();
+    const m = await cards.evaluateAll((els) =>
+      els
+        .filter((a) => {
+          const r = a.getBoundingClientRect();
+          return r.left >= -1 && r.right <= innerWidth + 1;
+        })
+        .map((a) => {
+          const h3 = a.querySelector("h3")!;
+          const lh = parseFloat(getComputedStyle(h3).lineHeight);
+          // Kartadagi oxirgi tugma — «Savatga» (sevimlilar tugmasi undan oldin)
+          const r = [...a.querySelectorAll("button")].at(-1)!.getBoundingClientRect();
+          return { top: Math.round(a.getBoundingClientRect().top), lines: Math.round(h3.getBoundingClientRect().height / lh), textLines: Math.round(h3.querySelector("a")!.getBoundingClientRect().height / lh), btnTop: Math.round(r.top), btnH: Math.round(r.height) };
+        }),
+    );
+    expect(m.length, `@${w}`).toBeGreaterThan(1);
+    for (const c of m) {
+      expect(c.lines, `@${w}: nom bo‘sh qator band qilmaydi`).toBe(c.textLines);
+      expect(c.btnH, `@${w}: tugma balandligi`).toBe(w < 600 ? 38 : 47);
+    }
+    const row = m.filter((c) => c.top === m[0].top);
+    expect(new Set(row.map((c) => c.btnTop)).size, `@${w}: tugmalar bir chiziqda`).toBe(1);
+  }
+});
+
 test("404: noma’lum toifa va brend", async ({ page }) => {
   for (const p of ["/katalog/yoq-toifa", "/brendlar/Yoq-brend", "/dorilar/%D0%96"]) {
     const r = await page.goto(p);

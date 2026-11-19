@@ -226,6 +226,23 @@ test("S21: noto‘g‘ri SMS kod — xato matni; himoyalangan sahifa → kirish"
   await expect(page.getByTestId("login-error")).toContainText("Kod noto‘g‘ri");
 });
 
+// S21b (19.11, jurnal §33, W-55): SMS kod kataklari forma markazida — mobil va desktop
+test("S21b: SMS kod kataklari markazda — 390 va 1440 px", async ({ page }) => {
+  for (const w of [390, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/kirish");
+    await page.locator("#phone").fill("901234567");
+    await page.getByTestId("login-request").click();
+    await expect(page.getByLabel("1-raqam")).toBeVisible();
+    const g = await page.locator("fieldset").first().evaluate((fs) => {
+      const box = fs.getBoundingClientRect();
+      const inputs = [...fs.querySelectorAll("input")].map((i) => i.getBoundingClientRect());
+      return { left: inputs[0].left - box.left, right: box.right - inputs[inputs.length - 1].right };
+    });
+    expect(Math.abs(g.left - g.right), `@${w}: chap ${g.left}, o‘ng ${g.right}`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("S15/S40b: hududdan tashqari manzil — olib ketishga o‘tish", async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await login(context, baseURL!);
@@ -256,6 +273,27 @@ test("S15: savat — miqdor, tanlash, o‘chirish, bo‘sh holat", async ({ page
   await page.getByTestId("select-all").check();
   await page.getByRole("button", { name: "Tanlanganlarni o‘chirish" }).click();
   await expect(page.getByTestId("empty-state")).toContainText("Savat bo‘sh");
+});
+
+// S15 (19.11, jurnal §33, W-53): mobilda miqdor va narx rasm ostidan butun kenglikda — stepper chap cheti rasm cheti bilan
+// bir chiziqda, rasmdan pastda; planshetda — oldingidek bir qator (stepper matn o‘ngida).
+test("S15: mobilda miqdor va narx rasm ostida, planshetda — bir qatorda", async ({ page }) => {
+  await seedCart(page, [{ product_id: 1, mode: "pack", qty: 2, selected: true }]);
+  for (const w of [360, 390, 768]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/savat");
+    await expect(page.getByTestId("summary-total")).not.toHaveText("…");
+    const g = await page.getByTestId("cart-row").first().evaluate((li) => {
+      const r = (sel: string) => li.querySelector(sel)!.getBoundingClientRect();
+      const img = r("a[aria-hidden] > *");
+      const st = r("[role=group]");
+      return { imgLeft: img.left, imgRight: img.right, imgBottom: img.bottom, stLeft: st.left, stTop: st.top };
+    });
+    if (w < 600) {
+      expect(Math.abs(g.stLeft - g.imgLeft), `@${w}: stepper rasm cheti bilan bir chiziqda`).toBeLessThanOrEqual(1);
+      expect(g.stTop, `@${w}: stepper rasmdan pastda`).toBeGreaterThanOrEqual(g.imgBottom);
+    } else expect(g.stLeft, `@${w}: stepper rasm o‘ngida`).toBeGreaterThan(g.imgRight);
+  }
 });
 
 // Tor ekranda katta summa: narx qator ichida (sig‘masa — miqdor ostida, o‘ngda), gorizontal aylantirish yo‘q
