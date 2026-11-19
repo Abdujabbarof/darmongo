@@ -283,12 +283,12 @@ test("S01: «Mashhur brendlar» — 360–1440 px da 8 tasi ko‘rinadi, nom bir
   }
 });
 
-// Alifbo (19.11, jurnal §33, W-56): kataklar chapdan o‘ngga to‘ladi, blok markazda — chap va o‘ng bo‘sh joy teng,
-// oxirgi qator birinchi ustundan boshlanadi; S06 da «Barchasi» 2 katak.
-test("S01/S06: alifbo — blok markazda, oxirgi qator chapdan, 360–1440 px", async ({ page }) => {
+// Alifbo (19.11–20.11, jurnal §33, W-56): blok kontent kengligini chetdan chetga egallaydi (kataklar `1fr` bilan cho‘ziladi),
+// kataklar kvadrat, mobilda kamida 44 px; chapdan o‘ngga to‘ladi, oxirgi qator birinchi ustundan; S06 da «Barchasi» 2 katak.
+test("S01/S06: alifbo — chetdan chetga, kvadrat kataklar, oxirgi qator chapdan, 360–1440 px", async ({ page }) => {
   const cases: [string, number][] = [
-    ["/", 360], ["/", 390], ["/", 495], ["/", 768], ["/", 1024], ["/", 1440],
-    ["/brendlar", 390], ["/brendlar", 768], ["/ru/brendlar", 390],
+    ["/", 360], ["/", 375], ["/", 390], ["/", 495], ["/", 768], ["/", 1024], ["/", 1440],
+    ["/brendlar", 390], ["/brendlar", 768], ["/brendlar", 1440], ["/ru/brendlar", 390],
   ];
   for (const [path, w] of cases) {
     await page.setViewportSize({ width: w, height: 900 });
@@ -298,10 +298,22 @@ test("S01/S06: alifbo — blok markazda, oxirgi qator chapdan, 360–1440 px", a
       const lis = [...nav.querySelectorAll("li")].map((li) => li.getBoundingClientRect());
       const row1 = lis.filter((b) => Math.abs(b.top - lis[0].top) < 2);
       const last = lis[lis.length - 1];
-      return { left: row1[0].left - ul.left, right: ul.right - row1[row1.length - 1].right, lastLeft: lis.filter((b) => Math.abs(b.top - last.top) < 2)[0].left, row1Left: row1[0].left };
+      const tile = nav.querySelector("li:last-child > *")!.getBoundingClientRect();
+      return {
+        left: row1[0].left - ul.left,
+        right: ul.right - row1[row1.length - 1].right,
+        lastLeft: lis.filter((b) => Math.abs(b.top - last.top) < 2)[0].left,
+        row1Left: row1[0].left,
+        tileW: tile.width,
+        tileH: tile.height,
+      };
     });
-    expect(Math.abs(g.left - g.right), `${path} @${w}: chap ${g.left}, o‘ng ${g.right}`).toBeLessThanOrEqual(1);
-    expect(Math.abs(g.lastLeft - g.row1Left), `${path} @${w}: oxirgi qator chapdan`).toBeLessThanOrEqual(1);
+    const at = `${path} @${w}`;
+    expect(Math.abs(g.left), `${at}: chap chetga taqaladi`).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.right), `${at}: o‘ng chetga taqaladi`).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.lastLeft - g.row1Left), `${at}: oxirgi qator chapdan`).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.tileW - g.tileH), `${at}: katak kvadrat`).toBeLessThanOrEqual(1);
+    if (w < 600) expect(g.tileW, `${at}: katak kamida 44 px`).toBeGreaterThanOrEqual(44);
   }
 });
 

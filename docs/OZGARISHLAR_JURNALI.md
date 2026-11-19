@@ -974,16 +974,25 @@ Ikkinchi lokal tekshiruv (o‘sha kuni):
   - kataklar chapdan o‘ngga to‘ladi, oxirgi qator birinchi ustundan boshlanadi;
   - «Barchasi» — 2 katak (mobilda 94 px, ≥ 600 px da 80 px).
 
+Uchinchi lokal tekshiruv (20.11): alifbo markazda, lekin konteyner chetlariga taqalmaydi — chetdan chetga bo‘lsin.
+- Kataklar ustun kengligiga cho‘ziladi: `repeat(auto-fill, minmax(44px, 1fr))`; ≥ 600 px da `minmax(38px | 36px, 1fr)`.
+- Kataklar kvadrat. Blok kontent kengligini to‘liq egallaydi: pastdagi tugmalar va sarlavha bilan bir chiziqda.
+- O‘lchamlar:
+  - mobilda 46–52 px (kamida 44 — bosish maydoni);
+  - planshetda 38–41 px;
+  - desktop’da 37–38 px (dizayndagidek).
+- Harflar chapdan o‘ngga to‘ladi, oxirgi qator birinchi ustundan; «Barchasi» — 2 katak, qator balandligida.
+
 | ID | Ekran | Dizayn aniqligi | Sabab |
 |---|---|---|---|
 | W-54 | Mahsulot kartasi | Nomga 2 qator band qilinmaydi, ishlab chiqaruvchi bo‘lmasa joy qoldirilmaydi; narx va tugma kartaning pastida | Matnlar orasidagi joy juda katta ko‘rinardi (foydalanuvchi) |
 | W-55 | S21b | SMS kod kataklari markazda (dizaynda chapda) | Foydalanuvchi talabi |
-| W-56 | S01, S05, S06, S11 | Alifbo bloki markazda (dizaynda chapda, qoldiq joy o‘ngda) | O‘ng tomonda ortiqcha joy qolardi (foydalanuvchi) |
+| W-56 | S01, S05, S06, S11 | Alifbo bloki chetdan chetga: kataklar `1fr` bilan cho‘ziladi, kvadrat (dizaynda qat’iy 44 / 38 / 36 px, qoldiq joy o‘ngda) | O‘ng tomonda ortiqcha joy qolardi; markazlashdan keyin foydalanuvchi chetdan chetga bo‘lishini so‘radi |
 
 Testlar:
 - `catalog.spec.ts`:
   - «S01: «Mashhur brendlar» — 360–1440 px da 8 tasi ko‘rinadi, nom bir qatorda»;
-  - «S01/S06: alifbo — blok markazda, oxirgi qator chapdan, 360–1440 px»;
+  - «S01/S06: alifbo — chetdan chetga, kvadrat kataklar, oxirgi qator chapdan, 360–1440 px»;
   - «Mahsulot kartasi: matnlar zich, narx va tugma bir chiziqda, tugma 38 / 47 px».
 - `checkout.spec.ts`:
   - «S15: mobilda miqdor va narx rasm ostida, planshetda — bir qatorda»;
@@ -997,4 +1006,4 @@ Testlar:
     - 30 qadoq, seriya `E2E-YYYYMMDD`, muddat — 2 yildan keyingi 31 dekabr, kirim narxi 0;
     - faqat lokal API’da (localhost / 127.0.0.1); faol buyurtmalarga tegilmaydi.
   - Birinchi ishga tushirishda 24 filialga 79 ta qator kirim qilindi.
-- Natijalar: lint, typecheck, build — toza; Playwright 1218/1218.
+- Natijalar: lint, typecheck, build — toza; Playwright 1218/1218 (20.11).

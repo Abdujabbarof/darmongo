@@ -24,24 +24,23 @@ export function AlphabetNav({
   size?: 36 | 38;
   label: string;
 }) {
-  const cell = cn(
-    "flex shrink-0 items-center justify-center rounded-[10px] text-sm font-semibold",
-    size === 38 ? "size-11 tab:size-[38px] border" : "size-11 tab:size-9 border",
-  );
+  // Katak ustun kengligini to‘liq egallaydi (harflarda — kvadrat, «Barchasi»da — qator balandligi)
+  const cell = "flex w-full items-center justify-center rounded-[10px] border text-sm font-semibold";
   const idle = size === 38 ? "border-line2 bg-white hover:border-ink3" : "border-transparent bg-neutral hover:bg-line";
   const letters = digits ? [...LETTERS, ...DIGITS] : LETTERS;
-  // Kataklar to‘rda: chapdan o‘ngga to‘ladi, blok esa doim markazda — qatorga sig‘magan qoldiq joy ikki chetga teng bo‘linadi
-  // (oldin flex-wrap: qoldiq butunlay o‘ngda qolardi, 360 px da 34 px). «Barchasi» — 2 katak (jurnal W-56).
-  const cols = size === 38 ? "tab:grid-cols-[repeat(auto-fit,38px)]" : "tab:grid-cols-[repeat(auto-fit,36px)]";
+  // Kataklar to‘rda, blok kontent kengligini chetdan chetga egallaydi: ustunlar soni kenglikka qarab, katak `1fr` bilan cho‘ziladi
+  // (mobilda kamida 44 px — bosish maydoni; ≥ 600 px da kamida 38 / 36 px, dizayndagi o‘lcham). Chapdan o‘ngga to‘ladi,
+  // oxirgi qator birinchi ustundan boshlanadi; «Barchasi» — 2 katak (jurnal W-56).
+  const cols = size === 38 ? "tab:grid-cols-[repeat(auto-fill,minmax(38px,1fr))]" : "tab:grid-cols-[repeat(auto-fill,minmax(36px,1fr))]";
   return (
     <nav aria-label={label}>
-      <ul className={cn("grid grid-cols-[repeat(auto-fit,44px)] justify-center gap-1.5 tab:gap-2", cols)}>
+      <ul className={cn("grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5 tab:gap-2", cols)}>
         {allLabel && (
           <li className="col-span-2">
             <Link
               href={href(null)}
               aria-current={active === null ? "page" : undefined}
-              className={cn(cell, "w-full px-2 tab:w-full", active === null ? "border-ink bg-ink text-white" : idle)}
+              className={cn(cell, "h-full px-2", active === null ? "border-ink bg-ink text-white" : idle)}
             >
               {allLabel}
             </Link>
@@ -53,11 +52,11 @@ export function AlphabetNav({
           return (
             <li key={l}>
               {off ? (
-                <span className={cn(cell, idle, "text-ink3 opacity-60")} aria-disabled>
+                <span className={cn(cell, "aspect-square", idle, "text-ink3 opacity-60")} aria-disabled>
                   {l}
                 </span>
               ) : (
-                <Link href={href(l)} aria-current={on ? "page" : undefined} className={cn(cell, on ? "border-ink bg-ink text-white" : idle)}>
+                <Link href={href(l)} aria-current={on ? "page" : undefined} className={cn(cell, "aspect-square", on ? "border-ink bg-ink text-white" : idle)}>
                   {l}
                 </Link>
               )}
