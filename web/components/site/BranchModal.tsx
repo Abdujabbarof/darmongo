@@ -30,7 +30,7 @@ function LocateButton({ onCoords, onError }: { onCoords: (c: Coords) => void; on
     <Button
       kind="outline"
       size="md"
-      className="h-[46px] w-full"
+      className="h-11 w-full tab:h-[46px]"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -95,7 +95,7 @@ function PickupTab({ onDone }: { onDone: () => void }) {
             {geoError}
           </p>
         )}
-        <label className="flex h-[46px] items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d">
+        <label className="flex h-11 items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d tab:h-[46px]">
           <Icon name="search" size={18} className="shrink-0 text-ink2" />
           <input
             type="search"

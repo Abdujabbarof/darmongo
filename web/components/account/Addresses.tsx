@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { apiFetch, ClientApiError } from "@/lib/api/client";
 import type { Address, GeoCheck } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { focusFirstError } from "@/lib/focus-error";
 import { formatKm, shortBranchName } from "@/lib/format";
 import { locate } from "@/lib/geo";
 import { Map } from "@/components/site/Map";
@@ -151,7 +152,7 @@ export function AddressForm({ initial, first }: { initial?: Address; first?: boo
     if (!coords) errs.pin = t("pinRequired");
     setErrors(errs);
     if (Object.keys(errs).length) {
-      document.querySelector<HTMLElement>("[aria-invalid=true], [data-error]")?.focus();
+      focusFirstError();
       return;
     }
     setBusy(true);

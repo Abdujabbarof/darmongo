@@ -833,3 +833,91 @@ Foydalanuvchi joylashni so‘radi: sayt va telefondagi ilova server bilan ishlas
   masala yopildi: yordamchilar `support.dart` ga ko‘chirilgandan keyin birinchi marta), `cabinet_test.dart` 4–6 — 3/3.
 - Ochiq: `ROUTING_URL` bo‘sh — S20 marshruti OSRM demo serveridan (faqat sinov uchun). Haqiqiy SMS va to‘lov hozircha kerak emas
   (foydalanuvchi qarori). Server OS yangilanishlari va qayta yuklashni server egasi hal qiladi.
+
+## 32. Sayt — mobil o‘lchamlar, kartalar va xarid yo‘lidagi tuzatishlar, 19.11.2026
+
+Foydalanuvchi (11 ta skrinshot bilan):
+- mobilda input, select va tugmalar juda «semiz», boshqa elementlarga nisbatan katta;
+- mahsulot kartalarida ramka ham, soya ham yo‘q — kartalar bir-biridan ajralmaydi;
+- S01 da brend kataklarining yuqori ichki joyi katta, afzalliklar tasmasidagi matn tor;
+- «Xitlar / Yangi / Kun mahsuloti» tablari va ma’lumotnoma chiplari tepadagi tezkor havolalardan semiz;
+- planshet va desktop’da S02 kartalarining balandligi o‘ynaydi;
+- S17 da manzil bo‘sh bo‘lsa, «To‘lovga o‘tish» maydonni qizil qiladi, lekin sahifa unga qaytmaydi;
+- S18 da to‘lov usullari ekranning yarmini egallaydi;
+- S19 da kod markazda emas va katta, belgi bilan sarlavha orasi keng.
+
+O‘zgarishlar faqat saytda; ilova keyin shu asosda moslashtiriladi (foydalanuvchi qarori).
+
+**Sabab — mobil o‘lchamlar.** WEB_TZ’dagi «tugmalar mobilda kamida 44 px» talabi ko‘rinadigan o‘lchamga qo‘llangan edi. Natijada mobilda
+chip va tugmalar planshetdagidan ham baland bo‘lgan: chip 44 px (planshetda 32–36 px), katta tugma 48 px, matn maydoni 48 px.
+Standartlarda (Apple HIG 44 pt, Material 48 dp, WCAG 2.5.5) 44–48 px — *bosish maydoni*; ko‘rinishi ixcham bo‘lishi mumkin.
+
+Mobil o‘lchamlar shkalasi (< 600 px; planshet va desktop o‘zgarmadi):
+
+| Element | Oldin, px | Endi, px |
+|---|---|---|
+| Matn maydoni: `Field`, sahifa qidiruvlari (S06, S08, S11, S14, S28, M2, S39), S38 formasi | 46–50 | 44 |
+| Tugma `lg` / `md` / `sm` | 48 / 44 / 44 | 44 / 40 / 38 |
+| Segment `lg` / `md` | 46 / 44 | 44 / 40 |
+| Miqdor tanlagich `lg` / `md` / `sm` | 48 / 44 / 44 | 44 / 40 / 38 |
+| Chip va tablar: S01 «Maxsus toifalar», S01 ma’lumotnoma chiplari, S03 teg chiplari | 44 | 34 (tezkor havolalar bilan bir xil) |
+| S03 «Filtrlar» va saralash | 44 | 40 |
+| S21 telefon maydoni / S21b SMS kod katagi | 54 / 72 | 48 / 64 |
+
+- `tap-44` utilitasi (`globals.css`). Mobilda ko‘rinmas `::before` qatlami bosish maydonini 44 px gacha kengaytiradi; 34–40 px li
+  tugma, chip va miqdor tugmalarida ishlatiladi.
+  - Gorizontal aylanadigan chip qatorlariga 5 px vertikal ichki joy berilgan, manfiy chekka bilan, shuning uchun joylashuv o‘zgarmaydi.
+    Aks holda bosish qatlami qatorni pastga ham aylantiradi.
+  - Saralash select’ining ko‘rinishi 40 px, ko‘rinmas select’ning o‘zi esa 44 px.
+  - `a11y.spec` dagi 44 px tekshiruvi o‘zgarmadi va o‘tadi.
+- Mahsulot kartasi (barcha ro‘yxat va karusellarda):
+  - 1 px `line` ramka (S13 sotib olish blokidagidek), radius 18 px, ichki joy 8–10 px, rasm radiusi 12 px;
+  - ustiga kelganda ramka quyuqroq bo‘ladi va yengil soya chiqadi;
+  - haqiqiy foto (`image_url`) oq fonda;
+  - skeleton ham shu shaklda.
+- S02 (≥ 600 px): kartadan ichki bo‘lim chiplari va «Yana N ta bo‘lim» olib tashlandi.
+  - Karta: rasm o‘rni, nom, «N ta bo‘lim · N ta mahsulot» va «›». Butun karta bosiladi, hammasi bir balandlikda.
+  - Ustunlar: planshet 2, desktop 3, ≥ 1280 px 4 (oldin desktop’da 4).
+  - Sabab: haqiqiy ma’lumotda ichki bo‘limlar soni toifadan toifaga 0 dan 7 gacha farq qiladi. Chiplar 1–3 qator egallardi, qatordagi
+    kartalar esa eng balandiga cho‘zilib, bo‘sh joy qolardi.
+  - Ichki bo‘limlar S03 tepasida chip bo‘lib chiqadi va sarlavhadagi «Katalog» menyusida bor. Mobil ro‘yxat o‘zgarmadi.
+- S01:
+  - afzalliklar tasmasidagi karta 236 px → `min(300px, 82vw)` (matn ikki qatorga sig‘adi);
+  - «Mashhur brendlar» kataklari 64 → 48 px (planshetda 84 → 64); uzun nom («Прокладки») kesilmaydi, kerak bo‘lsa ikkinchi qatorga o‘tadi.
+- S16 (mobil):
+  - filial kartasi ixchamroq: ichki joy 16 → 12–14 px, nomi 15 px;
+  - tanlangan filial blokining ichki joyi 20 → 16 px;
+  - saqlangan manzil chiplari 36 px (`tap-44`).
+- S17: xaritadagi ko‘rsatma yozuvi Leaflet mualliflik qatorini yopardi — yuqoriroqqa ko‘chirildi.
+- S18 (mobil): to‘lov usuli kartasi 74 → 56 px, oraliq 14 → 8 px, yozuv 14 px, belgi kichikroq.
+- S19:
+  - olish kodi markazda va kichikroq (katak 52×62 → 40×48 px);
+  - ✓ doirasi mobilda 80 → 64 px;
+  - doira bilan sarlavha orasi 36 → 16 px (planshet va desktop’da 24 px).
+- Xatoga qaytish (xato edi): S16/S17 «To‘lovga o‘tish» (filial, manzil, xaritadagi nuqta, boshqa qabul qiluvchi), S18 e-retsept,
+  S22c manzil formasi.
+  - Endi tekshiruvdan o‘tmasa, birinchi xato maydon ekran o‘rtasiga aylantiriladi va fokus oladi (`lib/focus-error.ts`).
+  - Sabab: maydon React xato holatini DOM’ga yozishidan oldin qidirilardi. U topilmasdi va sahifa joyida qolardi; mobilda xato maydon
+    tugmadan uzoqda bo‘ladi.
+- O‘xshash joy: xato maydonning ramkasi fokusda ko‘kka aylanardi, endi qizil qoladi (`Field`, S21 telefon, S38 formasi).
+- Matnlar:
+  - `catalog.moreSections` olib tashlandi (ishlatilmaydi);
+  - uz `catalog.productsShort` ICU plural bo‘ldi (`#`, ruschadagidek), shuning uchun son bo‘sh joy bilan guruhlanadi («12 135 ta mahsulot»);
+  - ilova ARB’lari qayta yaratilmadi; ilova `catalogMoreSections` ni ishlatmaydi.
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-44 | Barcha (< 600 px) | Mobil o‘lchamlar shkalasi (yuqoridagi jadval); 44 px — bosish maydoni (`tap-44`) | Foydalanuvchi talabi; standartlarda 44 px bosish maydoni uchun |
+| W-45 | Mahsulot kartasi | 1 px ramka va ichki joy; dizaynda ramka yo‘q | Kartalar bir-biridan ajralmasdi (foydalanuvchi) |
+| W-46 | S02 (≥ 600 px) | Ichki bo‘lim chiplarisiz bir xil kartalar; 2 / 3 / 4 ustun | Haqiqiy ma’lumotda balandlik o‘ynab, bo‘sh joy qolardi |
+| W-47 | S01 | Afzalliklar kartasi kengroq; brend kataklari pastroq | Foydalanuvchi talabi |
+| W-48 | S16, S18 (< 600 px) | Filial va to‘lov usuli kartalari ixcham | To‘lov usullari ekranning yarmini egallardi (foydalanuvchi) |
+| W-49 | S19 | Kod markazda, katak 40×48; ✓ doirasi 64 px; sarlavha bilan oraliq 16 px | Foydalanuvchi talabi |
+
+Testlar:
+- Playwright, `checkout.spec.ts`: «S17 @360/390/768: bo‘sh manzil — xato maydonga aylantiriladi, fokus va qizil ramka».
+- Qo‘lda:
+  - 18 ta skrinshot (DPR 2, oldin va keyin);
+  - haqiqiy ma’lumot bilan 6 ta sahifa (darmongo.uz API’si, faqat o‘qish);
+  - 360–1440 px da gorizontal aylantirish yo‘q.
+- Natijalar: Playwright to‘liq to‘plami — 1213/1213; lint, typecheck, build toza.

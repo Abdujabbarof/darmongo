@@ -21,35 +21,26 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
   return { title: t("title"), description: t("description"), alternates: alternates("/katalog", locale), robots: listingRobots(await searchParams) };
 }
 
-function CategoryCard({ c, locale, moreLabel }: { c: Category; locale: string; moreLabel: (n: number) => string }) {
-  const subs = c.children.slice(0, 4);
-  const more = c.children.length - subs.length;
+// Planshet/desktop kartasi — ixcham, hammasi bir xil balandlikda: rasm o‘rni, nom va «N ta bo‘lim · N ta mahsulot».
+// Butun karta bosiladi. Ichki bo‘limlar ro‘yxati kartada yo‘q: ular toifa sahifasining tepasida chip bo‘lib chiqadi (S03)
+// va sarlavhadagi «Katalog» menyusida bor. Dizayndagi 4 qatorli ro‘yxat haqiqiy ma’lumotda (ko‘p toifada 0–1 ichki bo‘lim)
+// kartalarni har xil balandlikka va bo‘sh joyga olib kelgan edi (jurnal W-46).
+function CategoryCard({ c, locale, meta }: { c: Category; locale: string; meta: string }) {
   return (
-    <li className="relative flex flex-col rounded-[20px] border border-line p-[18px] transition-colors hover:border-line2">
-      <div className="flex items-center gap-3.5">
-        <div className="img-placeholder size-16 shrink-0 rounded-2xl" aria-hidden />
+    <li
+      className="group relative flex items-center gap-3.5 rounded-[20px] border border-line p-4 transition-[border-color,box-shadow] duration-150 hover:border-line2 hover:shadow-[0_6px_18px_rgba(15,42,51,0.06)] has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-d desk:p-[18px]"
+      data-testid="category-card"
+    >
+      <div className="img-placeholder size-14 shrink-0 rounded-2xl" aria-hidden />
+      <div className="min-w-0 flex-1">
         <h2 className="line-clamp-2 text-[17px] font-bold leading-[22px]">
-          <Link href={`/katalog/${c.slug}`} className="hover:text-primary-d">
+          <Link href={`/katalog/${c.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-[20px] group-hover:text-primary-d">
             {catName(c, locale)}
           </Link>
         </h2>
+        {meta && <p className="mt-1 truncate text-[13px] text-ink3">{meta}</p>}
       </div>
-      {subs.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-0.5">
-          {subs.map((s) => (
-            <li key={s.slug}>
-              <Link href={`/katalog/${s.slug}`} className="flex min-h-[26px] items-center text-sm text-ink2 hover:text-ink">
-                {catName(s, locale)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {more > 0 && (
-        <Link href={`/katalog/${c.slug}`} className="mt-auto pt-3 text-[13px] font-bold text-primary-d hover:underline">
-          {moreLabel(more)}
-        </Link>
-      )}
+      <Icon name="chev-r" size={18} className="shrink-0 text-ink3 transition-colors group-hover:text-primary-d" />
     </li>
   );
 }
@@ -83,9 +74,19 @@ export default async function CatalogPage({ params, searchParams }: P) {
         </p>
       ) : (
         <>
-          <ul className="hidden grid-cols-2 gap-3.5 tab:grid desk:grid-cols-4 desk:gap-5">
+          <ul className="hidden auto-rows-fr grid-cols-2 gap-3.5 tab:grid desk:grid-cols-3 desk:gap-5 wide:grid-cols-4">
             {cats.map((c) => (
-              <CategoryCard key={c.slug} c={c} locale={locale} moreLabel={(n) => t("moreSections", { count: n })} />
+              <CategoryCard
+                key={c.slug}
+                c={c}
+                locale={locale}
+                meta={[
+                  c.children.length > 0 ? t("sectionsCount", { count: c.children.length }) : null,
+                  c.products > 0 ? t("productsShort", { count: c.products }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              />
             ))}
           </ul>
           <ul className="flex flex-col gap-2.5 tab:hidden">

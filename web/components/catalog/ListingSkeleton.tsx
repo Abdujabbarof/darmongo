@@ -24,7 +24,7 @@ export function ListingSkeleton() {
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="skeleton mb-5 h-11 w-60 rounded-full" />
+          <div className="skeleton mb-5 h-10 w-60 rounded-full tab:h-11" />
           <ProductGridSkeleton count={8} />
         </div>
       </div>

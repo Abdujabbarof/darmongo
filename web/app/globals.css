@@ -118,6 +118,20 @@ body {
   }
 }
 
+/* Bosish maydoni (faqat mobil, < 600): tugma ko‘rinishda ixcham (34–40 px), barmoq uchun esa kamida 44 px
+   (Apple HIG 44 pt, WCAG 2.5.5). ::before ko‘rinmaydi — faqat bosishni ushlaydi; element `relative` yoki `absolute`.
+   Gorizontal aylanadigan qatorda qatorga 5 px vertikal ichki joy bering — aks holda qator pastga ham aylanib qoladi. */
+@utility tap-44 {
+  @media (width < 37.5rem) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block: min(0px, calc(50% - 22px));
+    }
+  }
+}
+
 /* Rasm o‘rni: rangli blok va ikki diagonal chiziq (dizayndagidek) */
 @utility img-placeholder {
   background-color: var(--color-img);

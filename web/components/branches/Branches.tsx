@@ -174,7 +174,7 @@ export function BranchesBrowser({ initial }: { initial: Branch[] }) {
               setLimit(6);
             }}
             placeholder={t("search")}
-            className="h-12 w-full rounded-[14px] border border-line2 bg-white pl-11 pr-4 text-[15px] placeholder:text-ink3 focus:border-primary-d focus:outline-none"
+            className="h-11 w-full rounded-[14px] border border-line2 bg-white pl-11 pr-4 text-[15px] placeholder:text-ink3 focus:border-primary-d focus:outline-none tab:h-12"
             data-testid="branch-search"
           />
         </label>
@@ -267,7 +267,7 @@ export function BranchActions({ b }: { b: Branch }) {
         href={`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line2 bg-white px-6 text-[15px] font-bold hover:border-ink3 tab:min-h-[50px]"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line2 bg-white px-6 text-[15px] font-bold hover:border-ink3 tab:min-h-[50px]"
       >
         {t("directions")}
         <span className="sr-only">{t("newTab")}</span>

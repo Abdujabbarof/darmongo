@@ -12,7 +12,7 @@ export function DirectorySearch({ defaultValue, placeholder, label }: { defaultV
         placeholder={placeholder}
         aria-label={label}
         maxLength={80}
-        className="h-12 w-full rounded-[14px] border border-line2 bg-white pl-11 pr-4 text-[15px] outline-none placeholder:text-ink3 focus:border-primary-d tab:h-[46px]"
+        className="h-11 w-full rounded-[14px] border border-line2 bg-white pl-11 pr-4 text-[15px] outline-none placeholder:text-ink3 focus:border-primary-d tab:h-[46px]"
       />
     </form>
   );

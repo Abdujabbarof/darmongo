@@ -34,7 +34,7 @@ export function LogoutButton({ variant, className }: { variant: "menu" | "row" |
         "flex items-center text-danger disabled:opacity-50",
         variant === "menu" && "min-h-11 w-full gap-3 rounded-[14px] pl-[17px] text-sm hover:bg-white/60",
         variant === "row" && "min-h-[52px] w-full gap-3.5 px-1.5 text-[15px]",
-        variant === "button" && "min-h-12 justify-center gap-2 rounded-full bg-danger-t px-6 text-[15px] font-bold hover:bg-[#fbdede] tab:w-60",
+        variant === "button" && "min-h-11 justify-center gap-2 rounded-full bg-danger-t px-6 text-[15px] font-bold hover:bg-[#fbdede] tab:min-h-12 tab:w-60",
         className,
       )}
     >

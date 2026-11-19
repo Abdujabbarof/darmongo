@@ -13,15 +13,17 @@ const KIND: Record<ButtonKind, string> = {
   ghost: "bg-transparent text-primary-d hover:bg-soft",
   danger: "bg-danger-t text-danger hover:bg-[#fbdede]",
 };
+// Mobil (< 600) — ixcham: 38 / 40 / 44 px; kichiklarida bosish maydoni `tap-44` bilan baribir 44 px.
+// Planshet va desktop — oldingidek (38 / 44 / 50).
 const SIZE: Record<ButtonSize, string> = {
-  sm: "min-h-11 tab:min-h-[38px] px-4 text-[13px]",
-  md: "min-h-11 px-5 text-sm",
-  lg: "min-h-12 tab:min-h-[50px] px-6 text-[15px]",
+  sm: "tap-44 min-h-[38px] px-4 text-[13px]",
+  md: "tap-44 min-h-10 px-5 text-sm tab:min-h-11",
+  lg: "min-h-11 px-6 text-[15px] tab:min-h-[50px]",
 };
 
 export function buttonClass(kind: ButtonKind = "primary", size: ButtonSize = "md", extra?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-bold leading-tight text-center transition-colors",
+    "relative inline-flex items-center justify-center gap-2 rounded-full font-bold leading-tight text-center transition-colors",
     "disabled:opacity-50 disabled:pointer-events-none select-none",
     KIND[kind],
     SIZE[size],

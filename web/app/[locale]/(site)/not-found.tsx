@@ -23,10 +23,10 @@ export default async function NotFound() {
       <div className="mt-6 w-full max-w-[560px]">
         <NotFoundSearch placeholder={t("searchPh")} />
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <Link href="/" className={buttonClass("primary", "lg", "h-12")}>
+          <Link href="/" className={buttonClass("primary", "lg")}>
             {t("home")}
           </Link>
-          <Link href="/katalog" className={buttonClass("outline", "lg", "h-12")}>
+          <Link href="/katalog" className={buttonClass("outline", "lg")}>
             {t("catalog")}
           </Link>
         </div>

@@ -90,7 +90,7 @@ function SortSelect({ sort, onChange, withRelevance, compact }: { sort: Sort; on
     <label
       className={cn(
         "relative flex items-center gap-2 text-sm",
-        compact ? "h-11 min-w-0 flex-1 justify-between rounded-full border border-line2 bg-white px-[18px] font-bold tab:max-w-[220px]" : "min-h-11",
+        compact ? "h-10 min-w-0 flex-1 justify-between rounded-full border border-line2 bg-white px-[18px] font-bold tab:h-11 tab:max-w-[220px]" : "min-h-11",
       )}
     >
       {!compact && <span className="text-ink2">{t("sortLabel")}</span>}
@@ -102,7 +102,9 @@ function SortSelect({ sort, onChange, withRelevance, compact }: { sort: Sort; on
         aria-label={t("sortAria")}
         value={sort}
         onChange={(e) => onChange(e.target.value as Sort)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        /* Mobilda ko‘rinish 40 px, ko‘rinmas select esa 44 px — bosish maydoni (tap-44 bilan bir xil).
+           Yorliqning 1 px ramkasi ichki maydonni 38 px qiladi, shuning uchun ±3 px. */
+        className={cn("absolute inset-x-0 cursor-pointer opacity-0", compact ? "-inset-y-[3px] tab:inset-y-0" : "inset-y-0")}
         data-testid="sort-select"
       >
         {options.map((s) => (
@@ -270,7 +272,10 @@ export function Listing({ data, base, keep = {}, hide = [], chips, top }: Props)
         </ul>
       )}
       {tagChips && tagChips.length > 0 && (
-        <ul aria-label={tf("symptom")} className="no-scrollbar -mx-[var(--pad)] mb-5 flex gap-2 overflow-x-auto px-[var(--pad)] tab:mx-0 tab:flex-wrap tab:overflow-visible tab:px-0 desk:mb-6">
+        <ul
+          aria-label={tf("symptom")}
+          className="no-scrollbar -mx-[var(--pad)] -mt-[5px] mb-[15px] flex gap-2 overflow-x-auto px-[var(--pad)] py-[5px] tab:mx-0 tab:mb-5 tab:mt-0 tab:flex-wrap tab:overflow-visible tab:px-0 tab:py-0 desk:mb-6"
+        >
           {tagChips.map((c) => {
             const on = data.filters.tag.includes(c.slug);
             return (
@@ -280,7 +285,7 @@ export function Listing({ data, base, keep = {}, hide = [], chips, top }: Props)
                   aria-pressed={on}
                   onClick={() => apply({ ...data.filters, tag: on ? data.filters.tag.filter((x) => x !== c.slug) : [...data.filters.tag, c.slug] })}
                   className={cn(
-                    "flex h-11 items-center whitespace-nowrap rounded-full border px-[15px] text-[13px] tab:h-[34px]",
+                    "tap-44 relative flex h-[34px] items-center whitespace-nowrap rounded-full border px-[15px] text-[13px]",
                     on ? "border-ink bg-ink text-white" : "border-line2 hover:border-ink3",
                   )}
                 >
@@ -334,7 +339,7 @@ export function Listing({ data, base, keep = {}, hide = [], chips, top }: Props)
                 }}
                 aria-haspopup="dialog"
                 data-testid="filters-open"
-                className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line2 bg-white px-5 text-sm font-bold tab:max-w-[170px]"
+                className="tap-44 relative flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line2 bg-white px-5 text-sm font-bold tab:h-11 tab:max-w-[170px]"
               >
                 <Icon name="filter" size={18} className="shrink-0" />
                 {tf("title")}

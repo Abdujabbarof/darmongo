@@ -30,7 +30,11 @@ function formatPhone(digits: string) {
   return out;
 }
 
-const inputCls = "h-12 w-full rounded-xl border border-line2 bg-white px-4 text-sm outline-none placeholder:text-ink3 focus:border-primary-d";
+const fieldCls = "w-full rounded-xl border bg-white px-4 text-sm outline-none placeholder:text-ink3";
+// Bir qatorli maydon: mobil 44 px, planshet va desktop 48 px
+const inputCls = `${fieldCls} h-11 tab:h-12`;
+// Ramka rangi: xato bo‘lsa — fokusda ham qizil; aks holda kulrang, fokusda ko‘k
+const edge = (bad?: unknown) => (bad ? "border-danger" : "border-line2 focus:border-primary-d");
 
 export function ContactForm() {
   const t = useTranslations("contacts");
@@ -117,14 +121,15 @@ export function ContactForm() {
             <label htmlFor={`${id}-name`} className="mb-2 block text-[13px] font-semibold text-ink2">
               {t("name")}
             </label>
-            <input {...aria("name")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} autoComplete="name" className={cn(inputCls, errors.name && "border-danger")} />
+            <input {...aria("name")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} autoComplete="name" className={cn(inputCls, edge(errors.name))} />
             {err("name")}
           </div>
           <div>
             <label htmlFor={`${id}-phone`} className="mb-2 block text-[13px] font-semibold text-ink2">
               {t("phone")}
             </label>
-            <div className={cn("flex h-12 items-center rounded-xl border border-line2 bg-white focus-within:border-primary-d", errors.phone && "border-danger")}>
+            {/* Ramka — ichki halqa (ring-inset): oddiy border ichki balandlikni 42 px ga tushirardi, maydonning o‘zi esa 44 px bo‘lsin */}
+            <div className={cn("flex h-11 items-center rounded-xl bg-white ring-1 ring-inset tab:h-12", errors.phone ? "ring-danger" : "ring-line2 focus-within:ring-primary-d")}>
               <span className="pl-4 pr-1.5 text-sm text-ink">+998</span>
               <input
                 {...aria("phone")}
@@ -149,7 +154,7 @@ export function ContactForm() {
               {...aria("topic")}
               value={topic}
               onChange={(e) => setTopic(e.target.value as Topic)}
-              className={cn(inputCls, "appearance-none pr-10", !topic && "text-ink3", errors.topic && "border-danger")}
+              className={cn(inputCls, edge(errors.topic), "appearance-none pr-10", !topic && "text-ink3")}
             >
               <option value="" disabled>
                 {t("topicPh")}
@@ -168,7 +173,7 @@ export function ContactForm() {
           <label htmlFor={`${id}-order`} className="mb-2 block text-[13px] font-semibold text-ink2">
             {t("orderNumber")}
           </label>
-          <input id={`${id}-order`} value={order} onChange={(e) => setOrder(e.target.value)} placeholder={t("orderNumberPh")} className={inputCls} />
+          <input id={`${id}-order`} value={order} onChange={(e) => setOrder(e.target.value)} placeholder={t("orderNumberPh")} className={cn(inputCls, edge())} />
         </div>
         <div>
           <label htmlFor={`${id}-message`} className="mb-2 block text-[13px] font-semibold text-ink2">
@@ -180,7 +185,7 @@ export function ContactForm() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("messagePh")}
             rows={4}
-            className={cn(inputCls, "h-[110px] resize-y py-3", errors.message && "border-danger")}
+            className={cn(fieldCls, edge(errors.message), "h-[110px] resize-y py-3")}
           />
           {err("message")}
         </div>

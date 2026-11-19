@@ -41,7 +41,12 @@ export function SpecialTabs({ tabs }: { tabs: HomeData["tabs"] }) {
           <Icon name="chev-r" size={14} />
         </Link>
       </div>
-      <div role="tablist" aria-label={t("special")} className="no-scrollbar -mx-[var(--pad)] mb-5 flex gap-2 overflow-x-auto px-[var(--pad)] tab:mx-0 tab:px-0">
+      {/* Mobil: chip 34 px (tepadagi tezkor havolalar bilan bir xil), bosish maydoni 44 px — qatorda 5 px ichki joy */}
+      <div
+        role="tablist"
+        aria-label={t("special")}
+        className="no-scrollbar -mx-[var(--pad)] -mt-[5px] mb-[15px] flex gap-2 overflow-x-auto px-[var(--pad)] py-[5px] tab:mx-0 tab:mb-5 tab:mt-0 tab:px-0 tab:py-0"
+      >
         {keys.map((k) => (
           <button
             key={k}
@@ -52,7 +57,7 @@ export function SpecialTabs({ tabs }: { tabs: HomeData["tabs"] }) {
             aria-controls="special-panel"
             onClick={() => setActive(k)}
             className={cn(
-              "flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13px] tab:h-9",
+              "tap-44 relative flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13px] tab:h-9",
               active === k ? "border-ink bg-ink font-semibold text-white" : "border-line2 hover:border-ink3",
             )}
           >

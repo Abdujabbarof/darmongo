@@ -26,9 +26,9 @@ export function useOrderHead(order: Order): string {
 
 
 /** Kod kataklari: olish kodi (filialda) yoki topshirish kodi (kuryerga). */
-export function CodeBoxes({ code, size = "lg", testId }: { code: string; size?: "lg" | "md"; testId?: string }) {
+export function CodeBoxes({ code, size = "lg", className, testId }: { code: string; size?: "lg" | "md"; className?: string; testId?: string }) {
   return (
-    <p className="flex gap-2.5" data-testid={testId} aria-label={code.split("").join(" ")}>
+    <p className={cn("flex", size === "lg" ? "gap-2.5" : "gap-2", className)} data-testid={testId} aria-label={code.split("").join(" ")}>
       {code.split("").map((d, i) => (
         <span
           key={i}

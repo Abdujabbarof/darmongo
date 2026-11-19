@@ -29,7 +29,7 @@ export function Segment<T extends string>({
       role="radiogroup"
       aria-label={label}
       data-testid={testId}
-      className={cn("flex gap-1 rounded-full border border-line bg-neutral p-1", size === "lg" ? "h-[46px]" : "h-11", className)}
+      className={cn("flex gap-1 rounded-full border border-line bg-neutral p-1", size === "lg" ? "h-11 tab:h-[46px]" : "h-10 tab:h-11", className)}
     >
       {items.map((it) => {
         const on = it.value === value;
@@ -78,7 +78,8 @@ export function QtyStepper({
   className?: string;
 }) {
   const t = useTranslations("common");
-  const h = size === "lg" ? "h-12" : size === "md" ? "h-11" : "h-11 tab:h-10";
+  // Mobil — ixcham (44 / 40 / 38), tugmalarning bosish maydoni tap-44 bilan 44 px
+  const h = size === "lg" ? "h-11 tab:h-12" : size === "md" ? "h-10 tab:h-11" : "h-[38px] tab:h-10";
   return (
     <div role="group" aria-label={label} className={cn("flex shrink-0 items-center rounded-full border border-line2 bg-white", h, className)}>
       <button
@@ -86,7 +87,7 @@ export function QtyStepper({
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label={t("decrease")}
-        className="flex h-full w-11 items-center justify-center rounded-full disabled:text-ink3"
+        className="tap-44 relative flex h-full w-11 items-center justify-center rounded-full disabled:text-ink3"
       >
         <Icon name="minus" size={16} />
       </button>
@@ -98,7 +99,7 @@ export function QtyStepper({
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label={t("increase")}
-        className="flex h-full w-11 items-center justify-center rounded-full disabled:text-ink3"
+        className="tap-44 relative flex h-full w-11 items-center justify-center rounded-full disabled:text-ink3"
       >
         <Icon name="plus" size={16} />
       </button>
@@ -177,8 +178,9 @@ export function Field({
   const id = rest.id ?? genId;
   const errId = `${id}-err`;
   const base = cn(
-    "w-full rounded-[14px] border bg-white px-4 text-[15px] placeholder:text-ink3 focus:border-primary-d focus:outline-none disabled:bg-neutral disabled:text-ink2",
-    error ? "border-danger" : "border-line2",
+    "w-full rounded-[14px] border bg-white px-4 text-[15px] placeholder:text-ink3 focus:outline-none disabled:bg-neutral disabled:text-ink2",
+    // Xato bo‘lsa ramka fokusda ham qizil qoladi (xatoga aylantirilganda foydalanuvchi qaysi maydonligini ko‘rsin)
+    error ? "border-danger" : "border-line2 focus:border-primary-d",
     icon && "pl-11",
     inputClassName,
   );
@@ -200,7 +202,7 @@ export function Field({
             {...(rest as unknown as InputHTMLAttributes<HTMLTextAreaElement>)}
           />
         ) : (
-          <input id={id} aria-invalid={!!error || undefined} aria-describedby={error ? errId : undefined} className={cn(base, "h-12")} {...rest} />
+          <input id={id} aria-invalid={!!error || undefined} aria-describedby={error ? errId : undefined} className={cn(base, "h-11 tab:h-12")} {...rest} />
         )}
       </div>
       {error && (

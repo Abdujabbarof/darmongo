@@ -148,7 +148,7 @@ export function LoginFlow({ next }: { next: string }) {
         <label htmlFor="phone" className="mt-5 block text-[13px] font-semibold text-ink2">
           {t("phone")}
         </label>
-        <div className={cn("mt-2.5 flex h-[54px] items-center rounded-[14px] border bg-white focus-within:border-primary-d", error ? "border-danger" : "border-line2")}>
+        <div className={cn("mt-2.5 flex h-12 items-center rounded-[14px] border bg-white tab:h-[54px]", error ? "border-danger" : "border-line2 focus-within:border-primary-d")}>
           <span className="pl-[18px] pr-4 text-base font-semibold">+998</span>
           <span className="h-[26px] w-px bg-line2" aria-hidden />
           <input
@@ -221,7 +221,7 @@ export function LoginFlow({ next }: { next: string }) {
                 maxLength={i === 0 ? 4 : 1}
                 aria-label={t("digit", { n: i + 1 })}
                 className={cn(
-                  "h-[72px] w-full max-w-[68px] rounded-2xl border bg-white text-center text-[28px] font-semibold outline-none focus:border-2 focus:border-primary",
+                  "h-16 w-full max-w-[60px] rounded-2xl border bg-white text-center text-2xl font-semibold outline-none focus:border-2 focus:border-primary tab:h-[72px] tab:max-w-[68px] tab:text-[28px]",
                   error ? "border-danger" : "border-line2",
                 )}
               />

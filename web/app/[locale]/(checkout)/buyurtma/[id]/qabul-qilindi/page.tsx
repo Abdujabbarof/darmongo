@@ -34,12 +34,12 @@ export default async function AcceptedPage({ params }: P) {
   return (
     <div className="container-dg pb-12 pt-[18px] tab:pt-7">
       <StepsBar active={3} />
-      <div className="mx-auto mt-10 max-w-[640px]" data-testid="order-accepted">
+      <div className="mx-auto mt-8 max-w-[640px] tab:mt-10" data-testid="order-accepted">
         <div className="flex flex-col items-center text-center">
-          <span className="flex size-20 items-center justify-center rounded-full bg-primary">
-            <Icon name="check" size={40} strokeWidth={2.6} />
+          <span className="flex size-16 items-center justify-center rounded-full bg-primary tab:size-20">
+            <Icon name="check" size={40} strokeWidth={2.6} className="size-8 tab:size-10" />
           </span>
-          <h1 className="mt-9 text-2xl font-bold tab:text-[30px]">{t("acceptedTitle")}</h1>
+          <h1 className="mt-4 text-2xl font-bold tab:mt-6 tab:text-[30px]">{t("acceptedTitle")}</h1>
           <p className="mt-2 text-sm text-ink2">{t("acceptedText", { number: order.number })}</p>
         </div>
 
@@ -57,10 +57,10 @@ export default async function AcceptedPage({ params }: P) {
             </li>
           </ul>
           {code && (
-            <div className="mt-5">
+            <div className="mt-5 text-center">
               <p className="text-[13px] text-ink2">{pickup ? t("pickupCode") : t("handoverCode")}</p>
               <div className="mt-2">
-                <CodeBoxes code={code} testId="order-code" />
+                <CodeBoxes code={code} size="md" className="justify-center" testId="order-code" />
               </div>
             </div>
           )}

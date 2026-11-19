@@ -112,8 +112,9 @@ function Availability({ p }: { p: Product }) {
 
 function ProductImage({ p, className }: { p: Product; className?: string }) {
   return p.image_url ? (
+    // Haqiqiy foto (odatda oq fonda) — oq fonda; kartaning chegarasini ramka beradi
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={p.image_url} alt="" loading="lazy" className={cn("w-full bg-img object-contain", className ?? "rounded-[18px]")} />
+    <img src={p.image_url} alt="" loading="lazy" className={cn("w-full bg-white object-contain", className ?? "rounded-[18px]")} />
   ) : (
     <div className={cn("img-placeholder w-full", className ?? "rounded-[18px]")} aria-hidden />
   );
@@ -193,47 +194,53 @@ export function ProductCard({ p, view = "grid", className }: { p: Product; view?
     );
   }
 
+  // Karta: ingichka ramka (sotib olish blokidagidek) — kartalar bir-biridan ajralib turadi; ustiga kelganda yengil soya.
+  // O‘lcham (s/m/l) tashqi `article` kengligidan olinadi — ramka va ichki joy chegaralarni o‘zgartirmaydi.
   return (
-    <article className={cn("@container relative flex min-w-0 flex-col bg-white", className)} data-testid="product-card">
-      <div className="relative">
-        <Link href={href} tabIndex={-1} aria-hidden className="block">
-          <ProductImage p={p} className="h-[140px] rounded-[18px] @min-[180px]:h-[164px] @min-[215px]:h-[196px]" />
-        </Link>
-        <Badge p={p} />
-        <FavoriteButton p={p} className="absolute right-[-2px] top-[-2px]" />
-      </div>
-      <h3 className="mt-3 line-clamp-2 min-h-[36px] text-[13px] leading-[18px] @min-[180px]:mt-3.5 @min-[180px]:min-h-[38px] @min-[180px]:text-sm @min-[180px]:leading-[19px]">
-        <Link href={href} className="hover:text-primary-d">
-          {name}
-        </Link>
-      </h3>
-      <div className="mt-1.5 flex flex-col gap-1.5">
-        {maker}
-        <Availability p={p} />
-      </div>
-      <div className="mt-2.5">
-        <p className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-base font-bold @min-[180px]:text-lg">{formatPrice(p.pack_price, locale)}</span>
-          {oldPrice && <s className="hidden text-xs text-ink3 @min-[180px]:inline">{oldPrice}</s>}
-        </p>
-        {oldPrice && <s className="block text-[11px] text-ink3 @min-[180px]:hidden">{oldPrice}</s>}
-        {sub && (
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink2">
-            <Icon name="blister" size={14} strokeWidth={1.2} className="shrink-0" />
-            <span className="truncate">{sub}</span>
-          </p>
-        )}
-      </div>
-      <div className="mt-auto pt-3">
-        {cartBtn}
-        {p.in_stock && (
-          <Link
-            href={`${href}?buy=1`}
-            className="mt-1 hidden min-h-8 items-center justify-center text-xs text-ink2 underline underline-offset-2 hover:text-ink @min-[215px]:flex"
-          >
-            {t("quickBuy")}
+    <article className={cn("@container relative flex min-w-0 flex-col", className)} data-testid="product-card">
+      <div className="flex flex-1 flex-col rounded-[18px] border border-line bg-white p-2 transition-[border-color,box-shadow] duration-150 hover:border-line2 hover:shadow-[0_6px_18px_rgba(15,42,51,0.08)] @min-[180px]:p-2.5">
+        <div className="relative">
+          <Link href={href} tabIndex={-1} aria-hidden className="block">
+            <ProductImage p={p} className="h-[140px] rounded-[12px] @min-[180px]:h-[164px] @min-[215px]:h-[196px]" />
           </Link>
-        )}
+          <Badge p={p} />
+          <FavoriteButton p={p} className="absolute right-[-2px] top-[-2px]" />
+        </div>
+        <div className="flex flex-1 flex-col px-1 pb-1">
+          <h3 className="mt-2.5 line-clamp-2 min-h-[36px] text-[13px] leading-[18px] @min-[180px]:mt-3 @min-[180px]:min-h-[38px] @min-[180px]:text-sm @min-[180px]:leading-[19px]">
+            <Link href={href} className="hover:text-primary-d">
+              {name}
+            </Link>
+          </h3>
+          <div className="mt-1.5 flex flex-col gap-1.5">
+            {maker}
+            <Availability p={p} />
+          </div>
+          <div className="mt-2.5">
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <span className="text-base font-bold @min-[180px]:text-lg">{formatPrice(p.pack_price, locale)}</span>
+              {oldPrice && <s className="hidden text-xs text-ink3 @min-[180px]:inline">{oldPrice}</s>}
+            </p>
+            {oldPrice && <s className="block text-[11px] text-ink3 @min-[180px]:hidden">{oldPrice}</s>}
+            {sub && (
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink2">
+                <Icon name="blister" size={14} strokeWidth={1.2} className="shrink-0" />
+                <span className="truncate">{sub}</span>
+              </p>
+            )}
+          </div>
+          <div className="mt-auto pt-3">
+            {cartBtn}
+            {p.in_stock && (
+              <Link
+                href={`${href}?buy=1`}
+                className="mt-1 hidden min-h-8 items-center justify-center text-xs text-ink2 underline underline-offset-2 hover:text-ink @min-[215px]:flex"
+              >
+                {t("quickBuy")}
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
     </article>
   );
@@ -275,8 +282,8 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
       className="grid grid-cols-[repeat(auto-fill,minmax(min(160px,calc(50%-6px)),1fr))] gap-x-3 gap-y-6 tab:gap-x-3.5 desk:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] desk:gap-x-5 desk:gap-y-8"
     >
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="flex flex-col gap-2.5">
-          <div className="skeleton h-[140px] rounded-[18px] tab:h-[164px] desk:h-[196px]" />
+        <li key={i} className="flex flex-col gap-2.5 rounded-[18px] border border-line p-2 tab:p-2.5">
+          <div className="skeleton h-[140px] rounded-[12px] tab:h-[164px] desk:h-[196px]" />
           <div className="skeleton h-3.5 w-[90%] rounded" />
           <div className="skeleton h-3.5 w-[60%] rounded" />
           <div className="skeleton mt-1 h-3 w-[45%] rounded" />

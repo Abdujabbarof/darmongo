@@ -90,7 +90,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <ul className="no-scrollbar -mx-[var(--pad)] mt-6 flex snap-x scroll-px-[var(--pad)] gap-3 overflow-x-auto px-[var(--pad)] tab:mx-0 tab:mt-7 tab:grid tab:grid-cols-2 tab:gap-3.5 tab:overflow-visible tab:px-0 desk:grid-cols-4 desk:gap-5">
         {benefits.map((b) => (
-          <li key={b.title} className="flex min-h-[86px] w-[236px] shrink-0 snap-start items-center gap-3.5 rounded-[18px] bg-soft px-3.5 py-3 tab:w-auto">
+          <li key={b.title} className="flex min-h-[86px] w-[min(300px,82vw)] shrink-0 snap-start items-center gap-3.5 rounded-[18px] bg-soft px-3.5 py-3 tab:w-auto">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-primary-d">
               <Icon name={b.icon} size={20} />
             </span>
@@ -138,7 +138,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <ul className="no-scrollbar -mx-[var(--pad)] mb-5 flex gap-2 overflow-x-auto px-[var(--pad)] tab:mx-0 tab:flex-wrap tab:px-0">
                 {dirLinks.map((l) => (
                   <li key={l.href} className="shrink-0">
-                    <Link href={l.href} className="flex h-11 items-center whitespace-nowrap rounded-full border border-line2 px-[15px] text-xs hover:border-ink3 tab:h-8">
+                    <Link href={l.href} className="flex h-[34px] items-center whitespace-nowrap rounded-full border border-line2 px-[15px] text-xs hover:border-ink3 tab:h-8">
                       {l.label}
                     </Link>
                   </li>
@@ -149,9 +149,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <li key={b.name} className={i >= 6 ? "hidden wide:block" : i >= 4 ? "hidden desk:block" : undefined}>
                     <Link
                       href={`/brendlar/${seg(b.name)}`}
-                      className="flex h-16 items-center justify-center rounded-2xl border border-line px-1.5 text-center text-xs font-semibold text-ink2 hover:border-line2 hover:text-ink tab:h-[84px] tab:text-sm"
+                      className="flex h-12 items-center justify-center rounded-2xl border border-line px-1.5 text-center text-xs font-semibold text-ink2 hover:border-line2 hover:text-ink tab:h-16 tab:text-sm"
                     >
-                      <span className="line-clamp-2">{b.name}</span>
+                      {/* Uzun so‘z («Прокладки») katakdan chiqib kesilmasin — kerak bo‘lsa ikkinchi qatorga o‘tadi */}
+                      <span className="line-clamp-2 [overflow-wrap:anywhere]">{b.name}</span>
                     </Link>
                   </li>
                 ))}

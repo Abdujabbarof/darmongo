@@ -9,6 +9,7 @@ import type { Order, PaymentMethod, Quote } from "@/lib/api/types";
 import { cart } from "@/lib/cart";
 import { clearDraft, formatPhone, newIdempotencyKey, phoneDigits } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import { focusFirstError } from "@/lib/focus-error";
 import { formatPrice, productName, shortBranchName } from "@/lib/format";
 import { capital, unitName } from "@/lib/product";
 import { useSite } from "@/components/site/SiteProvider";
@@ -85,7 +86,7 @@ export function CheckoutPayment() {
     setSubmitErr(null);
     if (q.requires_erx && (draft.erx_id ?? "").trim().length < 4) {
       setErxError(te("erx_required"));
-      document.getElementById("erx")?.focus();
+      focusFirstError();
       return;
     }
     let key = draft.idempotency_key;
@@ -109,7 +110,10 @@ export function CheckoutPayment() {
       const err = e instanceof ClientApiError ? e : new ClientApiError(0, "network_error", "");
       if (err.status === 401) return router.push(`/kirish?next=${encodeURIComponent("/rasmiylashtirish/tolov")}`);
       setSubmitErr(err);
-      if (err.code === "erx_required") setErxError(te("erx_required"));
+      if (err.code === "erx_required") {
+        setErxError(te("erx_required"));
+        focusFirstError();
+      }
     }
   }
 
@@ -142,7 +146,8 @@ export function CheckoutPayment() {
         <h1 className="text-[22px] font-bold tab:text-[26px] desk:text-[30px]">{t("title")}</h1>
 
         <h2 className="mt-6 text-xl font-bold">{t("methodTitle")}</h2>
-        <div role="radiogroup" aria-label={t("methodTitle")} className="mt-4 grid grid-cols-1 gap-3.5 tab:grid-cols-2" data-testid="pay-methods">
+        {/* Mobil — ixcham: karta 56 px (oldin 74), oraliq 8 px; planshet va desktop — oldingidek */}
+        <div role="radiogroup" aria-label={t("methodTitle")} className="mt-3 grid grid-cols-1 gap-2 tab:mt-4 tab:grid-cols-2 tab:gap-3.5" data-testid="pay-methods">
           {METHODS.map((m) => {
             const on = m === method;
             const off = !!q && !allowed.includes(m);
@@ -150,7 +155,7 @@ export function CheckoutPayment() {
               <label
                 key={m}
                 className={cn(
-                  "flex min-h-[74px] cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-d",
+                  "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-d tab:min-h-[74px] tab:px-4 tab:py-3",
                   on ? "border-primary bg-soft" : "border-line bg-white",
                   off && "cursor-not-allowed opacity-50",
                 )}
@@ -158,13 +163,13 @@ export function CheckoutPayment() {
                 <input type="radio" name="pay" value={m} checked={on} disabled={off} onChange={() => setDraft({ payment_method: m })} className="sr-only" />
                 <RadioDot on={on} disabled={off} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold">{methodTitle(m)}</span>
+                  <span className="block text-sm font-bold leading-[18px] tab:text-[15px] tab:leading-tight">{methodTitle(m)}</span>
                   <span className="block truncate text-xs text-ink2">{t(`s_${m}`)}</span>
                 </span>
                 {BADGE[m] ? (
-                  <span className="shrink-0 rounded-lg border border-line bg-white px-2 py-1.5 text-[11px] font-bold">{BADGE[m]}</span>
+                  <span className="shrink-0 rounded-lg border border-line bg-white px-1.5 py-1 text-[10px] font-bold tab:px-2 tab:py-1.5 tab:text-[11px]">{BADGE[m]}</span>
                 ) : (
-                  <Icon name="box" size={20} className="shrink-0 text-ink2" />
+                  <Icon name="box" size={18} className="shrink-0 text-ink2 tab:size-5" />
                 )}
               </label>
             );

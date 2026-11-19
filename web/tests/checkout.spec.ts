@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
-import { API, login, seedCart, staffLogin } from "./helpers";
+import { API, login, prepare, seedCart, staffLogin } from "./helpers";
 
 // 3-bosqich: xarid yo‘li — WEB_TZ §13 E2E 1–4, M4, S21 (noto‘g‘ri kod), S40b holatlari.
 test.describe.configure({ mode: "serial" });
@@ -335,3 +335,27 @@ test("S16: xaritadagi belgini bosib boshqa filial tanlanadi", async ({ page, con
   expect(await spots()).toBe(spotsBefore);
   await expect(page.getByTestId("summary-total")).not.toHaveText("…");
 });
+
+// S17 (19.11, jurnal §32): majburiy manzil bo‘sh — pastdagi «To‘lovga o‘tish» bosilsa, sahifa xato maydonga qaytadi.
+// Oldin fokus React xato holatini yozishidan oldin qidirilardi: maydon topilmas, mobilda foydalanuvchi pastda qolardi.
+// Xato maydonning ramkasi fokusda ham qizil (`danger`), ko‘k emas.
+for (const w of [360, 390, 768]) {
+  test(`S17 @${w}: bo‘sh manzil — xato maydonga aylantiriladi, fokus va qizil ramka`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: w, height: 844 });
+    await page.goto(await prepare(page, "delivery", baseURL!, "/rasmiylashtirish"));
+    const input = page.getByTestId("address-input");
+    await expect(input).toHaveValue(/Amir Temur/);
+    await input.fill("");
+    const submit = page.getByRole("button", { name: "To‘lovga o‘tish" });
+    await expect(submit).toBeEnabled();
+    await submit.scrollIntoViewIfNeeded();
+    if (w < 600) await expect(input).not.toBeInViewport();
+    await submit.click();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Manzilni kiriting.", { exact: true })).toBeVisible();
+    expect(await input.evaluate((e) => getComputedStyle(e).borderTopColor)).toBe("rgb(214, 69, 69)");
+    await expect(page).toHaveURL(/\/rasmiylashtirish$/);
+  });
+}

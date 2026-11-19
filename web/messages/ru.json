@@ -322,7 +322,6 @@
     "title": "Каталог",
     "description": "Каталог DarmonGo: лекарства, витамины, мама и малыш, медицинские изделия и другие разделы.",
     "sectionsCount": "{count, plural, one {# раздел} few {# раздела} other {# разделов}}",
-    "moreSections": "Ещё {count, plural, one {# раздел} few {# раздела} other {# разделов}}",
     "productsShort": "{count, plural, one {# товар} few {# товара} other {# товаров}}",
     "allProducts": "Все товары раздела",
     "categoryDescription": "{name} — цены, наличие и доставка в онлайн-аптеке DarmonGo.",

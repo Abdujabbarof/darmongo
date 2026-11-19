@@ -129,7 +129,7 @@ export function BranchStockList({ items, productId, upp, unit, split }: { items:
         ]}
       />
       <div className="flex flex-col gap-3 tab:flex-row tab:items-center tab:gap-4">
-        <label className="flex h-[46px] items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d tab:w-[260px] desk:w-[320px]">
+        <label className="flex h-11 items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d tab:h-[46px] tab:w-[260px] desk:w-[320px]">
           <Icon name="search" size={18} className="shrink-0 text-ink2" />
           <input
             type="search"

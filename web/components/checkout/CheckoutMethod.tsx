@@ -8,6 +8,7 @@ import { apiFetch, ClientApiError } from "@/lib/api/client";
 import type { Address, Availability, Branch, Quote, Shortage } from "@/lib/api/types";
 import { formatPhone, isValidPhone } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import { focusFirstError } from "@/lib/focus-error";
 import { formatKm, formatPrice, productName, shortBranchName } from "@/lib/format";
 import { locate } from "@/lib/geo";
 import { Map as MapBox } from "@/components/site/Map";
@@ -211,7 +212,7 @@ export function CheckoutMethod() {
     }
     setErrors(e);
     if (Object.keys(e).length) {
-      document.querySelector<HTMLElement>("[aria-invalid=true], [data-error]")?.focus();
+      focusFirstError();
       return;
     }
     // Yetkazishda manzil koordinatasi qoralamaga qotiriladi (sayt cookie’sidan kelgan bo‘lsa ham).
@@ -286,7 +287,7 @@ export function CheckoutMethod() {
                 labelActive
               />
             </div>
-            <label className="mt-4 flex h-[46px] items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d">
+            <label className="mt-4 flex h-11 items-center gap-2.5 rounded-xl border border-line2 px-3.5 focus-within:border-primary-d tab:h-[46px]">
               <Icon name="search" size={18} className="shrink-0 text-ink2" />
               <input
                 type="search"
@@ -304,7 +305,7 @@ export function CheckoutMethod() {
             )}
             <div role="radiogroup" aria-label={t("chooseBranchTitle")} className="mt-3 flex flex-col gap-2.5" data-testid="branch-options">
               {!availReady &&
-                Array.from({ length: 3 }, (_, i) => <div key={i} className="skeleton h-[110px] rounded-[18px]" aria-hidden />)}
+                Array.from({ length: 3 }, (_, i) => <div key={i} className="skeleton h-[92px] rounded-[18px] tab:h-[110px]" aria-hidden />)}
               {availReady && filtered.length === 0 && <p className="rounded-2xl bg-neutral p-5 text-center text-sm text-ink2">{t("noBranches")}</p>}
               {filtered.slice(0, limit).map((b, i) => {
                 const on = chosen?.id === b.id;
@@ -313,7 +314,7 @@ export function CheckoutMethod() {
                   <label
                     key={b.id}
                     className={cn(
-                      "flex cursor-pointer gap-3 rounded-[18px] border p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-d tab:p-5",
+                      "flex cursor-pointer gap-3 rounded-[18px] border px-3.5 py-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-d tab:p-5",
                       on ? "border-primary bg-soft" : "border-line bg-white",
                       off && "cursor-not-allowed",
                     )}
@@ -330,7 +331,7 @@ export function CheckoutMethod() {
                     <RadioDot on={on} disabled={off} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-3">
-                        <span className={cn("flex flex-wrap items-center gap-2 text-base font-bold", off && "text-ink3")}>
+                        <span className={cn("flex flex-wrap items-center gap-2 text-[15px] font-bold tab:text-base", off && "text-ink3")}>
                           {shortBranchName(b.name)}
                           {i === 0 && !off && b.distance_km !== undefined && (
                             <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-primary-d">{t("nearest")}</span>
@@ -339,7 +340,7 @@ export function CheckoutMethod() {
                         {b.distance_km !== undefined && <span className={cn("shrink-0 text-sm font-bold", off && "text-ink3")}>{formatKm(b.distance_km, locale)}</span>}
                       </span>
                       <span className={cn("mt-1 block truncate text-[13px]", off ? "text-ink3" : "text-ink2")}>{b.address}</span>
-                      <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                      <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] tab:mt-2">
                         <span className={cn("flex items-center gap-1.5", off ? "text-ink3" : "text-primary-d")}>
                           <Icon name="clock" size={14} />
                           {b.is_24_7 ? t("open247") : t("open")}
@@ -361,7 +362,7 @@ export function CheckoutMethod() {
               )}
             </div>
             {chosen && (
-              <div className="mt-5 rounded-[18px] bg-neutral p-5" data-testid="chosen-branch">
+              <div className="mt-5 rounded-[18px] bg-neutral p-4 tab:p-5" data-testid="chosen-branch">
                 <p className="text-[17px] font-bold">{shortBranchName(chosen.name)}</p>
                 <p className="mt-1 text-[13px] text-ink2">{chosen.address}</p>
                 <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
@@ -402,7 +403,7 @@ export function CheckoutMethod() {
                       })
                     }
                     className={cn(
-                      "flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] disabled:opacity-50 tab:min-h-9",
+                      "tap-44 relative flex min-h-9 items-center gap-2 rounded-full border px-4 text-[13px] disabled:opacity-50",
                       draft?.address_id === a.id ? "border-ink bg-ink text-white" : "border-line2 hover:border-ink3",
                     )}
                   >
@@ -437,7 +438,7 @@ export function CheckoutMethod() {
                   setErrors((x) => ({ ...x, pin: undefined }));
                 }}
               />
-              <p className="pointer-events-none absolute bottom-3 left-3 right-14 z-[500] rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink2 shadow-sm">
+              <p className="pointer-events-none absolute bottom-7 left-3 right-14 z-[500] rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink2 shadow-sm">
                 {coords ? t("pinMove") : t("pinSet")}
               </p>
             </div>
