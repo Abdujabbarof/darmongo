@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { requireMe } from "@/lib/account-server";
-import { orderNames } from "@/lib/order-names";
+import { orderProducts } from "@/lib/order-names";
 import { getOrder } from "@/lib/order-server";
 import { AccountFrame } from "@/components/account/AccountFrame";
 import { OrderDetail } from "@/components/account/OrderDetail";
@@ -25,10 +25,10 @@ export default async function OrderDetailPage({ params }: P) {
   const order = await getOrder(/^\d+$/.test(id) ? Number(id) : 0);
   if (order === "auth") redirect({ href: `/kirish?next=${encodeURIComponent(here)}`, locale });
   if (!order || order === "auth") notFound();
-  const [t, to, names] = await Promise.all([getTranslations("account"), getTranslations("order"), orderNames(order, locale)]);
+  const [t, to, info] = await Promise.all([getTranslations("account"), getTranslations("order"), orderProducts(order, locale)]);
   return (
     <AccountFrame me={me} active="orders" title={to("orderNo", { number: order.number })} crumbs={[{ href: "/profil/buyurtmalar", label: t("orders") }]} testId="s24">
-      <OrderDetail initial={order} names={names} />
+      <OrderDetail initial={order} names={info.names} images={info.images} />
     </AccountFrame>
   );
 }

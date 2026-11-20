@@ -9,6 +9,7 @@ import type { Me, Order, Product, Quote } from "@/lib/api/types";
 import { branchDistrict } from "@/lib/catalog";
 import { formatPhone, newIdempotencyKey } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { useSite } from "@/components/site/SiteProvider";
 import { Button } from "@/components/ui/Button";
 import { Field, QtyStepper } from "@/components/ui/Controls";
@@ -84,7 +85,7 @@ export function QuickBuy({ p, name, mode, qty: initialQty, onClose }: { p: Produ
           {t("title")}
         </h2>
         <div className="mt-4 flex gap-3.5">
-          <div className="img-placeholder size-16 shrink-0 rounded-[14px]" aria-hidden />
+          <ProductThumb src={p.image_url} className="size-16 rounded-[14px]" />
           <div className="min-w-0">
             <p className="line-clamp-2 text-[15px] font-semibold leading-[19px]">{name}</p>
             <p className="mt-1 text-[13px] text-ink2">{modeLabel(p, mode)}</p>

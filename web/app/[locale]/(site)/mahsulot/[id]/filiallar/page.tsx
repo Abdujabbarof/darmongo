@@ -8,6 +8,7 @@ import { formatPrice, productName } from "@/lib/format";
 import { canSplit, unitName } from "@/lib/product";
 import { getProductPage, parseId } from "@/lib/product-server";
 import { alternates } from "@/lib/seo";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { BranchStockList } from "@/components/product/BranchStockList";
 import { PageTop } from "@/components/ui/PageTop";
 
@@ -50,7 +51,7 @@ export default async function BranchStockPage({ params }: P) {
         title={t("title", { count })}
       />
       <div className="mb-6 flex items-center gap-3.5">
-        <div className="img-placeholder size-14 shrink-0 rounded-xl" aria-hidden />
+        <ProductThumb src={p.image_url} className="size-14 rounded-xl" />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-bold">{name}</p>
           <p className="text-[13px] text-ink2">

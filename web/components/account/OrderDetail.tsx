@@ -7,16 +7,18 @@ import { apiFetch } from "@/lib/api/client";
 import type { Order } from "@/lib/api/types";
 import { formatPrice, formatTime, shortBranchName } from "@/lib/format";
 import { capital, unitName } from "@/lib/product";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { CancelOrder } from "@/components/order/CancelOrder";
-import { FINAL, StatusBadge, Timeline, useOrderHead } from "@/components/order/OrderParts";
+import { FINAL, RouteLink, StatusBadge, Timeline, useOrderHead } from "@/components/order/OrderParts";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { useReorder } from "./OrderCard";
 
 /**
  * S24 — buyurtma tafsiloti (screens_c.py `order_detail`): holat va shkala, olish/yetkazish bloki, mahsulotlar,
  * o‘ngda to‘lov kartasi. GET /orders/{id} — yakuniy holatgacha 10 soniyada yangilanadi; bekor qilish (M7) faqat can_cancel.
+ * Olib ketishda — «Yandex’da yo‘l» (W-60); qator fotolari — serverda mahsulotlar ro‘yxatidan (`images`, W-59).
  */
-export function OrderDetail({ initial, names }: { initial: Order; names?: Record<number, string> }) {
+export function OrderDetail({ initial, names, images }: { initial: Order; names?: Record<number, string>; images?: Record<number, string> }) {
   const t = useTranslations("account");
   const to = useTranslations("order");
   const tp = useTranslations("pdp");
@@ -62,6 +64,7 @@ export function OrderDetail({ initial, names }: { initial: Order; names?: Record
             <p className="mt-1.5 text-[13px] text-ink2">
               {delivery ? extra || t("courierFrom", { branch: shortBranchName(order.branch.name) }) : `${order.branch.address}. ${order.branch.is_24_7 ? t("open247") : ""}`}
             </p>
+            {!delivery && !final && <RouteLink lat={order.branch.lat} lng={order.branch.lng} className="mt-2" />}
             {code && !final && (
               <p className="mt-3 text-[13px] font-semibold text-primary-d" data-testid="detail-code">
                 {delivery
@@ -76,7 +79,7 @@ export function OrderDetail({ initial, names }: { initial: Order; names?: Record
           <ul className="flex flex-col gap-3.5" aria-label={t("items")}>
             {order.items.map((it) => (
               <li key={`${it.product_id}:${it.mode}`} className="flex items-start gap-3.5">
-                <span aria-hidden className="img-placeholder size-14 shrink-0 rounded-xl" />
+                <ProductThumb src={images?.[it.product_id]} className="size-14 rounded-xl" />
                 <div className="min-w-0 flex-1">
                   <Link href={`/mahsulot/${it.product_id}`} className="line-clamp-2 text-sm hover:text-primary-d">
                     {names?.[it.product_id] ?? it.name}

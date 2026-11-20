@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api/client";
 import type { Quote } from "@/lib/api/types";
 import { cart, type CartAddedMeta } from "@/lib/cart";
 import { formatPrice, productName } from "@/lib/format";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useSite } from "./SiteProvider";
@@ -114,12 +115,7 @@ export function CartToast() {
         </button>
       </div>
       <div className="mt-3 flex gap-3.5">
-        {meta.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={meta.image_url} alt="" className="size-16 shrink-0 rounded-[14px] object-cover" />
-        ) : (
-          <div className="img-placeholder size-16 shrink-0 rounded-[14px]" aria-hidden />
-        )}
+        <ProductThumb src={meta.image_url} className="size-16 rounded-[14px]" />
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-medium leading-[18px]">{name}</p>
           <p className="mt-1.5 text-[13px] text-ink2">

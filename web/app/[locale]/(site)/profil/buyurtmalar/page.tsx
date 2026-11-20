@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { accountApi, requireMe } from "@/lib/account-server";
 import type { OrderGroup, OrderList } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { previewImages } from "@/lib/order-names";
 import { AccountFrame } from "@/components/account/AccountFrame";
 import { OrderCard } from "@/components/account/OrderCard";
 import { EmptyState } from "@/components/catalog/States";
@@ -35,6 +36,7 @@ export default async function OrdersPage({ params, searchParams }: P) {
   ]);
   const counts = list?.counts ?? { active: 0, completed: 0, cancelled: 0 };
   const items = list?.items ?? [];
+  const images = await previewImages(items);
   const more = counts[group] > page * LIMIT;
   const href = (g: OrderGroup, p = 1) => {
     const q = new URLSearchParams();
@@ -69,7 +71,7 @@ export default async function OrdersPage({ params, searchParams }: P) {
       {items.length > 0 ? (
         <div className="mt-6 flex flex-col gap-4">
           {items.map((o) => (
-            <OrderCard key={o.id} o={o} />
+            <OrderCard key={o.id} o={o} images={images} />
           ))}
         </div>
       ) : (

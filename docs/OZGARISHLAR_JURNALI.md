@@ -1038,3 +1038,42 @@ Serverdagi mahsulot nomlari (ochiq savol):
 Testlar:
 - `checkout.spec.ts`: «S19/S20/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo‘q, yangi oynada».
 - Natijalar: lint, typecheck, build — toza; Playwright 1219/1219.
+
+## 35. Sayt — mahsulot fotosi ramkani to‘ldiradi; S24 da «Yandex’da yo‘l», 20.11.2026
+
+Foydalanuvchi (darmongo.uz skrinshotlari bilan):
+- S13 da foto hali ham ramkani to‘ldirmaydi — chap va o‘ngda kulrang bo‘shliq, ostida 4 ta bo‘sh miniatyura;
+- «Mening buyurtmalarim» → buyurtma sahifasida (S24) ham «Yandex’da yo‘l» bo‘lsin.
+
+Sabab:
+- Serverdagi fotolar kvadrat (1000×1000, oq fon), S13 ramkasi esa 5:4 (mobil) va 1:0,86 (planshet, desktop).
+  `object-contain` va kulrang fon (`bg-img`) — chap va o‘ngda kulrang yo‘laklar.
+- Miniatyuralar har doim joy egallovchi edi: API’da mahsulotning bitta fotosi bor.
+- §34 da havola S19 va S20 ga qo‘shilgan, kabinet ichidagi buyurtma sahifasi (S24) qolib ketgan.
+
+Qaror:
+- S13: foto `object-fit: cover`, oq fon, ingichka chegara (`line`); radius va ramka nisbati o‘zgarmagan.
+  - O‘lchandi: darmongo.uz dagi 17 ta fotoda mahsulot atrofida tepa va pastda kamida 11,2% oq joy bor.
+    Cover tepa va pastdan 10% (mobil) yoki 7% (desktop) kesadi — mahsulot kesilmaydi.
+  - Foto bo‘lsa, joy egallovchi miniatyuralar va nuqtalar ko‘rsatilmaydi; foto bo‘lmasa — dizayndagidek.
+- O‘xshash joylar — umumiy `ProductThumb` (foto bo‘lsa — oq fon, chegara, cover; bo‘lmasa — joy egallovchi):
+  - S15 savat qatori (oldin kulrang fonda contain) va «yetarli emas» kartasidagi «Analoglar»;
+  - S14 mahsulot boshi, S18 tasdiqlash ro‘yxati, M4 «1 bosishda sotib olish», M5 «Savatga qo‘shildi»;
+  - S22, S23 buyurtma kartasi va S24 qatorlari. Buyurtmada `image_url` yo‘q, shuning uchun foto serverda
+    `/products?ids=` (BE-32) dan olinadi (`lib/order-names.ts`). Backend o‘zgarmadi.
+- Mahsulot kartasi (katalog, bosh sahifa) — `contain` qoldi:
+  - fon oq, foto cheti ham oq (254–255) — chok ko‘rinmaydi;
+  - burchakdagi «Yangi» / «Rx» belgisi va ♡ tugmasi mahsulotni yopmaydi.
+- S24: «Yandex’da yo‘l» — olib ketishda, buyurtma yakunlanmagan bo‘lsa, filial manzili ostida (S19 dagi havola).
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| W-59 | S13; S14, S15, S18, S22–S24, M4, M5 | Foto ramkani to‘ldiradi (cover, oq fon, chegara); foto bo‘lsa, joy egallovchi miniatyuralar yo‘q | Foydalanuvchi talabi; mahsulotda bitta foto |
+| W-60 | S24 (olib ketish) | «Yandex’da yo‘l» havolasi (dizaynda yo‘q) | W-57 ning davomi |
+
+Testlar:
+- `photos.spec.ts` (yangi): S13 (390, 1440), S14, S15, M4, S23, S24.
+  - Lokal bazada foto yo‘q: test vaqtida 57-mahsulotga sayt ichidagi rasm (`/brand/favicon.svg`) yoziladi, oxirida qaytariladi.
+  - Alohida mijoz (+998 90 111 00 57) va DG-03 dagi buyurtma — boshqa testlarning buyurtmalariga tegmaydi.
+- `checkout.spec.ts`: «Yandex’da yo‘l» testi S24 bilan (olib ketishda bor, yetkazishda yo‘q).
+- Natijalar: lint, typecheck, build — toza; Playwright 1220/1220.

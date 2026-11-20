@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { formatPrice, productName } from "@/lib/format";
 import { capital, modePrice, unitName } from "@/lib/product";
 import { cartQuote } from "@/lib/quote";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { useFavorite } from "@/components/catalog/ProductCard";
 import { EmptyState } from "@/components/catalog/States";
 import { useSite } from "@/components/site/SiteProvider";
@@ -89,12 +90,7 @@ function CartRow({ it, p, line, district }: { it: CartItem; p?: Product; line?: 
         className="-ml-1 -mt-2.5 self-start tab:-mt-1.5"
       />
       <Link href={`/mahsulot/${it.product_id}`} tabIndex={-1} aria-hidden className="shrink-0 self-start">
-        {p?.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image_url} alt="" className="size-[72px] rounded-[14px] bg-img object-contain tab:size-24" />
-        ) : (
-          <span className="img-placeholder block size-[72px] rounded-[14px] tab:size-24" />
-        )}
+        <ProductThumb src={p?.image_url} className="size-[72px] rounded-[14px] tab:size-24" />
       </Link>
       <div className="contents tab:flex tab:min-w-0 tab:flex-1 tab:flex-row tab:gap-4">
         <div className="min-w-0 flex-1 pr-8 tab:pr-0">
@@ -160,7 +156,7 @@ function ShortageCard({ s, onRemove }: { s: Shortage; onRemove: () => void }) {
           <ul className="mt-2 divide-y divide-line">
             {s.analogs.slice(0, 3).map((a) => (
               <li key={a.id} className="flex items-center gap-3 py-2.5">
-                <span className="img-placeholder size-10 shrink-0 rounded-lg" aria-hidden />
+                <ProductThumb src={a.image_url} className="size-10 rounded-lg" />
                 <Link href={`/mahsulot/${a.id}`} className="min-w-0 flex-1 truncate text-[13px] hover:text-primary-d">
                   {productName(a, locale)}
                 </Link>

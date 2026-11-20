@@ -41,17 +41,20 @@ function expiryLabel(iso: string, locale: string): string {
   return locale === "ru" ? `до ${ru[d.getMonth()]} ${d.getFullYear()} г.` : `${d.getFullYear()}-yil ${uz[d.getMonth()]}gacha`;
 }
 
-function Gallery({ p }: { p: Product }) {
-  const main = p.image_url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={p.image_url} alt={p.name} className="aspect-[1/0.8] w-full rounded-3xl bg-img object-contain tab:aspect-[1/0.86]" />
-  ) : (
-    <div className="img-placeholder aspect-[1/0.8] w-full rounded-3xl tab:aspect-[1/0.86]" aria-hidden />
-  );
+function Gallery({ p, name }: { p: Product; name: string }) {
+  // W-59: foto ramkani to‘ldiradi (cover, oq fon, ingichka chegara). Fotolar kvadrat, mahsulot atrofida ≥ 11% oq joy bor —
+  // 5:4 / 1:0,86 ramkada tepa-pastdan 10% / 7% kesilsa ham quti kesilmaydi. Mahsulotda bitta foto — miniatyura va nuqtalar yo‘q.
+  if (p.image_url)
+    return (
+      <div data-testid="pdp-gallery">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={p.image_url} alt={name} className="aspect-[1/0.8] w-full rounded-3xl border border-line bg-white object-cover tab:aspect-[1/0.86]" data-testid="pdp-photo" />
+      </div>
+    );
   return (
-    <div>
-      {main}
-      {/* Mahsulot fotolari yo‘q — dizayndagi miniatyura joylari (joy egallovchi) */}
+    <div data-testid="pdp-gallery">
+      <div className="img-placeholder aspect-[1/0.8] w-full rounded-3xl tab:aspect-[1/0.86]" aria-hidden />
+      {/* Mahsulot fotosi yo‘q — dizayndagi miniatyura joylari (joy egallovchi) */}
       <ul aria-hidden className="mt-3.5 hidden grid-cols-4 gap-3 tab:grid">
         {[0, 1, 2, 3].map((i) => (
           <li key={i} className={`img-placeholder aspect-[1/0.8] rounded-[14px] ${i === 0 ? "outline outline-[1.6px] -outline-offset-1 outline-primary" : ""}`} />
@@ -171,7 +174,7 @@ export default async function ProductPageRoute({ params, searchParams }: P) {
       )}
 
       <div className="mt-2 grid grid-cols-1 gap-5 tab:mt-6 tab:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] tab:gap-6 desk:grid-cols-[440fr_400fr_minmax(300px,380fr)] desk:gap-[30px]">
-        <Gallery p={p} />
+        <Gallery p={p} name={name} />
         <div className="min-w-0">
           <h1 className="text-[22px] font-bold leading-[30px] desk:text-[26px] desk:leading-[34px]">{name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">

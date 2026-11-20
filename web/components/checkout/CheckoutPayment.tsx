@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { focusFirstError } from "@/lib/focus-error";
 import { formatPrice, productName, shortBranchName } from "@/lib/format";
 import { capital, unitName } from "@/lib/product";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { useSite } from "@/components/site/SiteProvider";
 import { Checkbox, Field, RadioDot } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
@@ -241,7 +242,7 @@ export function CheckoutPayment() {
               const label = l.mode === "unit" && p ? capital(unitName(p, locale)) : tcart("pack");
               return (
                 <li key={`${l.product_id}:${l.mode}`} className="flex items-center gap-3.5 py-3">
-                  <span className="img-placeholder size-12 shrink-0 rounded-[10px]" aria-hidden />
+                  <ProductThumb src={p?.image_url} className="size-12 rounded-[10px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm">{p ? productName(p, locale) : l.name}</span>
                     <span className="block text-xs text-ink2">{t("lineInfo", { mode: label, qty: l.qty })}</span>

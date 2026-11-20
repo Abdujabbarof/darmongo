@@ -8,6 +8,7 @@ import type { Order, OrderSummary } from "@/lib/api/types";
 import { cart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPrice, formatTime, relDay, shortBranchName } from "@/lib/format";
+import { ProductThumb } from "@/components/catalog/ProductThumb";
 import { StatusBadge } from "@/components/order/OrderParts";
 import { Button, buttonClass } from "@/components/ui/Button";
 
@@ -41,8 +42,8 @@ export function useReorder() {
   return { reorder, busy, failed };
 }
 
-/** Buyurtma kartasi (screens_c.py `order_card`): raqam, holat, sana, usul, mahsulot o‘rinlari, jami, tugmalar. */
-export function OrderCard({ o }: { o: OrderSummary }) {
+/** Buyurtma kartasi (screens_c.py `order_card`): raqam, holat, sana, usul, mahsulot o‘rinlari (foto bo‘lsa — foto, W-59), jami, tugmalar. */
+export function OrderCard({ o, images }: { o: OrderSummary; images?: Record<number, string> }) {
   const t = useTranslations("account");
   const locale = useLocale();
   const when = useWhen();
@@ -74,7 +75,7 @@ export function OrderCard({ o }: { o: OrderSummary }) {
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="flex gap-2.5" aria-hidden>
           {Array.from({ length: thumbs }, (_, i) => (
-            <span key={i} className="img-placeholder size-[50px] rounded-xl" />
+            <ProductThumb key={i} src={images?.[o.preview_product_ids?.[i]]} className="size-[50px] rounded-xl" />
           ))}
           {o.items_count > 3 && <span className="flex size-[50px] items-center justify-center rounded-xl bg-neutral text-sm font-semibold text-ink2">+{o.items_count - 3}</span>}
         </div>

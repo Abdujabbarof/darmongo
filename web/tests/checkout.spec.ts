@@ -243,13 +243,19 @@ test("S21b: SMS kod kataklari markazda — 390 va 1440 px", async ({ page }) => 
   }
 });
 
-// Olib ketish (20.11, jurnal §34, W-57, W-58): filialgacha yo‘l — Yandex Xaritalar, yangi oynada.
-// S19 va S20 da faqat olib ketish buyurtmasida (yetkazishda yo‘q); S29 «Yo‘nalish olish» ham Yandex.
+// Olib ketish (20.11, jurnal §34–35, W-57, W-58, W-60): filialgacha yo‘l — Yandex Xaritalar, yangi oynada.
+// S19, S20 va S24 da faqat olib ketish buyurtmasida (yetkazishda yo‘q); S29 «Yo‘nalish olish» ham Yandex.
 const YANDEX_ROUTE = /^https:\/\/yandex\.uz\/maps\/\?rtext=~\d+\.\d+,\d+\.\d+&rtt=auto$/;
-test("S19/S20/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo‘q, yangi oynada", async ({ page, baseURL }) => {
+// Sahifa → yetkazish holatida «route-link» yo‘qligini tekshirishdan oldin kutiladigan blok (S20, S24 brauzerda chiziladi)
+const ROUTE_PAGES: Record<string, string> = {
+  "/buyurtma/{order}/qabul-qilindi": "track-order",
+  "/buyurtma/{order}": "order-details",
+  "/profil/buyurtmalar/{order}": "order-place",
+};
+test("S19/S20/S24/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo‘q, yangi oynada", async ({ page, baseURL }) => {
   for (const w of [390, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
-    for (const path of ["/buyurtma/{order}/qabul-qilindi", "/buyurtma/{order}"]) {
+    for (const [path, ready] of Object.entries(ROUTE_PAGES)) {
       await page.goto(await prepare(page, "order-pickup", baseURL!, path));
       const link = page.getByTestId("route-link");
       await expect(link, `${path} @${w}`).toBeVisible();
@@ -258,8 +264,7 @@ test("S19/S20/S29: «Yandex’da yo‘l» — olib ketishda bor, yetkazishda yo�
       await expect(link).toHaveAttribute("rel", /noopener/);
       await expect(link).toContainText("Yandex’da yo‘l");
       await page.goto(await prepare(page, "order-delivery", baseURL!, path));
-      // Sahifa bloki chizilgach tekshiramiz (S20 tafsilotlari brauzerda chiziladi)
-      await expect(page.getByTestId(path.endsWith("qabul-qilindi") ? "track-order" : "order-details")).toBeVisible();
+      await expect(page.getByTestId(ready)).toBeVisible();
       await expect(page.getByTestId("route-link"), `${path} @${w}: yetkazishda yo‘q`).toHaveCount(0);
     }
   }

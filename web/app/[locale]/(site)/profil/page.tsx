@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { accountApi, requireMe } from "@/lib/account-server";
 import type { OrderList } from "@/lib/api/types";
+import { previewImages } from "@/lib/order-names";
 import { AccountFrame, accountMenu } from "@/components/account/AccountFrame";
 import { LogoutButton } from "@/components/account/LogoutButton";
 import { OrderCard } from "@/components/account/OrderCard";
@@ -24,6 +25,7 @@ export default async function ProfilePage({ params }: P) {
   const me = await requireMe(locale, "/profil");
   const [t, orders] = await Promise.all([getTranslations("account"), accountApi<OrderList>("/orders?group=active&limit=2", locale, "/profil")]);
   const active = orders?.items ?? [];
+  const images = await previewImages(active);
 
   return (
     <AccountFrame me={me} active="profile" title={t("profile")} testId="s22">
@@ -61,7 +63,7 @@ export default async function ProfilePage({ params }: P) {
         {active.length > 0 ? (
           <div className="mt-4 grid grid-cols-1 gap-4 desk:grid-cols-2">
             {active.map((o) => (
-              <OrderCard key={o.id} o={o} />
+              <OrderCard key={o.id} o={o} images={images} />
             ))}
           </div>
         ) : (
