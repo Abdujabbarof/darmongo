@@ -2545,6 +2545,9 @@ class LRu extends L {
   }
 
   @override
+  String get orderYandexRoute => 'Маршрут в Яндексе';
+
+  @override
   String get orderPinBranch => 'Филиал';
 
   @override

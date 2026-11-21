@@ -91,6 +91,12 @@ class HomeScreen extends ConsumerWidget {
       (l.homeLinkBrands, '/brands'),
     ];
     final advantages = [(l.homeAdvQuality, '/page/quality'), (l.homeAdvLicense, '/page/license'), (l.homeAdvDelivery, '/page/delivery')];
+    final screenW = MediaQuery.sizeOf(context).width;
+    // Afzalliklar kartasi saytdagidek `min(300px, 82vw)` (W-47): matn 2 qatorga sig‘adi, keyingi karta chetdan ~10% ko‘rinadi
+    final benefitW = screenW * 0.82 < 300 ? screenW * 0.82 : 300.0;
+    // «Mashhur brendlar» saytdagidek (W-52): 8 tasi 4×2. 390 dan tor ekranda yozuv 11, ichki joy 4 — nom so‘z o‘rtasidan bo‘linmaydi
+    final brands = h == null ? const <DirectoryEntry>[] : h.brands.take(8).toList();
+    final narrow = screenW < 390;
 
     return [
       if (h == null && !home.hasError) pad(const Skeleton(height: 170, radius: 18)),
@@ -99,7 +105,7 @@ class HomeScreen extends ConsumerWidget {
       _HScroll(height: null, gap: 12, children: [
         for (final (icon, title, text) in benefits)
           Container(
-            width: 236,
+            width: benefitW,
             constraints: const BoxConstraints(minHeight: 86),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(color: DG.soft, borderRadius: BorderRadius.circular(18)),
@@ -144,10 +150,17 @@ class HomeScreen extends ConsumerWidget {
           pad(SectionTitle(title: l.homeBrands, bottom: 12)),
           ChipsRow(children: [for (final (label, loc) in dirLinks) DGChip(label: label, onTap: () => pushIn(context, loc))]),
           const SizedBox(height: 12),
-          pad(Row(children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(child: i < h.brands.length ? _BrandTile(name: h.brands[i].name) : const SizedBox.shrink()),
+          pad(Column(key: const ValueKey('home-brands'), children: [
+            for (var r = 0; r * 4 < brands.length; r++) ...[
+              if (r > 0) const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var i = r * 4; i < r * 4 + 4; i++) ...[
+                    if (i > r * 4) const SizedBox(width: 8),
+                    Expanded(child: i < brands.length ? _BrandTile(name: brands[i].name, narrow: narrow) : const SizedBox.shrink()),
+                  ],
+                ]),
+              ),
             ],
           ])),
         ],
@@ -449,9 +462,11 @@ class _PromoBanner extends StatelessWidget {
       );
 }
 
+/// Brend katagi: 48 px (sayt `h-12`), nom 2 qatorgacha.
 class _BrandTile extends StatelessWidget {
-  const _BrandTile({required this.name});
+  const _BrandTile({required this.name, required this.narrow});
   final String name;
+  final bool narrow;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -463,14 +478,14 @@ class _BrandTile extends StatelessWidget {
           child: InkWell(
             onTap: () => pushIn(context, '/brands/${Uri.encodeComponent(name)}'),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 64),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: EdgeInsets.symmetric(horizontal: narrow ? 4 : 6, vertical: 4),
               alignment: Alignment.center,
               child: Text(name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: DG.ink2, height: 1.3)),
+                  style: TextStyle(fontSize: narrow ? 11 : 12, fontWeight: FontWeight.w600, color: DG.ink2, height: 1.3)),
             ),
           ),
         ),

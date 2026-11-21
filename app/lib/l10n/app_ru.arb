@@ -683,6 +683,7 @@
   "orderHeadArrive": "Приедет примерно к {time}",
   "orderHeadReadyAt": "Будет готов примерно к {time}",
   "orderHoldUntil": "Хранится до {time}",
+  "orderYandexRoute": "Маршрут в Яндексе",
   "orderPinBranch": "Филиал",
   "orderPinCourier": "Курьер",
   "orderMapLive": "Местоположение курьера обновляется на карте",

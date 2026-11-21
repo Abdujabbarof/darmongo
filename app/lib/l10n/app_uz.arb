@@ -683,6 +683,7 @@
   "orderHeadArrive": "Taxminan {time} da yetib keladi",
   "orderHeadReadyAt": "Taxminan {time} da tayyor bo‘ladi",
   "orderHoldUntil": "{time} gacha saqlanadi",
+  "orderYandexRoute": "Yandex’da yo‘l",
   "orderPinBranch": "Filial",
   "orderPinCourier": "Kuryer",
   "orderMapLive": "Kuryer joylashuvi xaritada jonli ko‘rsatiladi",

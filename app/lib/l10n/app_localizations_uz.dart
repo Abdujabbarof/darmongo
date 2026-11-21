@@ -2398,6 +2398,9 @@ class LUz extends L {
   }
 
   @override
+  String get orderYandexRoute => 'Yandex’da yo‘l';
+
+  @override
   String get orderPinBranch => 'Filial';
 
   @override

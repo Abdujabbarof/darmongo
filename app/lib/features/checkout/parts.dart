@@ -474,6 +474,40 @@ class CodeBoxes extends StatelessWidget {
       );
 }
 
+/// Joriy joydan filialgacha yo‘l — Yandex Xaritalar (sayt `yandexRouteUrl`).
+String yandexRouteUrl(double lat, double lng) => 'https://yandex.uz/maps/?rtext=~$lat,$lng&rtt=auto';
+
+/// «Yandex’da yo‘l» (S19, S20, S24 — olib ketish; sayt W-57, W-60). Yandex Xaritalar ilovasi o‘rnatilgan bo‘lsa — unda ochiladi,
+/// aks holda brauzerda. Bosish maydoni 44 px.
+class RouteLink extends StatelessWidget {
+  const RouteLink({super.key, required this.lat, required this.lng});
+  final double lat;
+  final double lng;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          key: const ValueKey('route-link'),
+          onPressed: () => launchUrl(Uri.parse(yandexRouteUrl(lat, lng)), mode: LaunchMode.externalApplication),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: DG.primaryD,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const DGIcon('pin', size: 16, color: DG.primaryD),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(L.of(context).orderYandexRoute,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: DG.primaryD)),
+            ),
+          ]),
+        ),
+      );
+}
+
 String orderStatusLabel(L l, OrderStatus s, Fulfillment f) => switch (s) {
       OrderStatus.awaitingPayment => l.orderStatusAwaitingPayment,
       OrderStatus.confirmed => l.orderStatusConfirmed,
@@ -641,12 +675,14 @@ class OrderDetails extends ConsumerWidget {
             : o.paymentMethod == PaymentMethod.cash && o.paymentStatus != 'not_charged'
                 ? l.orderPayAtBranch
                 : l.orderUnpaid(method);
-    Widget dt(String label, String value) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+    // `extra` — qiymat ostidagi havola (44 px, o‘zining ichki joyi bor — pastki oraliq qo‘shilmaydi)
+    Widget dt(String label, String value, {Widget? extra}) => Padding(
+          padding: EdgeInsets.only(bottom: extra == null ? 12 : 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: const TextStyle(fontSize: 12, color: DG.ink2)),
             const SizedBox(height: 4),
             Text(value, style: const TextStyle(fontSize: 14, color: DG.ink, height: 20 / 14)),
+            ?extra,
           ]),
         );
     Widget line(String a, String b, {bool muted = false}) => Padding(
@@ -664,7 +700,9 @@ class OrderDetails extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(header: true, child: Text(l.orderDetails, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
         const SizedBox(height: 16),
-        dt(o.isDelivery ? l.orderAddress : l.orderBranch, place),
+        // Olib ketish, buyurtma yakunlanmagan — filialgacha yo‘l (sayt W-57)
+        dt(o.isDelivery ? l.orderAddress : l.orderBranch, place,
+            extra: !o.isDelivery && !o.status.isFinal ? RouteLink(lat: o.branch.lat, lng: o.branch.lng) : null),
         dt(l.orderPayment, pay),
         const SizedBox(height: 4),
         for (final it in o.items) line('${names[it.productId] ?? it.name} × ${it.qty}', formatPrice(it.lineTotal, locale)),

@@ -1077,3 +1077,66 @@ Testlar:
   - Alohida mijoz (+998 90 111 00 57) va DG-03 dagi buyurtma — boshqa testlarning buyurtmalariga tegmaydi.
 - `checkout.spec.ts`: «Yandex’da yo‘l» testi S24 bilan (olib ketishda bor, yetkazishda yo‘q).
 - Natijalar: lint, typecheck, build — toza; Playwright 1220/1220.
+
+## 36. Ilova — saytdagi o‘zgarishlardan tanlanganlari: bosh sahifa, S13 fotosi, S15, S19, S21b, «Yandex’da yo‘l», 21.11.2026
+
+Foydalanuvchi (Android telefon, 360 px, darmongo.uz ma’lumotlari bilan 6 ta skrinshot):
+- bosh sahifadagi «Bepul yetkazish» tasmasi: karta kengroq, keyingi karta ~10% ko‘rinsin — saytdagi mobil versiya kabi;
+- «Mashhur brendlar»: hammasi ko‘rinsin, saytdagidek 2 qator, kataklar pastroq; «Прокладки» so‘z o‘rtasidan bo‘linmasin;
+- S13: foto qo‘yilganda ramkani to‘ldirsin (cover), saytdagidek chetlari ko‘rinib qolmasin;
+- S15: savat qatori ixchamroq, «− 1 +» chapga — saytdagidek;
+- S19: kod markazda; S21b: SMS kod kataklari markazda;
+- olib ketishda «Yandex’da yo‘l» — saytdagi mobil versiyadagidek.
+- «Qolgan narsalarga umuman o‘zgartirish kiritish kerak emas». §32–§35 dagi boshqa sayt o‘zgarishlari ilovaga o‘tkazilmadi:
+  mahsulot kartasi, mobil o‘lchamlar shkalasi, alifbo, S16/S18 kartalari, xato maydonga qaytish, S29 «Yo‘nalish olish».
+
+Qarorlar (saytdagi qiymatlar bilan):
+- I02, afzalliklar tasmasi: karta `min(300, ekran × 0,82)` (oldin 236 px).
+  - 360 px da karta 295 px, keyingi karta 37 px (10%) ko‘rinadi; matn 2 qatorga sig‘adi (W-47).
+- I02, «Mashhur brendlar»: 8 tasi 4×2, oraliq 8 px; katak 48 px (oldin 64 px va 4 tasi) (W-52).
+  - 390 px dan tor ekranda yozuv 11 px, ichki joy 4 px: 360 px da «Прокладки» (61,7 px) 66 px li joyga sig‘adi.
+- S13: foto bo‘lsa — `BoxFit.cover`, oq fon, `line` chegara, radius 24, nisbat 1:0,8; nuqtalar ko‘rsatilmaydi (W-59).
+  - Oldin ilova S13 da fotoni umuman ko‘rsatmasdi — har doim joy egallovchi edi.
+  - Mahsulot kartasi, savat va boshqa miniatyuralar o‘zgarmadi (foydalanuvchi qarori).
+- S15: qator ikki qismli (W-53).
+  - Yuqorida belgi, rasm va matn; pastda miqdor va narx rasmning chap chetidan butun kenglikda.
+  - 360 px da narx endi miqdor ostiga tushmaydi. Miqdor tanlagich (112×44) o‘zgarmadi.
+- S19: kod kataklari va «Olish kodi / Kuryer kodi» yozuvi markazda (W-49); katak o‘lchami (52×62) o‘zgarmadi.
+- S21b: 4 ta katak forma markazida (W-55); sarlavha va matnlar chapda.
+- «Yandex’da yo‘l» (W-57, W-60) — umumiy `RouteLink` (`checkout/parts.dart`), bosish maydoni 44 px.
+  - Havola: `https://yandex.uz/maps/?rtext=~{lat},{lng}&rtt=auto`, `url_launcher` (`externalApplication`).
+    Yandex Xaritalar ilovasi o‘rnatilgan bo‘lsa — unda, aks holda brauzerda.
+  - Faqat olib ketishda:
+    - S19 — filial manzili ostida;
+    - S20 — «Buyurtma tafsilotlari»da filial ostida, buyurtma yakunlanmagan bo‘lsa;
+    - S24 — filial manzili ostida, buyurtma yakunlanmagan bo‘lsa.
+  - Matn `orderYandexRoute` (saytdagi `order.yandexRoute`) ARB’ga qo‘lda qo‘shildi. `tool/gen_l10n.py` ishga tushirilmadi:
+    u saytdagi boshqa matn o‘zgarishlarini ham ilovaga olib kelardi.
+
+| ID | Ekran | Dizayn aniqligi | Sabab |
+|---|---|---|---|
+| A-46 | I02 | Afzalliklar kartasi `min(300, 82%)` (dizaynda 236 px) | Saytdagidek (W-47); foydalanuvchi talabi |
+| A-47 | I02 | «Mashhur brendlar» 8 tasi 4×2, katak 48 px | Saytdagidek (W-52) |
+| A-48 | S13 | Foto ramkani to‘ldiradi (cover, oq fon, chegara), nuqtalarsiz | Saytdagidek (W-59) |
+| A-49 | S15 | Miqdor va narx rasm ostidan butun kenglikda | Saytdagidek (W-53) |
+| A-50 | S19 | Kod va uning yozuvi markazda | Saytdagidek (W-49) |
+| A-51 | S21b | SMS kod kataklari markazda | Saytdagidek (W-55) |
+| A-52 | S19, S20, S24 | «Yandex’da yo‘l» (olib ketish, dizaynda yo‘q) | Saytdagidek (W-57, W-60) |
+
+Testlar:
+- `test/site_parity_test.dart` (yangi, 9 ta):
+  - Yandex havolasi;
+  - tasma kengligi (360, 390, 430 px);
+  - brendlar 4×2, «Прокладки» 360 px da bir qatorda;
+  - S13 — foto bilan va fotosiz;
+  - S15 — miqdor va narx;
+  - S19 — kod markazda, havola olib ketishda bor, yetkazishda yo‘q;
+  - S20, S24 — havola (yakunlangan buyurtmada yo‘q);
+  - S21b — kataklar markazda (360, 430 px).
+- Goldenlar yangilandi: I02, S15, S19, S24, M7 (S20 ustida). Farqlar ko‘rib chiqildi — faqat shu o‘zgarishlar.
+- Ko‘rinish 360 px da vaqtinchalik test bilan tekshirildi (S13 — haqiqiy mahsulot fotosi bilan).
+- Natijalar: `flutter analyze` toza; `flutter test` 471/471.
+
+Ochiq:
+- S29 «Yo‘nalish olish» ilovada Google Maps bo‘lib qoldi (saytda W-58 — Yandex).
+- Mahsulot kartasida foto kulrang fonda (`contain`), saytda — oq fonda (W-45). Ikkalasi foydalanuvchi tanlovisiz o‘zgartirilmadi.

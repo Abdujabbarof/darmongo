@@ -135,8 +135,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     : [o.branch.address, if (o.branch.is247) l.accountOpen247].join('. '),
                 style: const TextStyle(fontSize: 13, color: DG.ink2, height: 18 / 13),
               ),
+              // Olib ketish, buyurtma yakunlanmagan — filialgacha yo‘l (sayt W-60); havolaning 44 px maydoni oraliqni o‘zi beradi
+              if (!delivery && !fin) RouteLink(lat: o.branch.lat, lng: o.branch.lng),
               if (code.isNotEmpty && !fin) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: delivery ? 12 : 0),
                 Text(
                   delivery
                       ? l.accountHandoverLine(code)

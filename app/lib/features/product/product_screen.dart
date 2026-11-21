@@ -137,7 +137,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       child: ListView(
         padding: const EdgeInsets.only(top: 16, bottom: 40),
         children: [
-          pad(const _Gallery()),
+          pad(_Gallery(url: p.imageUrl, name: name)),
           const SizedBox(height: 20),
           pad(Semantics(header: true, child: Text(name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 30 / 22, color: DG.ink)))),
           const SizedBox(height: 12),
@@ -250,27 +250,46 @@ class _Para extends StatelessWidget {
   Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 14, color: DG.ink2, height: 22 / 14));
 }
 
-/// Galereya: rasm yo‘q — joy egallovchi (CLAUDE.md), ostida nuqtalar (core.py `dots`).
+/// Galereya. Foto bo‘lsa — ramkani to‘ldiradi (cover, oq fon, ingichka chegara), nuqtalarsiz: mahsulotda bitta foto
+/// (sayt W-59; fotolar kvadrat, mahsulot atrofida tepa-pastda ≥ 11% oq joy — cover 10% kesadi, mahsulot kesilmaydi).
+/// Foto yo‘q — joy egallovchi (CLAUDE.md), ostida nuqtalar (core.py `dots`).
 class _Gallery extends StatelessWidget {
-  const _Gallery();
+  const _Gallery({required this.url, required this.name});
+  final String url;
+  final String name;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Column(children: [
-          const AspectRatio(aspectRatio: 1 / 0.8, child: ImagePlaceholder(radius: 24)),
-          const SizedBox(height: 14),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Container(
-                width: i == 0 ? 16 : 8,
-                height: 8,
-                decoration: BoxDecoration(color: i == 0 ? DG.primary : DG.line2, borderRadius: BorderRadius.circular(4)),
+  Widget build(BuildContext context) => url.isNotEmpty
+      ? AspectRatio(
+          aspectRatio: 1 / 0.8,
+          child: Container(
+            key: const ValueKey('pdp-photo'),
+            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: DG.line)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: ColoredBox(
+                color: DG.white,
+                child: Image.network(url, fit: BoxFit.cover, semanticLabel: name, errorBuilder: (_, _, _) => const ImagePlaceholder(radius: 0)),
               ),
-            ],
+            ),
+          ),
+        )
+      : ExcludeSemantics(
+          child: Column(children: [
+            const AspectRatio(aspectRatio: 1 / 0.8, child: ImagePlaceholder(radius: 24)),
+            const SizedBox(height: 14),
+            Row(key: const ValueKey('pdp-dots'), mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (var i = 0; i < 4; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Container(
+                  width: i == 0 ? 16 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: i == 0 ? DG.primary : DG.line2, borderRadius: BorderRadius.circular(4)),
+                ),
+              ],
+            ]),
           ]),
-        ]),
-      );
+        );
 }
 
 class _Badges extends StatelessWidget {

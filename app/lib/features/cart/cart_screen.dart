@@ -391,63 +391,69 @@ class _CartRow extends ConsumerWidget {
       ]);
     }
 
+    // Ikki qator (sayt W-53): yuqorida belgi, rasm va matn; pastda miqdor va narx rasm chetidan butun kenglikda.
+    // Oldin ular matn ustunida edi — rasm ostida bo‘sh joy qolar, tor ekranda narx miqdor ostiga tushardi.
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
       decoration: BoxDecoration(color: DG.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: DG.line)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        DGCheck(
-          value: it.selected,
-          semanticsLabel: l.cartPageSelectAria(name),
-          onChanged: (v) => cart.setSelected(it.productId, it.mode, v),
-          alignTop: true,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: GestureDetector(
-            onTap: open,
-            child: ExcludeSemantics(child: SizedBox(width: 72, height: 72, child: ProductImage(url: p?.imageUrl ?? '', radius: 14))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          DGCheck(
+            value: it.selected,
+            semanticsLabel: l.cartPageSelectAria(name),
+            onChanged: (v) => cart.setSelected(it.productId, it.mode, v),
+            alignTop: true,
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Semantics(
-                    link: true,
-                    child: GestureDetector(
-                      onTap: open,
-                      child: Text(name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: DG.ink, height: 20 / 15)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: GestureDetector(
+              onTap: open,
+              child: ExcludeSemantics(child: SizedBox(width: 72, height: 72, child: ProductImage(url: p?.imageUrl ?? '', radius: 14))),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Semantics(
+                      link: true,
+                      child: GestureDetector(
+                        onTap: open,
+                        child: Text(name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: DG.ink, height: 20 / 15)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: l.cartPageRemoveAria(name),
-                onPressed: () => cart.remove(it.productId, it.mode),
-                icon: const DGIcon('trash', size: 18, color: DG.ink2),
-              ),
+                IconButton(
+                  tooltip: l.cartPageRemoveAria(name),
+                  onPressed: () => cart.remove(it.productId, it.mode),
+                  icon: const DGIcon('trash', size: 18, color: DG.ink2),
+                ),
+              ]),
+              Wrap(spacing: 8, runSpacing: 6, children: [
+                badge(label, it.mode == CartMode.unit ? DG.soft : DG.neutral, it.mode == CartMode.unit ? DG.primaryD : DG.ink),
+                if (p?.isRx ?? false) badge(l.cartPageRxBadge, DG.white, DG.danger, border: DG.danger),
+              ]),
+              if (stock != null) ...[const SizedBox(height: 8), stock],
             ]),
-            Wrap(spacing: 8, runSpacing: 6, children: [
-              badge(label, it.mode == CartMode.unit ? DG.soft : DG.neutral, it.mode == CartMode.unit ? DG.primaryD : DG.ink),
-              if (p?.isRx ?? false) badge(l.cartPageRxBadge, DG.white, DG.danger, border: DG.danger),
-            ]),
-            if (stock != null) ...[const SizedBox(height: 8), stock],
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: _StepperPrice(
-                stepper: QtyStepper(value: it.qty, onChanged: (q) => cart.setQty(it.productId, it.mode, q), label: l.cartPageQtyAria(name)),
-                price: price == null ? '…' : formatPrice(price, locale),
-                sample: priceSample,
-              ),
-            ),
-          ]),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        // Belgilash katagi 44 px: miqdor rasmning chap chetidan boshlanadi; o‘ngda 8 — narx kartaning ichki chetida
+        Padding(
+          key: const ValueKey('cart-row-qty'),
+          padding: const EdgeInsetsDirectional.only(start: 44, end: 8),
+          child: _StepperPrice(
+            stepper: QtyStepper(value: it.qty, onChanged: (q) => cart.setQty(it.productId, it.mode, q), label: l.cartPageQtyAria(name)),
+            price: price == null ? '…' : formatPrice(price, locale),
+            sample: priceSample,
+          ),
         ),
       ]),
     );

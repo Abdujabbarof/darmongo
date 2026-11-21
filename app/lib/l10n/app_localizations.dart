@@ -4195,6 +4195,12 @@ abstract class L {
   /// **'{time} gacha saqlanadi'**
   String orderHoldUntil(Object time);
 
+  /// No description provided for @orderYandexRoute.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yandex’da yo‘l'**
+  String get orderYandexRoute;
+
   /// No description provided for @orderPinBranch.
   ///
   /// In uz, this message translates to:

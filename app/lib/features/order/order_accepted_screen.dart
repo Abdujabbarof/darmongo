@@ -95,15 +95,18 @@ class _Content extends StatelessWidget {
             Text(pickup ? l.orderPickupAt(branch) : l.orderDeliveryTo, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DG.ink)),
             const SizedBox(height: 6),
             Text(pickup ? o.branch.address : o.address, style: const TextStyle(fontSize: 13, color: DG.ink2, height: 18 / 13)),
-            const SizedBox(height: 16),
+            // Olib ketishda — filialgacha yo‘l (sayt W-57); havolaning 44 px maydoni oraliqni o‘zi beradi
+            if (pickup) RouteLink(lat: o.branch.lat, lng: o.branch.lng),
+            SizedBox(height: pickup ? 4 : 16),
             item('clock', pickup ? l.orderReadyAt(time) : l.orderArriveAt(time)),
             const SizedBox(height: 12),
             item(pickup ? 'box' : 'scooter', pickup ? l.orderHold(24) : l.orderCollectsFrom(branch)),
             if (code.isNotEmpty) ...[
               const SizedBox(height: 20),
-              Text(pickup ? l.orderPickupCode : l.orderHandoverCode, style: const TextStyle(fontSize: 13, color: DG.ink2)),
+              // Kod va uning yozuvi markazda (sayt W-49)
+              Text(pickup ? l.orderPickupCode : l.orderHandoverCode, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: DG.ink2)),
               const SizedBox(height: 8),
-              Align(alignment: Alignment.centerLeft, child: CodeBoxes(key: const ValueKey('order-code'), code: code)),
+              Center(child: CodeBoxes(key: const ValueKey('order-code'), code: code)),
             ],
             if (o.hasRx) ...[
               const SizedBox(height: 20),

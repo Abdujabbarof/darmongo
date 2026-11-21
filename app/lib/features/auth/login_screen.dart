@@ -496,7 +496,9 @@ class _CodeBoxes extends StatelessWidget {
       height: 72,
       child: Stack(
         children: [
+          // Kataklar forma markazida (sayt W-55); sarlavha va matnlar chapda qoladi
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < 4; i++) ...[
                 if (i > 0) const SizedBox(width: 12),
@@ -504,6 +506,7 @@ class _CodeBoxes extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 68),
                     child: Container(
+                      key: ValueKey('login-cell-$i'),
                       height: 72,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
